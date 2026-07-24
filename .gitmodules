@@ -1,0 +1,8 @@
+[submodule "jana4ml4fpga"]
+	path = jana4ml4fpga
+	url = https://github.com/JeffersonLab/jana4ml4fpga
+	branch = main
+[submodule "evio"]
+	path = evio
+	url = https://github.com/JeffersonLab/evio
+	branch = main

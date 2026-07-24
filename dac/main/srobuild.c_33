@@ -1,0 +1,176 @@
+
+/* srobuild.c */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+#include <math.h>
+#include <time.h>
+
+
+#if defined(Linux_armv7l)
+
+int
+main()
+{
+  printf("Not supported on this platform\n");
+  exit(0);
+}
+
+#else
+
+#include <sys/resource.h>
+
+#include "evio.h"
+
+#include "rolInt.h"
+#include "da.h"
+#include "srobuf.h"
+#include "sroLib.h"
+
+/*just to resolve references*/
+int codaInit(char *confname) {return(0);}
+int codaDownload(char *confname) {return(0);}
+int codaPrestart() {return(0);}
+int codaGo() {return(0);}
+int codaEnd() {return(0);}
+int codaPause() {return(0);}
+int codaExit() {return(0);}
+
+#define MAXEVENTS 1000000
+
+#define BUFFERSIZE 5000000
+unsigned int buff[BUFFERSIZE];
+unsigned int bufout[BUFFERSIZE];
+
+int
+main(int argc, char *argv[])
+{
+  int status, handler, outhandler;
+  int iev, nev, nevents=0, evind[MAXFRAME];
+  char dirname[256];
+  char filename[256];
+  char foutname[256];
+  TIMERL_VAR;
+
+  
+  const rlim_t kStackSize = 64L * 1024L * 1024L;   // min stack size = 64 Mb
+  struct rlimit rl;
+  int result;
+
+  result = getrlimit(RLIMIT_STACK, &rl);
+  printf("kStackSize  = 0x%08x\n",kStackSize);
+  printf("rl.rlim_cur = 0x%08x, rl.rlim_max = 0x%08x\n",rl.rlim_cur,rl.rlim_max);
+  if (result == 0)
+  {
+    if (rl.rlim_cur < kStackSize)
+    {
+      rl.rlim_cur = kStackSize;
+      result = setrlimit(RLIMIT_STACK, &rl);
+      if (result != 0)
+      {
+        printf("srobuild: ERROR: setrlimit returned result = %d\n", result);
+      }
+    }
+  }
+  printf("rl.rlim_cur = 0x%08x\n",rl.rlim_cur);
+  
+  
+  if(argc!=2)
+  {
+    printf("\nUsage: srobuild <evio filename>\n\n");
+    exit(0);
+  }
+
+  strcpy(filename,argv[1]);
+  printf("\nUsing evio filename >%s<\n",filename);
+
+  status = evOpen(filename, (char *)"r", &handler);
+  //printf("status=%d\n", status);
+  if (status != 0)
+  {
+    printf("evOpen error %d - exit\n", status);
+    exit(-1);
+  }
+  else
+  {
+    printf("Opened input file >%s< for reading\n",filename);
+  }
+  
+  strcpy(foutname,"str.evio.00000");
+  status = evOpen(foutname, (char *)"w", &outhandler);
+  //printf("status=%d\n", status);
+  if (status != 0)
+  {
+    printf("evOpen error %d - exit\n", status);
+    exit(-1);
+  }
+  else
+  {
+    printf("Opened output file >%s< for writing\n",foutname);
+  }
+
+
+
+  
+  while(1)
+  {
+    status = evRead(handler, buff, BUFFERSIZE);
+    if (status < 0)
+    {
+      if (status == EOF)
+      {
+	printf("evRead: end of file - exit\n");
+        break;
+      }
+      else
+      {
+	printf("evRead error=%d - exit\n", status);
+	break;
+      }
+    }
+    //else
+    //{
+    //  printf("evRead called\n");fflush(stdout);
+    //}
+
+TIMERL_START;
+ 
+    nev = sroEventBuilder(&buff[0],bufout,evind);
+    //printf("nev=%d\n",nev);
+
+TIMERL_STOP(1000,0);
+
+    for(iev=0; iev<nev; iev++)
+    {
+      //printf("evind[%d]=%d\n",iev,evind[iev]);
+      status = evWrite(outhandler,(unsigned int *)&bufout[evind[iev]]);
+      if(status!=0)
+      {
+        printf("evWrite error, status=%d\n\n",status);
+        exit(0);
+      }
+      //else
+      //{
+      //  printf("evWrite called\n");fflush(stdout);
+      //}
+    }
+    nevents += nev;
+
+    sroStatPrint(0);
+
+    if(nevents > MAXEVENTS) break;
+  }
+  printf("srobuild: nevents=%d\n",nevents);
+
+  sroStatPrint(0);
+
+  status = evClose(handler);
+
+  status = evClose(outhandler);
+
+  exit(0);
+}
+
+#endif
