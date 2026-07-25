@@ -1,0 +1,540 @@
+-- The C compiler identification is Clang 18.1.3
+-- The CXX compiler identification is Clang 18.1.3
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- CMAKE_CXX_STANDARD = 20
+-- JANA4ML4FPGA: fmt found: /app/fmt/lib/cmake/fmt
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- JANA4ML4FPGA: spdlog found: /app/spdlog/lib/cmake/spdlog
+[33mCMake Warning (dev) at /usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake:76 (find_package):
+  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+  cmake_policy command to set the policy and suppress this warning.
+
+  Environment variable PODIO_ROOT is set to:
+
+    /app/podio
+
+  For compatibility, find_package is ignoring the variable, but code in a
+  .cmake module might still use it.
+Call Stack (most recent call first):
+  /app/jana2/lib/JANA/cmake/JANAConfig.cmake:38 (find_dependency)
+  cmake/fetch_dependencies.cmake:44 (find_package)
+  CMakeLists.txt:27 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+[0m
+-- JANA4ML4FPGA: JANA2 found: /app/jana2/lib/JANA/cmake
+-- Found podio: /app/podio/lib/cmake/podio/podioConfig.cmake  
+-- Found ZeroMQ: /usr  
+-- JANA4ML4FPGA: CMAKE_INSTALL_PREFIX    : /data/evio-optim/build/install
+-- JANA4ML4FPGA: PLUGIN_OUTPUT_DIRECTORY : /data/evio-optim/build/install/plugins
+-- JANA4ML4FPGA: INCLUDE_OUTPUT_DIRECTORY: /data/evio-optim/build/install/include
+-- JANA4ML4FPGA: LIBRARY_OUTPUT_DIRECTORY: /data/evio-optim/build/install/lib
+-- JANA4ML4FPGA: PROGRAM_OUTPUT_DIRECTORY: /data/evio-optim/build/install/bin
+-- JANA4ML4FPGA: JANA2 cmake   : /app/jana2/lib/JANA/cmake
+-- JANA4ML4FPGA: JANA2 includes: /app/jana2/include
+-- JANA4ML4FPGA: JANA2 library : JANA::jana2_shared_lib
+-- JANA4ML4FPGA: ROOT version  : 6.38.00
+-- JANA4ML4FPGA: ROOT libraries: /app/root/lib/libCore.so;/app/root/lib/libImt.so;/app/root/lib/libRIO.so;/app/root/lib/libNet.so;/app/root/lib/libHist.so;/app/root/lib/libGraf.so;/app/root/lib/libGraf3d.so;/app/root/lib/libGpad.so;/app/root/lib/libROOTDataFrame.so;/app/root/lib/libTree.so;/app/root/lib/libTreePlayer.so;/app/root/lib/libRint.so;/app/root/lib/libPostscript.so;/app/root/lib/libMatrix.so;/app/root/lib/libPhysics.so;/app/root/lib/libMathCore.so;/app/root/lib/libThread.so;/app/root/lib/libMultiProc.so;/app/root/lib/libROOTVecOps.so
+-- 
+=======================================================
+    B U I L D   J A N A 4 M L 4 F P G A   P A R T S    
+=======================================================
+-- 
+>>>>   L I B R A R Y :   evio    <<<<
+-------------------------------------
+-- 
+>>>>   L I B R A R Y :   rawdataparser    <<<<
+----------------------------------------------
+-- 
+>>>>   L I B R A R Y :   tcp_daq    <<<<
+----------------------------------------
+-- 
+>>>>   L I B R A R Y :   gemreco    <<<<
+----------------------------------------
+-- 
+>>>>   P L U G I N :   root_output    <<<<
+------------------------------------------
+-- Source files:
+--      root_output.cc
+-- Plugin-main file is: 
+-- Header files:
+--      RootFile_service.h
+-- 
+>>>>   P L U G I N :   log    <<<<
+----------------------------------
+-- Source files:
+--      Log_service.cc
+--      log.cc
+-- Plugin-main file is: 
+-- Header files:
+--      Log_service.h
+-- 
+>>>>   P L U G I N :   dqm    <<<<
+----------------------------------
+-- Source files:
+--      dqm.cc
+-- Plugin-main file is: 
+-- Header files:
+--      DataQualityMonitorService.h
+-- 
+>>>>   P L U G I N :   CDAQfile    <<<<
+---------------------------------------
+-- Source files:
+--      CDAQEVIOFileSource.cc
+--      CDAQfile.cc
+-- Plugin-main file is: 
+-- Header files:
+--      CDAQEVIOFileSource.h
+-- 
+>>>>   P L U G I N :   CDAQfileMT    <<<<
+-----------------------------------------
+-- Source files:
+--      CDAQfileMT.cc
+--      MmapEvioReader.cc
+--      MmapEvioSource.cc
+--      SerialEvioFileSource.cc
+-- Plugin-main file is: 
+-- Header files:
+--      MmapEvioReader.h
+--      MmapEvioSource.h
+--      SerialEvioFileSource.h
+-- 
+>>>>   P L U G I N :   flat_tree    <<<<
+----------------------------------------
+-- Source files:
+--      FlatTreeWriterProcessor.cc
+--      flat_tree.cc
+-- Plugin-main file is: 
+-- Header files:
+--      AlignedArraysIO.h
+--      F125FDCPulseRecord.h
+--      F125WindowRawRecord.h
+--      F250FDCPulseRecord.h
+--      F250WindowRawRecord.h
+--      FlatTreeWriterProcessor.h
+--      FpgaF125Cluster.h
+--      FpgaHitToTrack.h
+--      FpgaTrackFit.h
+--      GemPlanePeak.h
+--      GemSampleData.h
+--      GemSimpleCluster.h
+--      SrsDecodedRecord.h
+--      SrsPreReconRecord.h
+--      SrsRawRecord.h
+-- 
+>>>>   P L U G I N :   gemrecon2    <<<<
+----------------------------------------
+-- Source files:
+--      GemRecoOmniFactory.cc
+--      gemrecon2.cc
+-- Plugin-main file is: 
+-- Header files:
+--      GemRecoOmniFactory.h
+--      GemRecoService.h
+-- 
+>>>>   E X E C U T A B L E S : tcp_receiver, tcp_sender   <<<<
+--------------------------------------------------------------
+-- 
+>>>>   E X E C U T A B L E S : jana4ml4fpga   <<<<
+--------------------------------------------------
+-- 
+>>>>   U N I T   T E S T S :   gemreco_test    <<<<
+---------------------------------------------------
+-- 
+CMake processed subdirectories:
+-------------------------------
+-- libraries
+--    evio
+--    rawdataparser
+--    tcp_daq
+--    gemreco
+-- services
+--    root_output
+--    log
+--    dqm
+-- plugins
+--    CDAQfile
+--    CDAQfileMT
+--    flat_tree
+--    gemrecon2
+-- executables
+--    tcp_daq_tester
+--    jana4ml4fpga
+-- tests
+--    gemreco_test
+-- 
+-------------------------------
+-- Configuring done (0.8s)
+-- Generating done (0.0s)
+-- Build files have been written to: /data/evio-optim/build/jana4ml4fpga
+[  3%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/steps/peak_find.cpp.o[0m
+[  3%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/steps/apv_decode.cpp.o[0m
+[  5%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/config_csv.cpp.o[0m
+[ 11%] [32mBuilding CXX object src/libraries/rawdataparser/CMakeFiles/rawdataparser.dir/swap_bank.cc.o[0m
+[ 11%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/steps/rolling_baseline.cpp.o[0m
+[ 11%] [32mBuilding CXX object src/libraries/evio/CMakeFiles/evio.dir/async_filebuf.cc.o[0m
+[ 11%] [32mBuilding CXX object src/libraries/rawdataparser/CMakeFiles/rawdataparser.dir/EVIOBlockedEventParser.cc.o[0m
+[ 13%] [32mBuilding CXX object src/libraries/evio/CMakeFiles/evio.dir/HDEVIO.cc.o[0m
+[ 15%] [32mBuilding CXX object src/services/dqm/CMakeFiles/dqm_plugin.dir/dqm.cc.o[0m
+[ 16%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/config_loader.cpp.o[0m
+[ 18%] [32mBuilding CXX object src/libraries/tcp_daq/CMakeFiles/tcp_daq.dir/tcp_event.cc.o[0m
+[ 20%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/steps/plane_merge.cpp.o[0m
+[ 25%] [32mBuilding CXX object src/libraries/tcp_daq/CMakeFiles/tcp_daq.dir/tcp_thread.cc.o[0m
+[ 25%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/steps/decode_apv.cpp.o[0m
+[ 25%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/steps/cluster_match.cpp.o[0m
+[ 26%] [32mBuilding CXX object src/services/root_output/CMakeFiles/root_output_plugin.dir/root_output.cc.o[0m
+[ 30%] [32mBuilding CXX object src/services/log/CMakeFiles/log_plugin.dir/Log_service.cc.o[0m
+[ 30%] [32mBuilding CXX object src/plugins/flat_tree/CMakeFiles/flat_tree_plugin.dir/FlatTreeWriterProcessor.cc.o[0m
+[ 31%] [32mBuilding CXX object src/services/log/CMakeFiles/log_plugin.dir/log.cc.o[0m
+[ 33%] [32m[1mLinking CXX static library libtcp_daq.a[0m
+[ 33%] Built target tcp_daq
+[ 35%] [32mBuilding CXX object src/plugins/flat_tree/CMakeFiles/flat_tree_plugin.dir/flat_tree.cc.o[0m
+[ 36%] [32mBuilding CXX object src/executables/tcp_daq_tester/CMakeFiles/tcp_receiver.dir/tcp_receiver.cc.o[0m
+[ 38%] [32mBuilding CXX object src/libraries/gemreco/CMakeFiles/gemreco.dir/reconstruct.cpp.o[0m
+[ 40%] [32mBuilding CXX object src/executables/tcp_daq_tester/CMakeFiles/tcp_sender.dir/tcp_sender.cc.o[0m
+[ 41%] [32m[1mLinking CXX executable tcp_sender[0m
+/work/jana4ml4fpga/src/executables/tcp_daq_tester/tcp_receiver.cc:69:82: warning: format specifies type 'unsigned int' but the argument has type 'unsigned int *' [-Wformat]
+   69 |     printf("EXIT child !!!!  clean client here k=%d Mask=%#x !!!!\n", client_id, Client_mask);
+      |                                                          ~~~                     ^~~~~~~~~~~
+/work/jana4ml4fpga/src/executables/tcp_daq_tester/tcp_receiver.cc:237:92: warning: data argument not used by format string [-Wformat-extra-args]
+  237 |                 printf(" >> RECV:: BOR:: TriggerID=0x%x (0x%x)  \n", TriggerID, evtTrigID, RunNum);
+      |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~                        ^
+/work/jana4ml4fpga/src/executables/tcp_daq_tester/tcp_receiver.cc:384:39: warning: data argument not used by format string [-Wformat-extra-args]
+  384 |         printf("Binding socket...\n", getpid());
+      |                ~~~~~~~~~~~~~~~~~~~~~  ^
+[ 41%] Built target tcp_sender
+3 warnings generated.
+[ 43%] [32m[1mLinking CXX executable tcp_receiver[0m
+[ 45%] [32m[1mLinking CXX shared library libEVIO.so[0m
+[ 45%] Built target tcp_receiver
+[ 45%] Built target evio
+[ 46%] [32m[1mLinking CXX static library libgemreco.a[0m
+[ 46%] Built target gemreco
+[ 51%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/decode_apv_tests.cpp.o[0m
+[ 51%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_bench.dir/gemreco_bench.cpp.o[0m
+[ 51%] [32mBuilding CXX object src/plugins/gemrecon2/CMakeFiles/gemrecon2_plugin.dir/GemRecoOmniFactory.cc.o[0m
+[ 53%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/__/algorithms_test/catch_amalgamated.cpp.o[0m
+[ 56%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/pedestal_tests.cpp.o[0m
+[ 56%] [32mBuilding CXX object src/plugins/gemrecon2/CMakeFiles/gemrecon2_plugin.dir/gemrecon2.cc.o[0m
+[ 58%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/plane_merge_tests.cpp.o[0m
+[ 60%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/apv_decode_tests.cpp.o[0m
+[ 63%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/cluster_match_tests.cpp.o[0m
+[ 63%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/rolling_baseline_tests.cpp.o[0m
+[ 65%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/peak_find_tests.cpp.o[0m
+[ 66%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/determinism_tests.cpp.o[0m
+[ 68%] [32m[1mLinking CXX shared library root_output.so[0m
+[ 70%] [32m[1mLinking CXX shared library dqm.so[0m
+[ 71%] [32m[1mLinking CXX shared library log.so[0m
+[ 71%] Built target dqm_plugin
+[ 73%] [32mBuilding CXX object src/tests/gemreco_test/CMakeFiles/gemreco_test.dir/config_loader_tests.cpp.o[0m
+[ 73%] Built target root_output_plugin
+[ 73%] Built target log_plugin
+/work/jana4ml4fpga/src/plugins/flat_tree/FlatTreeWriterProcessor.cc:33:9: warning: 'JEventProcessor' is deprecated [-Wdeprecated-declarations]
+   33 |         JEventProcessor(app) {
+      |         ^
+/app/jana2/include/JANA/JEventProcessor.h:26:7: note: 'JEventProcessor' has been explicitly marked deprecated here
+   26 |     [[deprecated]]
+      |       ^
+[ 75%] [32m[1mLinking CXX executable gemreco_bench[0m
+[ 75%] Built target gemreco_bench
+1 warning generated.
+[ 76%] [32m[1mLinking CXX shared library flat_tree.so[0m
+[ 76%] Built target flat_tree_plugin
+[ 78%] [32m[1mLinking CXX static library librawdataparser.a[0m
+[ 80%] [32m[1mLinking CXX shared library gemrecon2.so[0m
+[ 80%] Built target rawdataparser
+[ 83%] [32mBuilding CXX object src/plugins/CDAQfileMT/CMakeFiles/CDAQfileMT_plugin.dir/CDAQfileMT.cc.o[0m
+[ 83%] [32mBuilding CXX object src/plugins/CDAQfileMT/CMakeFiles/CDAQfileMT_plugin.dir/MmapEvioReader.cc.o[0m
+[ 85%] [32mBuilding CXX object src/plugins/CDAQfile/CMakeFiles/CDAQfile_plugin.dir/CDAQEVIOFileSource.cc.o[0m
+[ 86%] [32mBuilding CXX object src/plugins/CDAQfileMT/CMakeFiles/CDAQfileMT_plugin.dir/SerialEvioFileSource.cc.o[0m
+[ 88%] [32mBuilding CXX object src/plugins/CDAQfile/CMakeFiles/CDAQfile_plugin.dir/CDAQfile.cc.o[0m
+[ 90%] [32mBuilding CXX object src/executables/jana4ml4fpga/CMakeFiles/jana4ml4fpga.dir/JANA4ML4FPGA_CLI.cc.o[0m
+[ 93%] [32mBuilding CXX object src/plugins/CDAQfileMT/CMakeFiles/CDAQfileMT_plugin.dir/MmapEvioSource.cc.o[0m
+[ 93%] [32mBuilding CXX object src/executables/jana4ml4fpga/CMakeFiles/jana4ml4fpga.dir/main.cc.o[0m
+[ 93%] Built target gemrecon2_plugin
+In file included from /work/jana4ml4fpga/src/plugins/CDAQfileMT/CDAQfileMT.cc:17:
+/work/jana4ml4fpga/src/plugins/CDAQfileMT/SerialEvioFileSource.h:42:10: warning: 'GetEvent' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   42 |     void GetEvent(std::shared_ptr <JEvent>);
+      |          ^
+/app/jana2/include/JANA/JEventSource.h:125:18: note: overridden virtual function is here
+  125 |     virtual void GetEvent(std::shared_ptr<JEvent>) {};
+      |                  ^
+In file included from /work/jana4ml4fpga/src/plugins/CDAQfile/CDAQfile.cc:6:
+/work/jana4ml4fpga/src/plugins/CDAQfile/CDAQEVIOFileSource.h:39:10: warning: 'GetEvent' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   39 |     void GetEvent(std::shared_ptr <JEvent>);
+      |          ^
+/app/jana2/include/JANA/JEventSource.h:125:18: note: overridden virtual function is here
+  125 |     virtual void GetEvent(std::shared_ptr<JEvent>) {};
+      |                  ^
+In file included from /work/jana4ml4fpga/src/plugins/CDAQfile/CDAQEVIOFileSource.cc:8:
+/work/jana4ml4fpga/src/plugins/CDAQfile/CDAQEVIOFileSource.h:39:10: warning: 'GetEvent' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]
+   39 |     void GetEvent(std::shared_ptr <JEvent>);
+      |          ^
+/app/jana2/include/JANA/JEventSource.h:125:18: note: overridden virtual function is here
+  125 |     virtual void GetEvent(std::shared_ptr<JEvent>) {};
+      |                  ^
+/work/jana4ml4fpga/src/plugins/CDAQfile/CDAQEVIOFileSource.cc:66:75: warning: adding 'uint32_t' (aka 'unsigned int') to a string does not append to the string [-Wstring-plus-int]
+   66 |         In file included from  /work/jana4ml4fpga/src/plugins/CDAQfileMT/SerialEvioFileSource.cc : 8 :
+t/work/jana4ml4fpga/src/plugins/CDAQfileMT/SerialEvioFileSource.hh:r42o:w10 :J Ewarning: x'GetEvent' overrides a member function but is not marked 'override' [-Winconsistent-missing-override]c
+epti   o42n | ( " U n hvaoniddl eGde tEEVvIeOn tf(islted :r:esahdairnegd _rpettru r<nJ Esvteanttu>s) ;"
+       +|           ^m
+_/app/jana2/include/JANA/JEventSource.hh:d125e:v18i:o -note: >overridden virtual function is heree
+r  r125_ | c o d e ,v i_r_tFuIaLlE _v_o,i d_ _GLeItNEEv_e_n)t;(
+s      t| d                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~:
+:shared_ptr<JEvent>) {};/work/jana4ml4fpga/src/plugins/CDAQfile/CDAQEVIOFileSource.cc
+:      66| :                 ^75
+: note: use array indexing to silence this warning
+   66 |             throw JException("Unhandled EVIO file reading return status " + m_hdevio->err_code, __FILE__, __LINE__);
+      |                                                                           ^                   
+      |                              &                                            [                   ]
+/work/jana4ml4fpga/src/plugins/CDAQfileMT/SerialEvioFileSource.cc:66:75: warning: adding 'uint32_t' (aka 'unsigned int') to a string does not append to the string [-Wstring-plus-int]
+   66 |             throw JException("Unhandled EVIO file reading return status " + m_hdevio->err_code, __FILE__, __LINE__);
+      |                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~
+/work/jana4ml4fpga/src/plugins/CDAQfileMT/SerialEvioFileSource.cc:66:75: note: use array indexing to silence this warning
+   66 |             throw JException("Unhandled EVIO file reading return status " + m_hdevio->err_code, __FILE__, __LINE__);
+      |                                                                           ^                   
+      |                              &                                            [                   ]
+1 warning generated.
+1 warning generated.
+[ 95%] [32m[1mLinking CXX executable gemreco_test[0m
+[ 96%] [32m[1mLinking CXX executable jana4ml4fpga[0m
+[ 96%] Built target gemreco_test
+[ 96%] Built target jana4ml4fpga
+2 warnings generated.
+[ 98%] [32m[1mLinking CXX shared library CDAQfile.so[0m
+2 warnings generated.
+[100%] [32m[1mLinking CXX shared library CDAQfileMT.so[0m
+[100%] Built target CDAQfileMT_plugin
+[100%] Built target CDAQfile_plugin
+-- Install configuration: "Debug"
+-- Installing: /data/evio-optim/build/install/lib/libEVIO.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/lib/libEVIO.so" to ""
+-- Installing: /data/evio-optim/build/install/lib/librawdataparser.a
+-- Installing: /data/evio-optim/build/install/plugins/root_output.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/plugins/root_output.so" to ""
+-- Installing: /data/evio-optim/build/install/include/services/root_output/RootFile_service.h
+-- Installing: /data/evio-optim/build/install/plugins/log.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/plugins/log.so" to ""
+-- Installing: /data/evio-optim/build/install/include/services/log/Log_service.h
+-- Installing: /data/evio-optim/build/install/plugins/dqm.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/plugins/dqm.so" to ""
+-- Installing: /data/evio-optim/build/install/include/services/dqm/DataQualityMonitorService.h
+-- Installing: /data/evio-optim/build/install/plugins/CDAQfile.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/plugins/CDAQfile.so" to ""
+-- Installing: /data/evio-optim/build/install/include/plugins/CDAQfile/CDAQEVIOFileSource.h
+-- Installing: /data/evio-optim/build/install/plugins/CDAQfileMT.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/plugins/CDAQfileMT.so" to ""
+-- Installing: /data/evio-optim/build/install/include/plugins/CDAQfileMT/MmapEvioReader.h
+-- Installing: /data/evio-optim/build/install/include/plugins/CDAQfileMT/MmapEvioSource.h
+-- Installing: /data/evio-optim/build/install/include/plugins/CDAQfileMT/SerialEvioFileSource.h
+-- Installing: /data/evio-optim/build/install/plugins/flat_tree.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/plugins/flat_tree.so" to ""
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/AlignedArraysIO.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/F125FDCPulseRecord.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/F125WindowRawRecord.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/F250FDCPulseRecord.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/F250WindowRawRecord.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/FlatTreeWriterProcessor.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/FpgaF125Cluster.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/FpgaHitToTrack.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/FpgaTrackFit.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/GemPlanePeak.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/GemSampleData.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/GemSimpleCluster.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/SrsDecodedRecord.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/SrsPreReconRecord.h
+-- Installing: /data/evio-optim/build/install/include/plugins/flat_tree/SrsRawRecord.h
+-- Installing: /data/evio-optim/build/install/plugins/gemrecon2.so
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/plugins/gemrecon2.so" to ""
+-- Installing: /data/evio-optim/build/install/include/plugins/gemrecon2/GemRecoOmniFactory.h
+-- Installing: /data/evio-optim/build/install/include/plugins/gemrecon2/GemRecoService.h
+-- Installing: /data/evio-optim/build/install/bin/jana4ml4fpga
+-- Set non-toolchain portion of runtime path of "/data/evio-optim/build/install/bin/jana4ml4fpga" to ""
+-- Installing: /data/evio-optim/build/install/bin/ml4fpga
+-- CMAKE_CXX_STANDARD = 20
+-- JANA4ML4FPGA: fmt found: /app/fmt/lib/cmake/fmt
+-- JANA4ML4FPGA: spdlog found: /app/spdlog/lib/cmake/spdlog
+[33mCMake Warning (dev) at /usr/share/cmake-3.28/Modules/CMakeFindDependencyMacro.cmake:76 (find_package):
+  Policy CMP0144 is not set: find_package uses upper-case <PACKAGENAME>_ROOT
+  variables.  Run "cmake --help-policy CMP0144" for policy details.  Use the
+  cmake_policy command to set the policy and suppress this warning.
+
+  Environment variable PODIO_ROOT is set to:
+
+    /app/podio
+
+  For compatibility, find_package is ignoring the variable, but code in a
+  .cmake module might still use it.
+Call Stack (most recent call first):
+  /app/jana2/lib/JANA/cmake/JANAConfig.cmake:38 (find_dependency)
+  cmake/fetch_dependencies.cmake:44 (find_package)
+  CMakeLists.txt:27 (include)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+[0m
+-- JANA4ML4FPGA: JANA2 found: /app/jana2/lib/JANA/cmake
+-- JANA4ML4FPGA: CMAKE_INSTALL_PREFIX    : /data/evio-optim/build/install
+-- JANA4ML4FPGA: PLUGIN_OUTPUT_DIRECTORY : /data/evio-optim/build/install/plugins
+-- JANA4ML4FPGA: INCLUDE_OUTPUT_DIRECTORY: /data/evio-optim/build/install/include
+-- JANA4ML4FPGA: LIBRARY_OUTPUT_DIRECTORY: /data/evio-optim/build/install/lib
+-- JANA4ML4FPGA: PROGRAM_OUTPUT_DIRECTORY: /data/evio-optim/build/install/bin
+-- JANA4ML4FPGA: JANA2 cmake   : /app/jana2/lib/JANA/cmake
+-- JANA4ML4FPGA: JANA2 includes: /app/jana2/include
+-- JANA4ML4FPGA: JANA2 library : JANA::jana2_shared_lib
+-- JANA4ML4FPGA: ROOT version  : 6.38.00
+-- JANA4ML4FPGA: ROOT libraries: /app/root/lib/libCore.so;/app/root/lib/libImt.so;/app/root/lib/libRIO.so;/app/root/lib/libNet.so;/app/root/lib/libHist.so;/app/root/lib/libGraf.so;/app/root/lib/libGraf3d.so;/app/root/lib/libGpad.so;/app/root/lib/libROOTDataFrame.so;/app/root/lib/libTree.so;/app/root/lib/libTreePlayer.so;/app/root/lib/libRint.so;/app/root/lib/libPostscript.so;/app/root/lib/libMatrix.so;/app/root/lib/libPhysics.so;/app/root/lib/libMathCore.so;/app/root/lib/libThread.so;/app/root/lib/libMultiProc.so;/app/root/lib/libROOTVecOps.so
+-- 
+=======================================================
+    B U I L D   J A N A 4 M L 4 F P G A   P A R T S    
+=======================================================
+-- 
+>>>>   L I B R A R Y :   evio    <<<<
+-------------------------------------
+-- 
+>>>>   L I B R A R Y :   evio_sro_parser    <<<<
+------------------------------------------------
+-- 
+>>>>   L I B R A R Y :   rawdataparser    <<<<
+----------------------------------------------
+-- 
+>>>>   L I B R A R Y :   tcp_daq    <<<<
+----------------------------------------
+-- 
+>>>>   L I B R A R Y :   gemreco    <<<<
+----------------------------------------
+-- 
+>>>>   P L U G I N :   root_output    <<<<
+------------------------------------------
+-- Source files:
+--      root_output.cc
+-- Plugin-main file is: 
+-- Header files:
+--      RootFile_service.h
+-- 
+>>>>   P L U G I N :   log    <<<<
+----------------------------------
+-- Source files:
+--      Log_service.cc
+--      log.cc
+-- Plugin-main file is: 
+-- Header files:
+--      Log_service.h
+-- 
+>>>>   P L U G I N :   dqm    <<<<
+----------------------------------
+-- Source files:
+--      dqm.cc
+-- Plugin-main file is: 
+-- Header files:
+--      DataQualityMonitorService.h
+-- 
+>>>>   P L U G I N :   CDAQfile    <<<<
+---------------------------------------
+-- Source files:
+--      CDAQEVIOFileSource.cc
+--      CDAQfile.cc
+-- Plugin-main file is: 
+-- Header files:
+--      CDAQEVIOFileSource.h
+-- 
+>>>>   P L U G I N :   CDAQfileMT    <<<<
+-----------------------------------------
+-- Source files:
+--      CDAQfileMT.cc
+--      MmapEvioReader.cc
+--      MmapEvioSource.cc
+--      SerialEvioFileSource.cc
+-- Plugin-main file is: 
+-- Header files:
+--      MmapEvioReader.h
+--      MmapEvioSource.h
+--      SerialEvioFileSource.h
+-- 
+>>>>   P L U G I N :   flat_tree    <<<<
+----------------------------------------
+-- Source files:
+--      FlatTreeWriterProcessor.cc
+--      flat_tree.cc
+-- Plugin-main file is: 
+-- Header files:
+--      AlignedArraysIO.h
+--      F125FDCPulseRecord.h
+--      F125WindowRawRecord.h
+--      F250FDCPulseRecord.h
+--      F250WindowRawRecord.h
+--      FlatTreeWriterProcessor.h
+--      FpgaF125Cluster.h
+--      FpgaHitToTrack.h
+--      FpgaTrackFit.h
+--      GemPlanePeak.h
+--      GemSampleData.h
+--      GemSimpleCluster.h
+--      SrsDecodedRecord.h
+--      SrsPreReconRecord.h
+--      SrsRawRecord.h
+-- 
+>>>>   P L U G I N :   gemrecon2    <<<<
+----------------------------------------
+-- Source files:
+--      GemRecoOmniFactory.cc
+--      gemrecon2.cc
+-- Plugin-main file is: 
+-- Header files:
+--      GemRecoOmniFactory.h
+--      GemRecoService.h
+-- 
+>>>>   E X E C U T A B L E S : tcp_receiver, tcp_sender   <<<<
+--------------------------------------------------------------
+-- 
+>>>>   E X E C U T A B L E S : jana4ml4fpga   <<<<
+--------------------------------------------------
+-- 
+>>>>   U N I T   T E S T S :   gemreco_test    <<<<
+---------------------------------------------------
+-- 
+CMake processed subdirectories:
+-------------------------------
+-- libraries
+--    evio
+--    evio_sro_parser
+--    rawdataparser
+--    tcp_daq
+--    gemreco
+-- services
+--    root_output
+--    log
+--    dqm
+-- plugins
+--    CDAQfile
+--    CDAQfileMT
+--    flat_tree
+--    gemrecon2
+-- executables
+--    tcp_daq_tester
+--    jana4ml4fpga
+-- tests
+--    gemreco_test
+-- 
+-------------------------------
+-- Configuring done (0.1s)
+-- Generating done (0.1s)
+-- Build files have been written to: /data/evio-optim/build/jana4ml4fpga
+[ 25%] [32mBuilding CXX object src/libraries/evio_sro_parser/CMakeFiles/evio_sro_parser.dir/SroFrameSetParser.cc.o[0m
+[ 50%] [32mBuilding CXX object src/libraries/evio_sro_parser/CMakeFiles/evio_sro_parser.dir/SroBlockReader.cc.o[0m
+[ 75%] [32mBuilding CXX object src/libraries/evio_sro_parser/CMakeFiles/evio_sro_parser.dir/SroTranslationTables.cc.o[0m
+[100%] [32m[1mLinking CXX static library libevio_sro_parser.a[0m
+[100%] Built target evio_sro_parser
+[ 66%] Built target evio_sro_parser
+[ 83%] [32mBuilding CXX object src/libraries/evio_sro_parser/CMakeFiles/sro_dump.dir/sro_dump.cc.o[0m
+[100%] [32m[1mLinking CXX executable sro_dump[0m
+[100%] Built target sro_dump

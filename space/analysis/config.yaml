@@ -1,0 +1,16 @@
+# Phase-I analysis configuration (OmegaConf). Override on the command line, e.g.:
+#   uv run python analysis/phase1_ecal.py input=/data/evio-optim/phase1/smoke50.root
+
+# process -> store: produced by the evio6_file JANA plugin (see notes/m2-plugin-chain.md)
+input: /data/evio-optim/phase1/sro791_500blocks.root
+
+# analysis outputs
+plots_dir: /work/space/plots/phase1
+report_dir: /work/space/reports
+
+# time units (measured, notes/data-format-observed.md; confirmed in phase1_QUESTIONS Q13)
+fadc_tick_ns: 4        # FADC hit time_ticks unit
+frame_length_ns: 65536 # frame = 65536 x 1 ns timestamp ticks
+
+# charge histogram reach (raw ADC integral, 13 bit max 8191)
+charge_max: 3000

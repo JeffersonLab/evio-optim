@@ -42,9 +42,8 @@ docker run --rm -it --init --device nvidia.com/gpu=all \
   --user $(id -u):$(id -g) \
   -e HOME=/myhome \
   -v ~/.claude-docker:/myhome/.claude \
-  -v /data2:/data \
-  -v /home/romanov/dev/optim:/work \
-  -v /home/romanov/dev/eic-workbench:/eic-workbench \
+  -v /data:/data \
+  -v /home/romanov/dev/evio-optim:/work \
   -w /work \
   eicdev/eic-claude:latest bash
 ```
@@ -71,7 +70,7 @@ Ways to run prompt
 claude -p --model claude-fable-5 --dangerously-skip-permissions --verbose < /work/trk_hit_bkg.md
 ```
 ```bash
-claude --model claude-fable-5 --dangerously-skip-permissions --add-dir /data --add-dir /work --add-dir /eic-workbench
+claude --model claude-fable-5 --dangerously-skip-permissions --add-dir /data --add-dir /work
 ```
 
 ```bash

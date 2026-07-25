@@ -1,49 +1,54 @@
 
+## End goal
+
+1. End goal of this program (NOT this phase): ready software for streaming readout test stand 
+   optimized for high throughput for readout / processing /output.
+
+
 ## Initial instructions
 
-1. You are running in a docker container in autonomous mode.
-2. End goal of this program (NOT this phase): a conventional reconstruction for a
-   PbWO4 crystal calorimeter. This is a part of cal-fpga.md but work is done separately while cal-fpga is on pause 
-   and waining this work to be finished. And preparing supporting other projects here such Geant4.
-4. Mounts and folders:
-   - The repository is mounted at /work; all ilreco-work memories, notes, plots, analyses and source outside of corresponding repositories live in /work/ilreco-work/. ilreco library lives in /work/submodules/ilreco, g4cal Geant4 simulation lives in /work/submodules/g4cal
-   - Bulky simulation outputs and the data store go to /data/ilreco-work/;
-     plots and reports are OK in the repo. There are also simulations data available described location is in cal-fpga.md. It is the same g4 (so far)
+- You are running in a docker container in autonomous mode.
+- Mounts and folders:
+   - The repository is mounted at /work; 
+   - all memories, notes, plots, analyses and source outside of corresponding repositories live in /work/space/ this is our {workspace}. 
+   - There are submodules: 
+      - dac - rip off of previous streaming DAQ implementation
+      - evio - JLab common evio6 library
+      - jana4ml4fpga - main source code      
+   - Bulky outputs and the writable data store go to /data/evio-optim/
+   - /mnt/d/data/sro_boyarinov_data_2026/*.evio.* is the raw EVIO input data from experiment
+   - plots and reports are OK in the repo /work/space/<name>. 
 5. Permissions:
-   - You create/edit files in /work/ilreco-work/ and /data/ilreco-work/,  eidit sources in /work/submodules/ilreco /work/submodules/g4cal, read whatever you have access to. Generally you can edit enything in /work but try not to mess another projects there unless there is a direct instructions (like PHASE I below)
    - You can't commit or push; leave everything in the working tree
    - You can't try to access the host system
    - You use **uv** for python and can install/add packages via uv - choose libraries
      yourself as needed (do NOT use typer; plain argparse is fine)
    - If you need system libraries, install them in docker, but write down what needs
      to be installed for future runs
-6. Environment check FIRST, before writing code: verify Geant4 is installed with its
-   datasets (run `geant4-config --version`, check the G4*DATA environment variables;
-   FTFP_BERT needs the hadronic and EM datasets). If Geant4 or its datasets are
-   missing, do NOT attempt a multi-hour source build - write it to QUESTIONS.md,
-   update STATUS.md, and stop. The machine has **20 cores**; use them (parallel jobs),
+- The machine has **20 cores**; use them (parallel jobs),
    keep ~2 cores headroom.
 
 
 ## How you work
 
-- On start: if /work/ilreco-work/notes/STATUS.md exists, read it and resume from where
+- On start: if {workspace}/notes/STATUS.md exists, read it and resume from where
   the last run stopped instead of restarting. Keep STATUS.md under ~40 lines; it is
   the single resume entrypoint.
 - When you create code, make it easy for humans to use and maintain; anywhere someone
   starts reading, the context should be quickly clear.
 - When you have enough information to act, act. Do not re-litigate decisions already
   made. If weighing a choice, pick and record a recommendation, not a survey.
-- Store one lesson per file in /work/ilreco-work/notes/ with a one-line summary at the
+- Store one lesson per file in {workspace}/notes/ with a one-line summary at the
   top; update rather than duplicate; delete notes that turn out wrong.
-- Put plots in /work/ilreco-work/plots/ and write results up in /work/ilreco-work/reports/.
+- Put plots in {workspace}/plots/ and write results up in {workspace}/reports/.
   Previous results, plots and knowledge must persist as we progress.
-- Record any new assumption as a config knob in /work/ilreco-work/notes/DECISIONS.md so
+- Record any new assumption as a config knob in {workspace}/notes/DECISIONS.md so
   it is cheap to change later.
+- Tie decisions to evidence/refs (see {workspace}/notes/DECISIONS.md #14, measured numbers).
 - You are operating autonomously; the user cannot answer questions mid-task. For
   reversible actions that follow from this document, proceed. Stop and ask only if
   (a) the task is impossible as specified, (b) proceeding would break a permission,
-  (c) an action is irreversible/costly. Write questions to /work/ilreco-work/QUESTIONS.md,
+  (c) an action is irreversible/costly. Write questions to {workspace}/QUESTIONS.md,
   update STATUS.md, then stop.
 - Token thrift: you run on a limited LLM budget (the user's subscription), so be
   economical with your own effort - compute is cheap, your tokens are not:
@@ -71,32 +76,54 @@
     and partial results on disk at all times so a future run resumes rather than
     restarts; update STATUS.md as you go.
 
-## PHASE I 
+## How you document user facing users: 
 
-- Your goal is to put separate existing /work/cal-fpga/src Geant4 setup into its own new repository /work/submodules/g4cal
-you can replace and do whatever is needed for /work/submodules/g4cal - it is created for this. 
-What should be the scope of the repository? geant4 C++ setup and scripts that are used to generate data for both 
-this work and cal-fpga project. You isolate Geant4 there and related scripts to produce data and some related plots. 
-- You put the documentation to /work/submodules/g4cal/README.md. 
-  There is /work/ilreco-work/simulation_docs.md but every statement needs to be checked
-- The project must be isolated and made so that a human developer could take it, understand what is in there and start using for their projects with minimal efforts. Try not to bloat any comment and documentation, text is easy to generate for LLM but it is difficult to read by humans, so no fluff and water. 
-- You adjust cal-fpga memory and scripts so that when we continue with cal-fgpa it would know where to take it
-- Whatever you change you keep /work/ilreco-work/simulation_docs.md  corresponding to truth
-- For analysis reconstruction we use ilreco, but for energy and single clusters we can use just all cells sum as a benchmark.
-- There is a question, how /work/submodules/g4cal must get ilreco? I guess it must check with standard cmake methods if the library can be found and if not - use fetch content. 
+  - Rules apply for user facing documents and code (e.g comments). For yourself you write how it is better for your fugure understanding. 
+  - Act as a technical writer following the Google Developer Documentation Style Guide.
+  - Eliminate excessive claims. Never use words that assume the user's skill level or the task's difficulty.
+    Avoid words such as: simply, just, easily, easy, obvious, obviously, straightforward, trivial, painless, and basically.
+  - Eliminate ambiguous pronouns. Never use first person plural pronouns (we, us, our).
+  - Use direct address and imperative mood. Speak directly to the reader as "you" or give direct commands.
+    Example: "Run the script" instead of "We will run the script" or "You can just run the script".
+  - State the goal before the action.
+    Example: "To start the server, run the command" instead of "Run the command to start the server".
+  - Omit unnecessary politeness. Do not use "please" or "kindly".
+  - Be objective and literal. Describe what the software does, not how the user should feel about it.
+  - Don't write code history, santiments to code change or prompt details in text. Any written text exist for a new human user to understand the context in the minimal time
+  - History or details may still exist if they help preventing a bug, sketchy places, etc. E.g. "Trying to optimize X will involve Y and will probably fail because of Z", 
+    or "This was left because it must run on old machine X with the compatibility to Y" etc. 
+  - A comment earns its place by saying something the code can't: the rationale, the constraint, the non-obvious consequence. e.g. Push() is called while holding the JExecutionEngine mutex … keep it cheap — not // loop over outputs.
+  - Lead a non-trivial block with a short intent line, then the mechanism. Name the trap or the gotcha explicitly ("only reached on the FetchContent path; docker skips it").
 
-
+## Adjust how you code
+  - You write for humans, so human mantainer is convenient to read and edit the code
+  - You don't follow 80 character lines cut-offs. If it is easier to read in one long line - do it. If function definition better reads with every argument on its own line - use it. Decide from a human reader point of view. 
+  - Don't use short obscure variable names like `ac3` or `bumdbx`, but also don't do unnecessary long like `my_variable_to_hold_data`. Keep balance. 
+  - Any place of any code+coments must satisfy: If a new reader reads only this place, from code, variable names and comments it understands the context and what is going on
+  - A lot of nesting is bad. Import B from A which is imported from C from D - makes humans to follow all chain and open all files, this is bad. 
+    Have one very long file with everything is bad too - balance. 
+  - for a singe loop using "i" ("for (int i=0...") is OK, for nested loops indexes must help understand the context: "col_i, row_i" (good) fore more complex cases more complex names are good: "cats_index, rats_index". 
+    
 ### Analysis scripts configuration
 
 - Use **OmegaConf + YAML** to organize where data lives and what goes in/out of each
-    stage (sim -> store -> analysis), same idiom as the rest of optim:
-    - loader example: `submodules/simulation-pipeline/simulation_pipeline/datasets.py` -
-      `load_config()` is `OmegaConf.load()` (lazy `${...}` interpolation) plus
-      `OmegaConf.merge()` to bind a scan variable
-    - machine-profile example: `ai-trk-bkg/trkbkg/config.py`
-    - config example: `submodules/simulation-pipeline/configs/config-msf-26-07.yaml` -
-      one self-contained YAML, per-stage blocks with input/pattern/output chained by
-      `${...}`; bind `${array}` the way they bind `${energy}`
-    Copy the **idiom** with a small standalone loader in ilreco-work. Do NOT import or
-    run the simulation-pipeline scripts themselves - that is npsim/DD4hep + SLURM
-    machinery for a different project.
+    stage (process -> store -> analysis), same idiom:
+    
+
+## PHASE I 
+
+- Your goal is to salvage /work/dac source code and assemble to be able to correctly process evio6 streaming data e.g. 
+  /data/sro_boyarinov_data_2026/sro_000791.evio.00000
+- Our first chain looks like this:  evio6 reads data from disk -> process data -> save to RNTuples -> analyze
+- This phase is successful when analysis clearly shows calorimeter data in the saved files
+- We organize it like this: evio6_file - plugin with evio6 file reader (similar to CDAQfile). evio_sro_parser - a library that parses evio blocks (logic from dac). This is similar how CDAQfile+HDEVIO are organized. 
+- Processing - you take whatever is possible from dac. Just use one plugin. Don't spread it in multiple data. Organize data same as dac does it. 
+- RNTuples output - our final goal will be multithreading write so we use RNTuples. You decide on data format but logically we need something flat with relational connections between data parts based on collection indexes. 
+- analyze - you write analysis scripts in python that read RNtuples. Analysis must show data in calorimeters. 
+- Data explanation:
+   - you have JLAB_SRO_DataFormat.pdf and evio_Users_Guide.pdf for more evio format specification
+   - files sro_000791.evio.* were saved in parallel, so frame#1 might be in file 0000 and frame#2 might be in file 0002 etc. We don't care about their order right now. 
+   - Time Slices: Streaming mode operates like a triggered system where an internal clock fixes a periodic frame rate instead of an external hardware trigger. Data across detector channels are organized into these time slices.Frame Duration: Initial testing and implementations utilize base frame configurations of approximately 64–65 microseconds (~1.1 MB/s "empty" data rate baseline per stream). Plans exist to scale window sizes dynamically past 1 millisecond depending on channel occupancy and network capacity.
+   - it is known that the most frames in this data are empty
+- dac has /work/dac/SALVAGE_GUIDE.md a previous analysis from LLM of where code parts are
+- DON'T OPTIMIZE. While in future we will have optimization loop and try to speed up everyting. The most important first phase is to create a framework: plugins working together, saving data, analysing it. We will optimize later. You intentionally first use the simplest naive aproach to read evio (we will compare it with other evio readers later. You use only one thread. We want this as very simple unoptimized baseline for future optimization.

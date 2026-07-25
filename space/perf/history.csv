@@ -1,0 +1,13 @@
+date,label,blocks,frames_scanned,frames,fadc_hits,dcrb_hits,wall_s,scanned_per_s,frames_per_s,input_mb_per_s,fadc_hits_per_s,input_mb,output_mb,threads,input_files,notes
+2026-07-24 22:44,p1-baseline-50blk,50,550,550,4845699,15343337,6.3,87.3,86.6,15.5,763258,98.5,34.9,1,sro_000791.evio.00000,"phase1 naive baseline, 50 blocks (harness check)"
+2026-07-24 22:44,p1-baseline-500blk,500,5500,5500,48225959,152940226,56.9,96.7,96.7,17.3,847556,985.0,347.7,1,sro_000791.evio.00000,"phase1 production run, 500 blocks (wall from JANA rate 96.7Hz)"
+2026-07-24 23:47,p1-baseline-full00000,7892,86792,86792,763992122,2421671150,881.1,98.5,98.5,17.6,867072,15548.0,5505.5,1,sro_000791.evio.00000,"phase1 naive baseline, full file 00000, bypass finder"
+2026-07-24 23:48,comp-io-only,500,0,0,0,0,0.7,0.0,0.0,1498.5,0,985.0,0,1,sro_000791.evio.00000,"component: reader only (parse off, null writer), 500 blocks hot cache"
+2026-07-24 23:49,comp-parse-null,500,5500,5500,48225959,152940226,11.2,491.1,493.2,88.3,4324733,985.0,0,1,sro_000791.evio.00000,"component: parse + unfold + null writer, 500 blocks hot cache"
+2026-07-24 23:50,comp-full-rntuple,500,5500,5500,48225959,152940226,57.0,96.5,96.5,17.3,846476,985.0,347.7,1,sro_000791.evio.00000,"component: full chain with RNTuple write, 500 blocks hot cache"
+2026-07-25 04:04,p1-finder-full00000,7892,86792,1328,11913762,37384662,163.5,530.8,8.1,95.1,72860,15548.0,85.6,1,sro_000791.evio.00000,"finder=ecal threshold 25000 (q99), full file, only signal frames written"
+2026-07-25 05:53,coinc-check-500blk,500,5500,235,2064003,6530147,11.4,482.5,20.7,86.8,181847,985.0,14.9,1,sro_000791.evio.00000,coincidence finder validation vs python: expect ~235 of 5500 frames
+2026-07-25 05:55,p2-coincfilter-full00000,7892,86792,3890,34349644,108747620,162.9,532.8,23.9,95.4,210835,15548.0,247.5,1,sro_000791.evio.00000,"coincidence finder production: full file, ~4% frames saved (mimics future filtered runs)"
+2026-07-25 06:20,comp2-io-only,500,0,0,0,0,0.7,0.0,0.0,1515.0,0,985.0,0,1,sro_000791.evio.00000,"filtered-chain profile: reader only (parse off), 500 blocks hot cache"
+2026-07-25 06:20,comp2-parse-finder-null,500,5500,235,2064003,6530147,10.2,541.5,23.1,97.0,203200,985.0,0,1,sro_000791.evio.00000,"filtered-chain profile: parse + unfold + coincidence finder, null writer"
+2026-07-25 06:21,comp2-full-filtered,500,5500,235,2064003,6530147,10.4,530.7,22.7,95.1,199176,985.0,14.9,1,sro_000791.evio.00000,filtered-chain profile: parse + finder + RNTuple of selected 4.3%
