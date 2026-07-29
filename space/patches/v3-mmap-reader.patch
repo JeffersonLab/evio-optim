@@ -1,0 +1,400 @@
+diff --git a/src/libraries/evio_sro_parser/SroBlockReader.cc b/src/libraries/evio_sro_parser/SroBlockReader.cc
+index 061f660..6d1e30e 100644
+--- a/src/libraries/evio_sro_parser/SroBlockReader.cc
++++ b/src/libraries/evio_sro_parser/SroBlockReader.cc
+@@ -3,6 +3,11 @@
+ #include <cstring>
+ #include <stdexcept>
+ 
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
+ namespace sro {
+ 
+ namespace {
+@@ -11,7 +16,34 @@ constexpr uint32_t kEvioMagicSwapped = 0x0001DAC0;
+ constexpr size_t kHeaderWords = 8;
+ } // namespace
+ 
+-SroBlockReader::SroBlockReader(std::vector<std::string> file_paths) : m_file_paths(std::move(file_paths)) {
++MappedFile::MappedFile(const std::string& path) {
++    int fd = ::open(path.c_str(), O_RDONLY);
++    if (fd < 0) {
++        throw std::runtime_error("MappedFile: cannot open " + path);
++    }
++    struct stat file_stat;
++    if (::fstat(fd, &file_stat) != 0) {
++        ::close(fd);
++        throw std::runtime_error("MappedFile: cannot stat " + path);
++    }
++    m_bytes = static_cast<size_t>(file_stat.st_size);
++    m_base = ::mmap(nullptr, m_bytes, PROT_READ, MAP_PRIVATE, fd, 0);
++    ::close(fd); // the mapping keeps its own reference to the file
++    if (m_base == MAP_FAILED) {
++        m_base = nullptr;
++        throw std::runtime_error("MappedFile: mmap failed for " + path);
++    }
++    ::madvise(m_base, m_bytes, MADV_SEQUENTIAL);
++}
++
++MappedFile::~MappedFile() {
++    if (m_base != nullptr) {
++        ::munmap(m_base, m_bytes);
++    }
++}
++
++SroBlockReader::SroBlockReader(std::vector<std::string> file_paths, bool use_mmap)
++    : m_file_paths(std::move(file_paths)), m_use_mmap(use_mmap) {
+     if (m_file_paths.empty()) {
+         throw std::runtime_error("SroBlockReader: no input files given");
+     }
+@@ -28,18 +60,39 @@ bool SroBlockReader::OpenNextFile() {
+         std::fclose(m_file);
+         m_file = nullptr;
+     }
++    m_mapped.reset(); // consumers holding the shared_ptr keep the old mapping alive
+     if (m_next_file_index >= m_file_paths.size()) {
+         return false;
+     }
+     m_current_file = m_file_paths[m_next_file_index++];
+-    m_file = std::fopen(m_current_file.c_str(), "rb");
+-    if (m_file == nullptr) {
+-        throw std::runtime_error("SroBlockReader: cannot open " + m_current_file);
++    if (m_use_mmap) {
++        m_mapped = std::make_shared<MappedFile>(m_current_file);
++        m_map_pos = 0;
++    } else {
++        m_file = std::fopen(m_current_file.c_str(), "rb");
++        if (m_file == nullptr) {
++            throw std::runtime_error("SroBlockReader: cannot open " + m_current_file);
++        }
++    }
++    return true;
++}
++
++bool SroBlockReader::ValidateHeader(const uint32_t* header) const {
++    uint32_t magic = header[7];
++    if (magic == kEvioMagicSwapped) {
++        throw std::runtime_error("SroBlockReader: byte-swapped file " + m_current_file + " - big-endian input is not supported by this naive reader");
++    }
++    if (magic != kEvioMagic || header[2] != kHeaderWords || header[0] < kHeaderWords) {
++        throw std::runtime_error("SroBlockReader: bad block header in " + m_current_file);
+     }
+     return true;
+ }
+ 
+ bool SroBlockReader::ReadNextBlock(RawBlock& block) {
++    return m_use_mmap ? ReadNextBlockMmap(block) : ReadNextBlockFread(block);
++}
++
++bool SroBlockReader::ReadNextBlockFread(RawBlock& block) {
+     if (m_file == nullptr && !OpenNextFile()) {
+         return false;
+     }
+@@ -57,20 +110,13 @@ bool SroBlockReader::ReadNextBlock(RawBlock& block) {
+             return false; // end of the last file
+         }
+     }
+-
+-    uint32_t total_length = header[0];
+-    uint32_t magic = header[7];
+-    if (magic == kEvioMagicSwapped) {
+-        throw std::runtime_error("SroBlockReader: byte-swapped file " + m_current_file + " - big-endian input is not supported by this naive reader");
+-    }
+-    if (magic != kEvioMagic || header[2] != kHeaderWords || total_length < kHeaderWords) {
+-        throw std::runtime_error("SroBlockReader: bad block header in " + m_current_file);
+-    }
++    ValidateHeader(header);
+ 
+     block.block_number = header[1];
+     block.event_count = header[3];
+     block.source_file = m_current_file;
+-    block.words.resize(total_length - kHeaderWords);
++    block.mapping.reset();
++    block.words.resize(header[0] - kHeaderWords);
+     size_t body_words = block.words.size();
+     if (std::fread(block.words.data(), sizeof(uint32_t), body_words, m_file) != body_words) {
+         // Short body = the file's tail block was cut off mid-write. Drop it and
+@@ -79,9 +125,49 @@ bool SroBlockReader::ReadNextBlock(RawBlock& block) {
+         if (!OpenNextFile()) {
+             return false;
+         }
+-        return ReadNextBlock(block);
++        return ReadNextBlockFread(block);
+     }
++    block.body = block.words.data();
++    block.body_word_count = body_words;
+     return true;
+ }
+ 
++bool SroBlockReader::ReadNextBlockMmap(RawBlock& block) {
++    if (m_mapped == nullptr && !OpenNextFile()) {
++        return false;
++    }
++
++    while (true) {
++        size_t words_left = m_mapped->WordCount() - m_map_pos;
++        if (words_left < kHeaderWords) {
++            if (words_left != 0) {
++                m_truncated_tail_blocks++; // partial header at EOF
++            }
++            if (!OpenNextFile()) {
++                return false;
++            }
++            continue;
++        }
++        const uint32_t* header = m_mapped->Words() + m_map_pos;
++        ValidateHeader(header);
++        size_t total_words = header[0];
++        if (words_left < total_words) {
++            m_truncated_tail_blocks++; // body cut off mid-write at EOF
++            if (!OpenNextFile()) {
++                return false;
++            }
++            continue;
++        }
++        block.block_number = header[1];
++        block.event_count = header[3];
++        block.source_file = m_current_file;
++        block.words.clear();
++        block.body = header + kHeaderWords;
++        block.body_word_count = total_words - kHeaderWords;
++        block.mapping = m_mapped;
++        m_map_pos += total_words;
++        return true;
++    }
++}
++
+ } // namespace sro
+diff --git a/src/libraries/evio_sro_parser/SroBlockReader.h b/src/libraries/evio_sro_parser/SroBlockReader.h
+index 8ef270b..5db2f30 100644
+--- a/src/libraries/evio_sro_parser/SroBlockReader.h
++++ b/src/libraries/evio_sro_parser/SroBlockReader.h
+@@ -1,6 +1,8 @@
+-// Naive sequential reader of SRO evio files (the intentional Phase-I baseline:
+-// plain fread, one thread, no mmap, no readahead - future readers get compared
+-// against this).
++// Sequential reader of SRO evio files with two modes:
++//   fread (Phase-I baseline) - copies each block body into an owned buffer;
++//   mmap  - maps whole files read-only and returns pointers into the mapping
++//           (MADV_SEQUENTIAL). Zero copy; a block's mapping stays valid while
++//           any RawBlock/consumer holds the shared_ptr to it.
+ //
+ // File layout (measured, see space/notes/data-format-observed.md): a sequence of
+ // blocks, each an 8-word header {len, block#, hdr_len=8, event_count, 0, version,
+@@ -12,6 +14,7 @@
+ 
+ #include <cstdint>
+ #include <cstdio>
++#include <memory>
+ #include <string>
+ #include <vector>
+ 
+@@ -19,21 +22,43 @@
+ 
+ namespace sro {
+ 
++/// One input file mapped read-only. Destructor unmaps, so consumers keep the
++/// shared_ptr for as long as they dereference words inside the mapping.
++class MappedFile {
++public:
++    explicit MappedFile(const std::string& path); // throws std::runtime_error
++    ~MappedFile();
++    MappedFile(const MappedFile&) = delete;
++    MappedFile& operator=(const MappedFile&) = delete;
++
++    const uint32_t* Words() const { return static_cast<const uint32_t*>(m_base); }
++    size_t WordCount() const { return m_bytes / sizeof(uint32_t); }
++
++private:
++    void* m_base = nullptr;
++    size_t m_bytes = 0;
++};
++
+ /// One evio block as read from disk: header fields + body words (header stripped).
+-/// The words vector is reused across ReadNextBlock calls - hold no references
+-/// across calls.
++/// `body`/`body_word_count` are valid in both reader modes. In fread mode they
++/// point into `words` (reused per ReadNextBlock call - hold no references across
++/// calls, or take the vector). In mmap mode they point into `mapping`, which
++/// keeps the words alive for whoever copies the shared_ptr.
+ struct RawBlock {
+     uint32_t block_number = 0;
+     uint32_t event_count = 0;
+     std::string source_file;
+     std::vector<uint32_t> words;
++    const uint32_t* body = nullptr;
++    size_t body_word_count = 0;
++    std::shared_ptr<const MappedFile> mapping;
+ };
+ 
+ class SroBlockReader {
+ public:
+     /// Files are read back to back in the given order. Frame order across files
+     /// does not matter in Phase I (files were written round-robin).
+-    explicit SroBlockReader(std::vector<std::string> file_paths);
++    explicit SroBlockReader(std::vector<std::string> file_paths, bool use_mmap = false);
+     ~SroBlockReader();
+ 
+     SroBlockReader(const SroBlockReader&) = delete;
+@@ -52,10 +77,16 @@ public:
+ 
+ private:
+     bool OpenNextFile();
++    bool ReadNextBlockFread(RawBlock& block);
++    bool ReadNextBlockMmap(RawBlock& block);
++    bool ValidateHeader(const uint32_t* header) const;
+ 
+     std::vector<std::string> m_file_paths;
+     size_t m_next_file_index = 0;
+-    std::FILE* m_file = nullptr;
++    bool m_use_mmap = false;
++    std::FILE* m_file = nullptr;                    // fread mode
++    std::shared_ptr<const MappedFile> m_mapped;     // mmap mode: current file
++    size_t m_map_pos = 0;                           // mmap mode: word cursor
+     std::string m_current_file;
+     uint64_t m_truncated_tail_blocks = 0;
+ };
+diff --git a/src/libraries/evio_sro_parser/SroData.h b/src/libraries/evio_sro_parser/SroData.h
+index 6407556..48026ed 100644
+--- a/src/libraries/evio_sro_parser/SroData.h
++++ b/src/libraries/evio_sro_parser/SroData.h
+@@ -7,6 +7,7 @@
+ #pragma once
+ 
+ #include <cstdint>
++#include <memory>
+ #include <string>
+ #include <vector>
+ 
+@@ -84,8 +85,10 @@ struct ParseStats {
+ };
+ 
+ /// Everything parsed from one evio block (11 frame sets in sro_000791).
+-/// lazy=true: fadc_hits holds ECAL hits only, dcrb_hits is empty, body_words
+-/// owns the raw block body so deferred_rocs ranges stay decodable.
++/// lazy=true: fadc_hits holds ECAL hits only, dcrb_hits is empty, and the raw
++/// block body stays reachable via Body() so deferred_rocs ranges are decodable -
++/// either owned in body_words (fread reader) or borrowed from a file mapping
++/// pinned by body_owner (mmap reader, zero copy).
+ struct SroBlockData {
+     uint32_t block_number = 0;
+     bool lazy = false;
+@@ -93,8 +96,12 @@ struct SroBlockData {
+     std::vector<FadcHit> fadc_hits;
+     std::vector<DcrbHit> dcrb_hits;
+     std::vector<uint32_t> body_words;
++    const uint32_t* external_body = nullptr;
++    std::shared_ptr<const void> body_owner;
+     std::vector<DeferredRocBank> deferred_rocs;
+     ParseStats stats;
++
++    const uint32_t* Body() const { return external_body != nullptr ? external_body : body_words.data(); }
+ };
+ 
+ } // namespace sro
+diff --git a/src/libraries/evio_sro_parser/SroFrameSetParser.cc b/src/libraries/evio_sro_parser/SroFrameSetParser.cc
+index dca161e..3c5b7aa 100644
+--- a/src/libraries/evio_sro_parser/SroFrameSetParser.cc
++++ b/src/libraries/evio_sro_parser/SroFrameSetParser.cc
+@@ -269,16 +269,16 @@ uint32_t ParseBlockBody(const uint32_t* words, size_t word_count, uint32_t expec
+     return WalkBlockBody(words, word_count, expected_sets, false, out);
+ }
+ 
+-uint32_t ParseBlockBodyLazy(uint32_t expected_sets, SroBlockData& out) {
++uint32_t ParseBlockBodyLazy(const uint32_t* words, size_t word_count, uint32_t expected_sets, SroBlockData& out) {
+     out.lazy = true;
+-    return WalkBlockBody(out.body_words.data(), out.body_words.size(), expected_sets, true, out);
++    return WalkBlockBody(words, word_count, expected_sets, true, out);
+ }
+ 
+ void DecodeDeferredFrame(const SroBlockData& block, uint32_t frame_index,
+                          std::vector<FadcHit>& fadc_out, std::vector<DcrbHit>& dcrb_out,
+                          ParseStats& stats) {
+     const FrameInfo& frame = block.frames[frame_index];
+-    const uint32_t* words = block.body_words.data();
++    const uint32_t* words = block.Body();
+     HitSink sink{fadc_out, dcrb_out, stats};
+     for (uint32_t roc_i = frame.first_deferred_roc; roc_i < frame.first_deferred_roc + frame.deferred_roc_count; roc_i++) {
+         const DeferredRocBank& deferred = block.deferred_rocs[roc_i];
+diff --git a/src/libraries/evio_sro_parser/SroFrameSetParser.h b/src/libraries/evio_sro_parser/SroFrameSetParser.h
+index 2748062..1486843 100644
+--- a/src/libraries/evio_sro_parser/SroFrameSetParser.h
++++ b/src/libraries/evio_sro_parser/SroFrameSetParser.h
+@@ -26,9 +26,9 @@ uint32_t ParseBlockBody(const uint32_t* words, size_t word_count, uint32_t expec
+ 
+ /// Lazy variant for the filtered chain: decodes only ECAL ROC banks (the finder
+ /// input) and records every other ROC bank as a DeferredRocBank word range.
+-/// Operates on out.body_words, which the caller fills first (the block body must
+-/// outlive deferred decoding). Sets out.lazy = true.
+-uint32_t ParseBlockBodyLazy(uint32_t expected_sets, SroBlockData& out);
++/// `words` must equal out.Body() and stay valid until deferred decoding is done
++/// (owned body_words, or a mapping pinned by out.body_owner). Sets out.lazy = true.
++uint32_t ParseBlockBodyLazy(const uint32_t* words, size_t word_count, uint32_t expected_sets, SroBlockData& out);
+ 
+ /// Decodes the deferred ROC banks of one frame of a lazily parsed block,
+ /// appending to the given vectors (hit frame_index is the block-level index).
+diff --git a/src/libraries/evio_sro_parser/sro_dump.cc b/src/libraries/evio_sro_parser/sro_dump.cc
+index 7447630..7dfeee2 100644
+--- a/src/libraries/evio_sro_parser/sro_dump.cc
++++ b/src/libraries/evio_sro_parser/sro_dump.cc
+@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
+ 
+     for (int64_t block_i = 0; block_i < max_blocks && reader.ReadNextBlock(raw); block_i++) {
+         parsed.stats = sro::ParseStats();
+-        uint32_t set_count = sro::ParseBlockBody(raw.words.data(), raw.words.size(), raw.event_count, parsed);
++        uint32_t set_count = sro::ParseBlockBody(raw.body, raw.body_word_count, raw.event_count, parsed);
+         total_stats.Add(parsed.stats);
+         total_frames += set_count;
+         total_fadc += parsed.fadc_hits.size();
+diff --git a/src/plugins/evio6_file/EvioSroBlockSource.cc b/src/plugins/evio6_file/EvioSroBlockSource.cc
+index e10f2af..430fe64 100644
+--- a/src/plugins/evio6_file/EvioSroBlockSource.cc
++++ b/src/plugins/evio6_file/EvioSroBlockSource.cc
+@@ -13,7 +13,8 @@ EvioSroBlockSource::EvioSroBlockSource(std::string resource_name, JApplication*
+ void EvioSroBlockSource::Open() {
+     GetApplication()->SetDefaultParameter("evio6_file:parse", m_parse_enabled, "false = read blocks but skip parsing (pure I/O measurement; no frames reach the output)");
+     GetApplication()->SetDefaultParameter("evio6_file:lazy_parse", m_lazy_parse, "true = decode only ECAL ROC banks up front; the unfolder decodes the rest per selected frame (false = eager full decode)");
+-    m_reader = std::make_unique<sro::SroBlockReader>(std::vector<std::string>{GetResourceName()});
++    GetApplication()->SetDefaultParameter("evio6_file:reader", m_reader_mode, "'fread' (copying baseline) or 'mmap' (zero-copy mapped input)");
++    m_reader = std::make_unique<sro::SroBlockReader>(std::vector<std::string>{GetResourceName()}, m_reader_mode == "mmap");
+ }
+ 
+ void EvioSroBlockSource::Close() {
+@@ -35,13 +36,19 @@ JEventSource::Result EvioSroBlockSource::Emit(JEvent& event) {
+     auto* block_data = new sro::SroBlockData();
+     block_data->block_number = m_raw_block.block_number;
+     if (m_parse_enabled && m_lazy_parse) {
+-        // Lazy mode: the block keeps its raw body so deferred ROC banks stay
+-        // decodable after selection; the reader reallocates on the next read.
+-        block_data->body_words = std::move(m_raw_block.words);
+-        sro::ParseBlockBodyLazy(m_raw_block.event_count, *block_data);
++        // Lazy mode: the block keeps its raw body reachable so deferred ROC
++        // banks stay decodable after selection - zero-copy from the mapping
++        // when mmap-read, otherwise by taking the fread buffer.
++        if (m_raw_block.mapping != nullptr) {
++            block_data->external_body = m_raw_block.body;
++            block_data->body_owner = m_raw_block.mapping;
++        } else {
++            block_data->body_words = std::move(m_raw_block.words);
++        }
++        sro::ParseBlockBodyLazy(block_data->Body(), m_raw_block.body_word_count, m_raw_block.event_count, *block_data);
+         m_run_stats.Add(block_data->stats);
+     } else if (m_parse_enabled) {
+-        sro::ParseBlockBody(m_raw_block.words.data(), m_raw_block.words.size(), m_raw_block.event_count, *block_data);
++        sro::ParseBlockBody(m_raw_block.body, m_raw_block.body_word_count, m_raw_block.event_count, *block_data);
+         m_run_stats.Add(block_data->stats);
+     }
+ 
+diff --git a/src/plugins/evio6_file/EvioSroBlockSource.h b/src/plugins/evio6_file/EvioSroBlockSource.h
+index efb8c14..920f4eb 100644
+--- a/src/plugins/evio6_file/EvioSroBlockSource.h
++++ b/src/plugins/evio6_file/EvioSroBlockSource.h
+@@ -29,4 +29,5 @@ private:
+     uint64_t m_blocks_read = 0;
+     bool m_parse_enabled = true;  // evio6_file:parse - off = pure file I/O measurement
+     bool m_lazy_parse = false;    // evio6_file:lazy_parse - decode ECAL only, defer the rest per selected frame
++    std::string m_reader_mode = "fread"; // evio6_file:reader - fread | mmap
+ };

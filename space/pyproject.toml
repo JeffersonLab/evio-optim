@@ -8,5 +8,6 @@ dependencies = [
     "matplotlib>=3.11.1",
     "numpy>=2.5.1",
     "omegaconf>=2.3.1",
+    "python-pptx>=1.0.2",
     "uproot>=5.7.5",
 ]

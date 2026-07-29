@@ -26,7 +26,7 @@ one measured experiment at a time, without changing what the chain produces.
   Do not retune physics in this phase.
 - **Bypass (write-all) mode is excluded from the loop.** It must keep working as
   a diagnostic, but its performance is not a target and must not be reported.
-- Baseline to beat (perf/history.csv): `p2-coincfilter-full00000` — 95.4 MB/s,
+- Baseline (perf/history.csv): `p2-coincfilter-full00000` — 95.4 MB/s,
   533 frames scanned/s, full file in 163 s, 1 thread. Load: parser 91%,
   I/O 7%, RNTuple write 2%.
 
@@ -45,7 +45,7 @@ Store the reference hash in the experiment ledger, not just on disk.
 Subsystems: reader (file I/O), parser+unfold (incl. finder), RNTuple writer,
 JANA topology/threading. For each experiment:
 
-1. **Hypothesize in writing first** (space/notes/EXPERIMENTS.md): subsystem, the
+1. **Hypothesize in writing first** (space/notes/PHASE2_EXPERIMENTS.md): subsystem, the
    single change, expected gain with the reasoning from measured numbers. If the
    expected gain cannot be stated, do not run the experiment.
 2. **Change one thing.** No drive-by refactors; unrelated cleanups are separate
@@ -54,7 +54,7 @@ JANA topology/threading. For each experiment:
    — 500 blocks, hot cache (do one warmup read after touching large files).
    Repeat once if the delta is under ~5%; note run-to-run variance.
 4. **Gate**: verify_output.py against the reference. Fail => revert, record.
-5. **Verdict** in EXPERIMENTS.md: accepted/rejected, measured delta, one-line why.
+5. **Verdict** in PHASE2_EXPERIMENTS.md: accepted/rejected, measured delta, one-line why.
    Accepted => confirm on the full file, update plots
    (analysis/plot_perf.py, analysis/plot_components.py — re-run the comp2-*
    isolation runs after each accepted parser/writer change), update STATUS.md.
@@ -77,11 +77,19 @@ Priority follows the measured load (parser 91%):
   Preprocess (JANA parallelizes it across timeslices), nthreads sweep 1-18.
 - Reader: mmap / larger read granularity — only after parser is no longer >50%.
 - Writer: only if it reappears in the profile (it is 2% now).
+- Writer: buffered write
+
+
+## Git
+- This time you allowed to commit to jana4ml4fpga submodule (and look over commits as needed)
+- You make one commit for one hyphothesis
+- You decide on {experiment-name} (all small letters and maybe numbers with dashes) name and commit name will be autoresearch/v{try_index}_{experiment-name}
+- 
 
 ## Reporting
 
 Keep the experiment ledger append-only and one entry per hypothesis. End of phase:
-space/reports/phase2_report.md with the waterfall of accepted gains
+space/reports/phase2_reports/experiment_{experiment-name}.md with the waterfall of accepted gains
 (baseline -> final MB/s), the final component profile, and the updated
 throughput_tries.png. A rejected-hypotheses section is as valuable as the wins —
 record why each idea failed.

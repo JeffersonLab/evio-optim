@@ -72,7 +72,7 @@ Each entry: the decision, why, and the knob that makes it cheap to change.
     channels!) leaves 240 bursts / 5500 frames = ~670 Hz, 97% sector-local,
     2x charge - consistent with COSMICS, not beam. Earlier "80 kHz => beam-on"
     conclusion (decision 21) was wrong: those coincidences were correlated
-    electronics noise. Displays: plots/frame_displays_clean/ (event_/quiet_ prefix).
+    electronics noise. Displays: plots/frame_displays_clean/showcase/ (6 event_ + 6 quiet_ kept; bulk PNGs deleted, regenerate with analysis/frame_display.py).
 23. **Coincidence finder parameters (THE frame filter, validated 2026-07-25)**:
     `-Pevio6_file:finder=coincidence`
     `-Pevio6_file:finder_bin_ticks=8`          (32 ns coincidence window)
@@ -85,6 +85,17 @@ Each entry: the decision, why, and the knob that makes it cheap to change.
     events, see plots/ecal_event_displays/). This filter mimics future
     triggered-streaming runs (~4% save fraction) and is the workload for the
     component optimization loop.
+    Phase II additions (2026-07-25, accepted v1-v8): the production filtered
+    chain also passes
+    `-Pevio6_file:lazy_parse=1` (decode ECAL ROC banks only, defer the rest
+      per selected frame; defaults false so bypass/eager diagnostics behave
+      as in Phase I)
+    `-Pevio6_file:compression=501` (zstd-1: same speed as uncompressed,
+      16 MB vs 117 MB per 500 blocks)
+    `-Pevio6_file:reader=mmap` (zero-copy mapped input)
+    `-Pnthreads=20`
+    Full production command: see notes/PHASE2_EXPERIMENTS.md / reports/
+    phase2_reports/phase2_report.md. Full file: 3.7 s hot / 5.2 s cold cache.
 24. **ECAL event displays possible at strip level** (sector/io/view/strip stored
     per hit): analysis/ecal_event_display.py draws per-sector U/V/W strip lanes
     with peak-bin highlighting. True x/y shower positions need CLAS12 EC stereo

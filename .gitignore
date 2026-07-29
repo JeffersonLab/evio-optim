@@ -20,3 +20,7 @@ dac/Linux_x86_64_RHEL9/
 *.c~
 
 dac.tar
+# bulky run/build logs and per-try perf logs (kept on disk, not in git)
+space/logs/
+
+space/uv.lock

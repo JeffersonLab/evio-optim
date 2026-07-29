@@ -4,7 +4,7 @@
   filtered  (coincidence finder, write ~4.3%)   - comp2-* rows (the future-run mimic)
 
 Component costs come from differential 500-block runs:
-    file I/O            = io-only run
+    startup + file I/O  = io-only run (0.65 s of it is process startup, see ledger v3)
     parse+unfold(+find) = parse-with-null-writer run - io-only
     RNTuple write       = full run - parse-with-null-writer run
 Saves plots/perf/component_breakdown.png. The filtered bar is the reference load
@@ -27,7 +27,7 @@ CONFIGS = [
     ("baseline\n(write ALL frames)", "comp-io-only", "comp-parse-null", "comp-full-rntuple"),
     ("filtered - future-run mimic\n(finder on, write 4.3%)", "comp2-io-only", "comp2-parse-finder-null", "comp2-full-filtered"),
 ]
-COMPONENT_NAMES = ["file I/O (fread)", "parse + unfold (+finder)", "RNTuple write"]
+COMPONENT_NAMES = ["startup + file I/O", "parse + unfold (+finder)", "RNTuple write"]
 COLORS = ["#4878d0", "#ee854a", "#6acc64"]
 
 

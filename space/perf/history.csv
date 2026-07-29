@@ -11,3 +11,32 @@ date,label,blocks,frames_scanned,frames,fadc_hits,dcrb_hits,wall_s,scanned_per_s
 2026-07-25 06:20,comp2-io-only,500,0,0,0,0,0.7,0.0,0.0,1515.0,0,985.0,0,1,sro_000791.evio.00000,"filtered-chain profile: reader only (parse off), 500 blocks hot cache"
 2026-07-25 06:20,comp2-parse-finder-null,500,5500,235,2064003,6530147,10.2,541.5,23.1,97.0,203200,985.0,0,1,sro_000791.evio.00000,"filtered-chain profile: parse + unfold + coincidence finder, null writer"
 2026-07-25 06:21,comp2-full-filtered,500,5500,235,2064003,6530147,10.4,530.7,22.7,95.1,199176,985.0,14.9,1,sro_000791.evio.00000,filtered-chain profile: parse + finder + RNTuple of selected 4.3%
+2026-07-25 17:15,p2-ref-500blk,500,5500,235,2064003,6530147,10.9,506.0,21.6,90.6,189879,985.0,14.9,1,sro_000791.evio.00000,"phase2 reference gen, current code, filtered 500 blocks"
+2026-07-25 17:22,v1-lazy-parse-500blk,500,5500,235,2064003,6530147,3.3,1652.9,70.6,296.0,620305,985.0,14.9,1,sro_000791.evio.00000,"v1 lazy-parse: decode ECAL only, defer rest per selected frame"
+2026-07-25 17:24,v1-lazy-parse-full00000,7892,86792,3890,34349644,108747620,45.4,1911.7,85.7,342.5,756602,15548.0,247.5,1,sro_000791.evio.00000,v1 lazy-parse accepted: full-file confirmation
+2026-07-25 17:24,comp2-io-only,500,0,0,0,0,0.7,0.0,0.0,1514.9,0,985.0,0,1,sro_000791.evio.00000,"component v1: reader only (parse off, null writer), 500 blocks hot cache"
+2026-07-25 17:24,comp2-parse-finder-null,500,5500,235,2064003,6530147,1.2,4762.8,203.5,853.0,1787356,985.0,0,1,sro_000791.evio.00000,component v1: lazy parse + finder + deferred decode + null writer
+2026-07-25 17:24,comp2-full-filtered,500,5500,235,2064003,6530147,3.4,1636.2,69.9,293.0,614029,985.0,14.9,1,sro_000791.evio.00000,component v1: full lazy filtered chain with RNTuple
+2026-07-25 17:27,v2-comp-none,500,5500,235,2064003,6530147,2.8,1941.8,83.0,347.8,728699,985.0,122.1,1,sro_000791.evio.00000,v2 writer-compression: compression=0 (none)
+2026-07-25 17:27,v2-comp-zstd1,500,5500,235,2064003,6530147,2.8,1991.8,85.1,356.7,747486,985.0,15.9,1,sro_000791.evio.00000,v2 writer-compression: compression=501 (zstd-1)
+2026-07-25 17:28,v2-comp-zstd1-full00000,7892,86792,3890,34349644,108747620,37.3,2326.4,104.3,416.8,920719,15548.0,264.0,1,sro_000791.evio.00000,"v2 accepted: zstd-1 compression, full-file confirmation"
+2026-07-25 17:28,comp2-full-filtered,500,5500,235,2064003,6530147,2.8,1964.7,83.9,351.9,737294,985.0,15.9,1,sro_000791.evio.00000,"component v2: full lazy filtered chain, zstd-1"
+2026-07-25 17:32,v3-mmap-500blk,500,5500,235,2064003,6530147,2.8,1954.7,83.5,350.1,733547,985.0,15.9,1,sro_000791.evio.00000,v3 mmap-reader: zero-copy mapped input
+2026-07-25 17:33,v3-io-only-mmap,500,0,0,0,0,0.7,0.0,0.0,1508.3,0,985.0,0,1,sro_000791.evio.00000,"v3 isolation: mmap reader only, parse off"
+2026-07-25 17:33,v3-io-only-fread,500,0,0,0,0,0.6,0.0,0.0,1522.7,0,985.0,0,1,sro_000791.evio.00000,v3 isolation: fread reader only re-measure
+2026-07-25 17:36,v4-nthreads2,500,5500,235,2064003,6530147,2.3,2395.7,102.4,429.1,899046,985.0,15.9,2,sro_000791.evio.00000,v4 pipeline overlap: nthreads=2
+2026-07-25 17:36,v4-nthreads4,500,5500,235,2064003,6530147,2.2,2444.9,104.5,437.9,917518,985.0,15.9,4,sro_000791.evio.00000,v4 pipeline overlap: nthreads=4
+2026-07-25 17:37,v4-nthreads4-full00000,7892,86792,3890,34349644,108747620,26.8,3237.9,145.1,580.0,1281445,15548.0,264.0,4,sro_000791.evio.00000,"v4 accepted: pipeline overlap, nthreads=4, full file"
+2026-07-25 17:40,v5-parwriter-nt4,500,5500,235,2064003,6530147,1.3,4284.4,183.1,767.3,1607817,985.0,15.9,4,sro_000791.evio.00000,v5 parallel writer: nthreads=4
+2026-07-25 17:40,v5-parwriter-nt8,500,5500,235,2064003,6530147,1.3,4362.7,186.4,781.4,1637201,985.0,15.9,8,sro_000791.evio.00000,v5 parallel writer: nthreads=8
+2026-07-25 17:41,v5-parwriter-full00000,7892,86792,3890,34349644,108747620,9.4,9257.2,414.9,1658.3,3663712,15548.0,264.0,8,sro_000791.evio.00000,"v5 accepted: parallel writer, nthreads=8, full file"
+2026-07-25 17:43,v6-parparse-nt8,500,5500,235,2064003,6530147,1.3,4212.6,180.0,754.5,1580873,985.0,15.9,8,sro_000791.evio.00000,v6 parallel parse in Preprocess: nthreads=8
+2026-07-25 17:43,v6-parparse-nt16,500,5500,235,2064003,6530147,1.3,4259.6,182.0,762.9,1598515,985.0,16.0,16,sro_000791.evio.00000,v6 parallel parse in Preprocess: nthreads=16
+2026-07-25 17:44,v6-parparse-full00000,7892,86792,3890,34349644,108747620,8.9,9778.2,438.3,1751.7,3869898,15548.0,264.1,16,sro_000791.evio.00000,"v6: parallel parse, nthreads=16, full file"
+2026-07-25 17:47,v7-pardecode-nt16,500,5500,235,2064003,6530147,0.8,6648.6,284.1,1190.8,2495059,985.0,15.9,16,sro_000791.evio.00000,"v7 deferred decode in parallel writer stage: nthreads=16, 500 blk"
+2026-07-25 17:47,v7-pardecode-full00000,7892,86792,3890,34349644,108747620,6.4,13465.9,603.5,2412.3,5329401,15548.0,264.1,16,sro_000791.evio.00000,"v7: parallel deferred decode, nthreads=16, full file"
+2026-07-25 17:49,v8-mmap-nt16,500,5500,235,2064003,6530147,0.9,6426.6,274.6,1151.0,2411734,985.0,15.9,16,sro_000791.evio.00000,"v8 mmap reader revisited: nthreads=16, 500 blk"
+2026-07-25 17:49,v8-mmap-full00000,7892,86792,3890,34349644,108747620,4.4,19623.8,879.5,3515.4,7766510,15548.0,264.1,16,sro_000791.evio.00000,"v8: mmap reader, nthreads=16, full file"
+2026-07-25 17:50,v8-mmap-cold-full00000,7892,86792,3890,34349644,108747620,5.1,16876.4,756.4,3023.3,6679159,15548.0,264.1,16,sro_000791.evio.00000,"v8: mmap reader, nthreads=16, full file, COLD page cache (fadvise DONTNEED)"
+2026-07-25 17:51,v8-mmap-nt20-full00000,7892,86792,3890,34349644,108747620,3.7,23478.6,1052.3,4206.0,9292101,15548.0,264.1,20,sro_000791.evio.00000,"v8 sweep: nthreads=20, full file, hot cache"
+2026-07-25 17:51,v8-mmap-nt20-cold-full00000,7892,86792,3890,34349644,108747620,5.2,16651.1,746.3,2982.9,6590011,15548.0,264.1,20,sro_000791.evio.00000,"v8 sweep: nthreads=20, full file, COLD cache"
