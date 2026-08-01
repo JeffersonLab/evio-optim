@@ -96,13 +96,12 @@
   - Lead a non-trivial block with a short intent line, then the mechanism. Name the trap or the gotcha explicitly ("only reached on the FetchContent path; docker skips it").
 
 ## Adjust how you code
-  - You write for humans, so human mantainer is convenient to read and edit the code
-  - You don't follow 80 character lines cut-offs. If it is easier to read in one long line - do it. If function definition better reads with every argument on its own line - use it. Decide from a human reader point of view. 
+  - You write for humans, so human mantainer is convenient to read (with minimal cognitive load) and edit the code
+  - You don't follow 80 character lines cut-offs. If it is easier to read in one long line - do it. If function definition better reads with each argument on its own line - use it. Decide from a human reader point of view. 
   - Don't use short obscure variable names like `ac3` or `bumdbx`, but also don't do unnecessary long like `my_variable_to_hold_data`. Keep balance. 
-  - Any place of any code+coments must satisfy: If a new reader reads only this place, from code, variable names and comments it understands the context and what is going on
-  - A lot of nesting is bad. Import B from A which is imported from C from D - makes humans to follow all chain and open all files, this is bad. 
-    Have one very long file with everything is bad too - balance. 
-  - for a singe loop using "i" ("for (int i=0...") is OK, for nested loops indexes must help understand the context: "col_i, row_i" (good) fore more complex cases more complex names are good: "cats_index, rats_index". 
+  - Any place of any code+coments must satisfy: If a new reader reads only this place of the code, variable names and comments they understands the context and what is going on
+  - A lot of import nesting is bad. Import B from A which is imported from C from D - makes humans to follow all chain back and open all files - this is bad. Have one very long file with everything is bad too. Decide on balance. 
+  - for a singe loop using "i" ("for (int i=0...") is OK, for nested loops indexes must help understand the context: "i,j" for classic 2d arrays are OK,  "col_i, row_i" for tables (good). For more complex cases more complex names are good: "cats_index, rats_index" or "cats_i, rats_i" decide on balance.
     
 ### Analysis scripts configuration
 
