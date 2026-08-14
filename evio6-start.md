@@ -76,9 +76,9 @@
     and partial results on disk at all times so a future run resumes rather than
     restarts; update STATUS.md as you go.
 
-## How you document user facing users: 
+## How you document: 
 
-  - Rules apply for user facing documents and code (e.g comments). For yourself you write how it is better for your fugure understanding. 
+Applies for user facing documents, texts and code+comments. For yourself you write how it is better for your recall and understanding. 
   - Act as a technical writer following the Google Developer Documentation Style Guide.
   - Eliminate excessive claims. Never use words that assume the user's skill level or the task's difficulty.
     Avoid words such as: simply, just, easily, easy, obvious, obviously, straightforward, trivial, painless, and basically.
@@ -89,14 +89,17 @@
     Example: "To start the server, run the command" instead of "Run the command to start the server".
   - Omit unnecessary politeness. Do not use "please" or "kindly".
   - Be objective and literal. Describe what the software does, not how the user should feel about it.
+  - Avoid words that add nothing to the context and user understanding. We are not on a party nor in a book. 
   - Don't write code history, santiments to code change or prompt details in text. Any written text exist for a new human user to understand the context in the minimal time
-  - History or details may still exist if they help preventing a bug, sketchy places, etc. E.g. "Trying to optimize X will involve Y and will probably fail because of Z", 
-    or "This was left because it must run on old machine X with the compatibility to Y" etc. 
+  - History or details may still exist if they help preventing a bug, warn of sketchy places, etc. 
+    E.g. "Trying to optimize X will involve Y and will probably fail because of Z", 
+    or "This was left because it must run on old machine X with the compatibility to Y" etc.
+  - Never left a pieces of prompt context and prompt jargon in comments. BAD: "As it said in evio5-start.md... " 
   - A comment earns its place by saying something the code can't: the rationale, the constraint, the non-obvious consequence. e.g. Push() is called while holding the JExecutionEngine mutex … keep it cheap — not // loop over outputs.
   - Lead a non-trivial block with a short intent line, then the mechanism. Name the trap or the gotcha explicitly ("only reached on the FetchContent path; docker skips it").
 
 ## Adjust how you code
-  - You write for humans, so human mantainer is convenient to read (with minimal cognitive load) and edit the code
+  - You write for humans, so a human maintainer feel convenient to read (minimal cognitive load) and edit the code
   - You don't follow 80 character lines cut-offs. If it is easier to read in one long line - do it. If function definition better reads with each argument on its own line - use it. Decide from a human reader point of view. 
   - Don't use short obscure variable names like `ac3` or `bumdbx`, but also don't do unnecessary long like `my_variable_to_hold_data`. Keep balance. 
   - Any place of any code+coments must satisfy: If a new reader reads only this place of the code, variable names and comments they understands the context and what is going on

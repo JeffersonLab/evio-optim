@@ -1,5 +1,12 @@
 # STATUS — evio-optim
 
+**Beam-test stream tools added** (2026-08-13, host machine, not docker):
+sro_send/sro_recv in jana4ml4fpga/src/executables/sro_stream_tools — VTP TCP
+stream (port 6000) emulator + capture-to-evio receiver, C++11 for RHEL gcc 4.8.
+Verified output-identical to direct reads. Host chain build:
+/data/evio-optim/build-host → jana4ml4fpga/install. Details:
+notes/beam-test-stream-tools.md.
+
 **State: PHASE II COMPLETE — done criterion met** (2026-07-25).
 Full 15.5 GB file: **3.0 GB/s cold cache (= the kernel buffered-read ceiling,
 verified vs cold dd) / 4.2 GB/s hot (96% of the 4.4 GB/s O_DIRECT ceiling)**;

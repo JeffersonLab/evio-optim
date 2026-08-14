@@ -24,3 +24,5 @@ dac.tar
 space/logs/
 
 space/uv.lock
+
+.idea/
