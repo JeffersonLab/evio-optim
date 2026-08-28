@@ -18,7 +18,15 @@ with gcc 4.8 => tools are strict C++11, standalone Makefile, no dependencies.
 - The VTP connects as a TCP client; the receiver listens (dac used port 7001,
   beam test uses 6000).
 - sro_recv auto-detects framing (cmsg/record) from magic position in the first
-  10 words; bare banks need --framing=raw; optional 2-word banner skipped.
+  10 words; bare banks need --framing=raw.
+- CODA testers speak cMsg/EMU-domain (2026-08-21, seen at gluonraid4-daq):
+  connection opens with ASCII "cMsg is cool" + BE ints {version=6, codaId,
+  maxBuf, nSockets, position}; records framed by BE {count, byteLength} around
+  the LE record buffer; run transitions arrive as control events (0xffd1
+  PRESTART etc.). sro_recv detects this ("emu" mode), logs the handshake and
+  control events, and excludes control events from the file by default
+  (--keep-control to keep). Use --keep-listening with run-control senders so
+  errors/end-of-run do not kill the receiver.
 - Receiver output blocks: {total_words, block#, 8, event_count, 0, 4, 0, magic}
   + concatenated payloads, 2 MB target — SroBlockReader reads them unchanged.
 - Grand check PASSED: 550 events via TCP vs direct read, bypass finder,
