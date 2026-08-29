@@ -15,13 +15,20 @@ Step 0 DONE (2026-08-29): builds + ctest pass, Temurin JDK 21 in
 fallback), SRO probe reads 100 events (v4, LE, tag 0xff60). Details in
 notes/ENVIRONMENT.md.
 
-Item 2 DONE (2026-08-29): CANON_FORMAT.md FROZEN; three canon tools
-built and mutually validated (scripts/canon_check.sh ALL CHECKS PASS).
-evio_canon_cpp in evio repo (commit 35acfc58); EvioCanon.java +
-evio_canon_c.c in scripts/. Findings F1–F5 recorded
-(reports/phase0_findings.md) — notable: F2 C++ float/double corruption
-on byte-swapped files, F5 C composite in-place swap segfault.
+Progress (2026-08-29):
+- Item 2 DONE: CANON_FORMAT.md FROZEN, three canon tools mutually
+  validated (scripts/canon_check.sh ALL CHECKS PASS).
+- Item 6 converter DONE (evio repo d7fd59ec): stream-copy, salvage,
+  ~560 MB/s; all 8 corpus files converted. Validation: files 00000/00001
+  counts+prefix+lz4 PASS; Java cross-conversion being redone with
+  JavaCrossConvert (Evio6Converter is broken — F14); corpus.yaml pending.
+- Item 4 DONE: golden set, 44-row manifest, two generators agree on all
+  shared cases; v13 legacy + gzip/split/hipo one-sided cases.
+- Item 1 DONE: feature_tree.md FROZEN (96 leaves confirmed, discrepancy
+  4 added).
+- Items 3+5 DONE: capabilities.yaml + phase0_matrix.md (107 OK cells,
+  0 disagreements, 12 fails → findings).
+- Findings F1–F14 in reports/phase0_findings.md.
 
-Work items (phase priority order): 2 canon tools DONE → 6
-converter+corpus (NOW) → 4 golden set → 1 tree verification → 3+5
-audit+matrix.
+Remaining: finish corpus validation (java cross + 00003), corpus.yaml,
+phase0_report.md, final STATUS.

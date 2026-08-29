@@ -30,7 +30,9 @@ public class JavaCrossConvert {
         writer.open(args[1]);
         long count = 0;
         EvioEvent event;
-        while ((event = reader.nextEvent()) != null) {
+        // parseNextEvent, not nextEvent: an unparsed container writes only
+        // its header (no children are attached before parsing).
+        while ((event = reader.parseNextEvent()) != null) {
             ByteBuffer bb = ByteBuffer.allocate(event.getTotalBytes());
             bb.order(order);
             event.write(bb);
