@@ -110,6 +110,9 @@ def main():
                 "digest_content": content_digest,
                 "digest_full": full_digest(container_line, lines),
             })
+            salv_file = f"{VALIDATE}/salvaged_{i}.digests"
+            if comp == "none" and os.path.exists(salv_file):
+                rows[-1]["salvaged_digests"] = [l.strip() for l in open(salv_file)]
             print(f"row done: {path}")
 
     with open(OUT, "w") as f:
@@ -127,6 +130,10 @@ def main():
                       "declared_tail_bytes", "event_count", "records", "sha256",
                       "digest_content", "digest_full"):
                 f.write(f"    {k}: {r[k]}\n")
+            if "salvaged_digests" in r:
+                f.write("    salvaged_digests:\n")
+                for line in r["salvaged_digests"]:
+                    f.write(f"      - {line}\n")
     print(f"wrote {OUT}: {len(rows)} rows")
 
 

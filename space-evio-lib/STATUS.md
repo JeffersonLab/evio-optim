@@ -1,34 +1,25 @@
-# STATUS
+PHASE0 DONE — report at space-evio-lib/reports/phase0_report.md
 
-PHASE0 in progress — Step 0 (environment and access proof).
+Completed 2026-08-29 on branch `ai/phase0-gold-set` (/work from main @
+4f1248e; /work/evio from main @ 2c18236f, tip f484103c).
 
-Branches: `ai/phase0-gold-set` in /work (from main @ 4f1248e) and
-/work/evio (from main @ 2c18236f). Spec pinned in commit bbc2571.
+All done criteria met:
+- feature_tree.md FROZEN (A–I verdicts complete, 96 leaves confirmed).
+- Canon tools built for all three libraries, mutually validated on the
+  trap-covering set (scripts/canon_check.sh: ALL CHECKS PASS);
+  CANON_FORMAT.md FROZEN.
+- Golden set: 44 manifest rows incl. gzip and v1–3 cases
+  (golden_manifest/manifest.yaml); regeneration proven byte-identical.
+- phase0_matrix.md + capabilities.yaml filled; findings F1–F14 in
+  reports/phase0_findings.md.
+- Converter finished; validations green on 00000 AND 00003
+  (reports/phase0_corpus_validation.log: CORPUS VALIDATION: ALL PASS).
+- Corpus: all four stripes × (uncompressed, LZ4) in
+  /data/evio-lib/corpus (103 GB), manifested in
+  golden_manifest/corpus.yaml with salvaged-tail digests.
 
-User pre-answered before the run (2026-08-29):
-- JDK: user-space Temurin 21 tarball in /data/evio-lib/tools/ (no sudo in container).
-- Spec edits committed on the phase branch.
-- Corpus: convert ALL FOUR sro files (disk fits: 1.5 TB free).
-
-Step 0 DONE (2026-08-29): builds + ctest pass, Temurin JDK 21 in
-/data/evio-lib/tools, jar CLI verified, disk projection fits (no LZ4-only
-fallback), SRO probe reads 100 events (v4, LE, tag 0xff60). Details in
-notes/ENVIRONMENT.md.
-
-Progress (2026-08-29):
-- Item 2 DONE: CANON_FORMAT.md FROZEN, three canon tools mutually
-  validated (scripts/canon_check.sh ALL CHECKS PASS).
-- Item 6 converter DONE (evio repo d7fd59ec): stream-copy, salvage,
-  ~560 MB/s; all 8 corpus files converted. Validation: files 00000/00001
-  counts+prefix+lz4 PASS; Java cross-conversion being redone with
-  JavaCrossConvert (Evio6Converter is broken — F14); corpus.yaml pending.
-- Item 4 DONE: golden set, 44-row manifest, two generators agree on all
-  shared cases; v13 legacy + gzip/split/hipo one-sided cases.
-- Item 1 DONE: feature_tree.md FROZEN (96 leaves confirmed, discrepancy
-  4 added).
-- Items 3+5 DONE: capabilities.yaml + phase0_matrix.md (107 OK cells,
-  0 disagreements, 12 fails → findings).
-- Findings F1–F14 in reports/phase0_findings.md.
-
-Remaining: finish corpus validation (java cross + 00003), corpus.yaml,
-phase0_report.md, final STATUS.
+Resume pointers for PHASE1: branch from this phase's tip; consume
+notes/capabilities.yaml and both manifests; regression-first findings:
+F2 (float swap), F5 (C composite swap), F10 (split crash), F11 (C++ v6
+reader dies at 4 GiB). Environment: notes/ENVIRONMENT.md (no sudo; JDK
+tarball in /data/evio-lib/tools; builds in /data/evio-lib/build/cpp).

@@ -45,7 +45,7 @@ outputs because of F11):
 
 | file | stock-reader events | salvaged | dropped bytes | validation |
 |---|---|---|---|---|
-| 00000 | 86792 | 2 | 155656 | counts + prefix + LZ4 ≡ uncompressed + Java cross-conversion: PASS |
+| 00000 | 86792 | 2 | 169784 | counts + prefix + LZ4 ≡ uncompressed + Java cross-conversion: PASS |
 | 00001 | 86795 | 10 | 159240 | counts + prefix + LZ4: PASS |
 | 00002 | 86782 | 8 | 80000 | counts + prefix + LZ4: PASS |
 | 00003 | 86801 | 0 | 0 | FULL end-to-end equality + Java cross-conversion: PASS |
