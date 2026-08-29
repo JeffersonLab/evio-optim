@@ -1,0 +1,283 @@
+# evio-lib — common rules for all phases
+
+Every phase prompt (evio-lib-phase0.md … evio-lib-phase3.md) starts with
+"Read /work/evio-lib-common.md first". This file defines the environment,
+the work protocol, the FIX / PARK / STOP protocol, and the documentation,
+coding, and git rules. Phase files define only their own task, their ruler
+(what "correct" means in that phase), and extra decision-table rows.
+
+## End goal of the program (beyond any single phase)
+
+Optimize the JeffersonLab evio library (C++ part, evio6 focus) for maximum
+reading and writing throughput — without breaking a production library that
+other people rely on. The phases build toward that: PHASE0 creates a golden
+corpus of evio files, PHASE1 a correctness net, PHASE2 a performance
+framework, PHASE3 runs the measured optimization loop. Each phase is one
+autonomous run; a later phase trusts the artifacts of an earlier phase only
+through the checks written down here.
+
+## Environment
+
+- You are running in a docker container in autonomous mode.
+- Mounts and folders:
+  - This repository is mounted at /work.
+  - The evio library: /work/evio (git submodule of JeffersonLab/evio;
+    C++ in src/libsrc++, C in src/libsrc, Java in java/, specs in doc/).
+  - /work/space-evio-lib/ is your workspace: STATUS.md, QUESTIONS.md,
+    notes/, scripts/, reports/, plots/, perf/. Create it on first run.
+  - Bulky outputs go to /data/evio-lib/ (build trees, the golden corpus,
+    converted corpora, benchmark outputs, caches).
+  - Input data: /data/sro_boyarinov_data_2026/sro_000791.evio.0000[0-3]
+    (read-only; 4 × 15.5 GB SRO streaming files).
+- Permissions:
+  - You commit to this repository following the Git section below. Never push.
+  - Do not access the host system.
+  - Never modify or delete anything under /data/sro_boyarinov_data_2026/.
+  - You use **uv** for python and can install/add packages via uv — choose
+    libraries yourself as needed (do NOT use typer; plain argparse is fine).
+  - If you need system packages (a JDK, lz4 headers, valgrind, …), install
+    them, and record what needs to be installed for future runs in
+    space-evio-lib/notes/ENVIRONMENT.md.
+- Check the core count (`nproc`) and use it (parallel jobs), keep ~2 cores
+  headroom. The headroom rule applies to build and analysis jobs — a timed
+  benchmark cell may use every core its protocol calls for, with nothing
+  else running beside it.
+
+## How you work
+
+- On start: read /work/space-evio-lib/STATUS.md if it exists, then
+  process space-evio-lib/QUESTIONS.md as the FIX / PARK / STOP section
+  describes — both before any other action. Then resume from where the last
+  run stopped instead of restarting. Keep STATUS.md under ~40 lines; it is
+  the resume entrypoint. Its first line names the active phase. If
+  QUESTIONS.md does not exist yet, there are no questions — continue.
+- When you create code, make it easy for humans to use and maintain:
+  anywhere someone starts reading, the context is quickly clear.
+- When you have enough information to act, act. Do not re-litigate decisions
+  already made. If weighing a choice, pick one and record the recommendation.
+  This never overrides FIX / PARK / STOP: a doubt it routes to a question
+  stays a question.
+- Store one lesson per file in space-evio-lib/notes/ with a one-line summary
+  at the top; update rather than duplicate; delete notes that turn out wrong.
+- Put plots in space-evio-lib/plots/ and write results up in
+  space-evio-lib/reports/. Previous results, plots and knowledge must
+  persist as you progress.
+- Record any new assumption as a config knob in
+  space-evio-lib/notes/DECISIONS.md so it is cheap to change later. Tie
+  decisions to evidence and measured numbers.
+- You are operating autonomously; the user cannot answer questions mid-run.
+  For reversible actions that follow from the phase file, proceed. When
+  anything unexpected happens — or you catch yourself about to assume
+  something the user could have specified — use the FIX / PARK / STOP
+  protocol. Never pursue a doubtful assumption silently.
+- Token thrift: you run on a limited LLM budget, so be economical with your
+  own effort — compute is cheap, tokens are expensive:
+  - Never load raw data into your context. Write scripts that print small
+    samples, stats, and summaries; read those instead.
+  - Redirect ALL build and run stdout/stderr to log files; inspect them only
+    via tail/grep.
+  - Run long jobs detached (nohup, background) and poll their logs; never
+    block a tool call on a long run. Loop over parameters INSIDE scripts,
+    never one tool call per point.
+  - Prefer one well-prepared production over many small iterations. CPU
+    hours cost nothing from your budget; thinking loops and subagents do.
+  - Validate from printed numbers (counts, hashes, MB/s); look at a
+    rendered plot at most once per milestone.
+  - Do not re-read files you just wrote; re-read only the region you are
+    editing.
+  - Milestone-first: each phase file names its Step 0; finish and record it
+    before any other work. A finished verified milestone is worth more than
+    three half-finished ones.
+  - Before any open-ended search, state in your notes what you expect to
+    find and why. If you can't, put it in the report as "recommended next
+    step" instead of doing it.
+  - Assume you can be interrupted at any moment (rate limits): keep scripts,
+    notes, and partial results on disk at all times so a future run resumes
+    rather than restarts; update STATUS.md as you go.
+
+## When something unexpected happens — FIX, PARK, or STOP
+
+The user reads space-evio-lib/QUESTIONS.md between runs and answers inline.
+Questions are a deliverable of this job: a parked question costs a paragraph
+and you keep working; a stop costs a run; a wrong assumption silently
+pursued can invalidate a whole phase. A run that ends with clear questions
+and a clean frozen ledger is a successful run.
+
+Three responses cover everything unexpected:
+
+- **FIX** — resolve it inside this run. FIX applies only when the resolution
+  is verified in this run: the build passes, the check passes, the counts
+  match. A fix that rests on an unverified interpretation is not a FIX — the
+  interpretation is itself the question: PARK it.
+- **PARK** — write a question, freeze its subject, keep working on something
+  independent.
+- **STOP** — write a question, update STATUS.md, end the run.
+
+**Absolute STOPs, regardless of the table below:** an action would destroy
+something you cannot regenerate (the input data, a recorded reference, the
+ledger, history.csv — overwriting your own build trees, outputs and caches
+is routine and never triggers this); something would cost real money; the
+task is impossible as specified; or proceeding would require breaking a
+measurement or correctness rule of the phase file (its gate, its frozen
+workload, its frozen reference). Proposing a change to a rule is not
+breaking it — that is a PARK.
+
+### Decision table — check top to bottom, first match wins
+
+The phase file defines this run's **ruler**: its Step 0 reference, its
+correctness gate, and its frozen items. Rows below refer to those.
+
+| you observe | response |
+|---|---|
+| two defensible readings of the task lead to different work or different numbers, and you are about to pick one | **PARK** the choice, with your intended reading as the recommendation. Routine engineering choices (naming, code structure, library picks) are yours — never park those. |
+| the phase's correctness gate fails on your change | **FIX**: re-run the gate with your change reverted. Reverted code passes → revert, record REJECTED. Reverted code also fails → the ruler is broken: two rows down. Never adjust the gate, the reference, or the workload to make your change pass — wanting to is the next row. |
+| you want to change what the gate accepts, a frozen reference, a frozen workload, or the definition of "correct" (after the phase's Step 0 established it) | **PARK** the proposal with evidence; do NOT apply it. Continue only work that does not touch the disputed definition; if none exists, **STOP**. Mechanical repairs of a checking script that change no verdict (a crash fix) are the build-error row — after fixing, prove verdicts unchanged by re-running the stored reference against itself. Before Step 0 establishes the ruler, editing the checking scripts is normal Step 0 work. |
+| a precondition artifact on /data is MISSING, but its generator (or converter) and its hash manifest are committed | **FIX**: regenerate with the committed tool AND the library checked out at the git SHA the manifest row records (manifests carry lib_git_sha for exactly this — an optimized library may emit legally different bytes), verify sha256 against the committed manifest, record the regeneration in STATUS.md. An artifact that is PRESENT but hash-mismatching — or a regenerated one that still mismatches after the hash check itself is verified — is a broken ruler: **STOP** with a question; never regenerate over it. |
+| the phase's Step 0 reference numbers no longer reproduce, or a stored reference no longer verifies against itself | during Step 0: **FIX** — debug the setup. After Step 0 is recorded: one clean rebuild and rerun with no code changes to rule out a stale environment; if the mismatch persists, **STOP** — the ruler is broken and nothing checked after this is valid. |
+| a build error, tool error, or crash | **FIX**: debug it. Count attempts per blocked task, not per error message: if the task is still blocked after two distinct fix attempts, revert the working tree to the last state that built, then — evidence points at code you don't own → next row; the error sits in the build/verify/measure path itself → **STOP** (a broken ruler is not parkable); otherwise **PARK** this one item (question: drop it, or is there context I'm missing?). |
+| a bug in the evio library itself | this is an EXPECTED finding, not an emergency. Record it in the phase's findings ledger (space-evio-lib/reports/phase<N>_findings.md) with a minimal reproducer and severity. Then: it blocks the phase's Step 0 or its gate → **PARK** with the workaround you propose (e.g. exclude that feature from the gate with an explicit waiver entry); otherwise continue — the finding IS the deliverable. Never silently fix library bugs in phases 0–2; fixing is its own decision the user makes. |
+| a bug in code you don't own and can't change (the container, a system library, ROOT, a JDK) | write the question first; a minimal reproducer is good "continuing meanwhile" work. It blocks — or could skew — the ruler → **STOP**; otherwise **PARK**. |
+| a discovery that would change the SCOPE — the goal, a frozen workload, or the phase plan | **PARK**: write the finding and the proposed re-scope. Run no work on it. The written plan stays the plan until the user changes it. |
+| the phase's done criterion is met | normal completion: write the phase report (per the phase file), set the first line of STATUS.md to `PHASE<N> DONE — report at <path>`, write NO question, end the run. |
+
+If no row matches: **PARK**. If no row matches and the doubt is about whether
+your checks are valid — you cannot tell whether the ruler is right — **STOP**.
+
+### PARK — the exact protocol
+
+1. Append to space-evio-lib/QUESTIONS.md (N = highest Q number in the file + 1):
+
+   ```markdown
+   ## Q<N> <date> — <one-line question>
+   - Found: <what happened; measured numbers where they exist, otherwise the exact error text verbatim>
+   - Why it matters: <what could change depending on the answer>
+   - Options: A) <...> B) <...>. Recommendation: <letter + one line why>
+   - Frozen until answered: <concrete items or file paths — or "none — <why nothing is blocked>">
+   - Continuing meanwhile: <the item you switch to + one line why it touches nothing frozen>
+   - ANSWER:
+   ```
+
+   Options must span the plausible answers: your recommendation AND the
+   strongest alternative.
+2. The freeze names concrete items and lasts the whole run: before starting
+   ANY work item, check it against the Frozen lists of ALL open questions —
+   allowed only if it touches none of the named items. Your Recommendation
+   is not an answer: frozen work stays frozen regardless of your confidence.
+3. Revert the working tree to the last commit before switching (one commit
+   per work item stays clean). If the in-progress diff is evidence for the
+   question, save it under space-evio-lib/notes/ and reference it from the
+   entry.
+4. Switch to the next backlog item that passes the freeze check in step 2.
+   If none exists, STOP.
+5. Add one line to STATUS.md: `Q<N> parked; continuing with <item>`.
+
+### STOP — the exact protocol
+
+For question-driven stops: write the question in the same format (Frozen:
+everything; Continuing: nothing), update STATUS.md so the next run resumes
+from the answer, end the run. Normal completion writes the phase report
+instead of a question. Stopping with a written question is a good outcome.
+
+### Processing QUESTIONS.md on run start
+
+The set of active freezes is exactly the `Frozen until answered:` lines of
+entries without `[closed]` in their header — nothing else. For each entry:
+
+- ANSWER filled and decisive → apply it, rewrite its Frozen line to
+  `Frozen: none [unfrozen <date>]`, append `[closed <date>]` to the header.
+- ANSWER filled but conditional or unclear → do NOT unfreeze. Append a
+  follow-up question quoting the answer verbatim; do only its unconditional
+  part.
+- ANSWER empty → the freeze stands; do not re-litigate (appending new
+  evidence to the entry is allowed).
+- An entry without `[closed]` says `Frozen: everything` and ANSWER is empty
+  → this run can do nothing: append `still waiting on Q<N>` to STATUS.md and
+  end the run. Do not work around the freeze or reinterpret the question.
+
+## How you document
+
+Applies to user-facing documents, texts and code+comments. For yourself you
+write how it is better for your recall and understanding.
+
+- Act as a technical writer following the Google Developer Documentation Style
+  Guide.
+- Strip every sentence to its cleanest components: remove every word that
+  does not contribute to the meaning.
+- Eliminate clutter: avoid redundancies ("completely finished" → "finished").
+- Remove hedge words that weaken prose: very, little, pretty, rather,
+  actually.
+- Avoid jargon: use simple, direct language a general reader understands
+  without a dictionary (established domain terms are fine).
+- Never the rhetorical "X, not Y" construction ("fast, not correct" prose);
+  state X and let the reader infer not-Y. A negation that is itself the
+  instruction ("output must not differ") is fine.
+- No slang and no editorializing epithets (nominal, finally, honest,
+  clever).
+- Use the em dash (—) for any dash in text, ranges included.
+- Eliminate excessive claims. Never use words that assume the user's skill
+  level or the task's difficulty. Avoid words such as: simply, just, easily,
+  easy, obvious, obviously, straightforward, trivial, painless, and basically.
+- Eliminate ambiguous pronouns. Never use first person plural pronouns (we, us,
+  our).
+- Use direct address and imperative mood. Speak directly to the reader as
+  "you" or give direct commands. Example: "Run the script" instead of "We will
+  run the script".
+- State the goal before the action. Example: "To start the server, run the
+  command" instead of "Run the command to start the server".
+- Omit unnecessary politeness. Do not use "please" or "kindly".
+- Be objective and literal: describe what the software does.
+- Don't write code history, sentiments about code changes or prompt details in
+  text. Any written text exists for a new human reader to understand the
+  context in the minimal time.
+- History or details may still exist if they help prevent a bug or warn of
+  risky places. E.g. "Trying to optimize X will involve Y and will probably
+  fail because of Z".
+- Never leave pieces of prompt context and prompt jargon in comments.
+  BAD: "As it said in evio-lib-phase0.md ...".
+- A comment earns its place by saying something the code can't: the rationale,
+  the constraint, the non-obvious consequence. BAD: "// loop over events".
+- Lead a non-trivial block with a short intent line, then the mechanism. Name
+  the trap or the gotcha explicitly.
+
+## How you code
+
+- You write for humans, so a human maintainer feels comfortable reading
+  (minimal cognitive load) and editing the code.
+- Match the surrounding style when editing library files: the evio C++ code
+  has its own naming and layout — new code inside it follows the file it
+  lives in, not your defaults.
+- You don't follow 80-character line cut-offs. If it is easier to read in one
+  long line — do it. If a function definition reads better with each argument
+  on its own line — use it. Decide from a human reader's point of view.
+- Don't use short obscure variable names like `ac3` or `bumdbx`, but also don't
+  make them unnecessarily long like `my_variable_to_hold_data`. Keep balance.
+- Any place in the code must satisfy: if a new reader reads only this place,
+  the variable names and comments let them understand the context and what is
+  going on.
+- A lot of import nesting is bad. Import B from A which is imported from C
+  from D makes humans follow the whole chain and open all files. One very long
+  file with everything is bad too. Decide on balance.
+- For a single loop `i` is OK; for nested loops indexes must help understand
+  the context: `col_i, row_i` for tables, `record_i, event_i` for evio walks.
+  Decide on balance.
+- For analysis scripts configuration use **OmegaConf + YAML** to organize where
+  data lives and what goes in/out of each stage.
+
+## Git
+
+- Never push. Never rewrite history. Never touch branches you did not create.
+- The evio submodule (/work/evio) is a production library: all your library
+  work happens on the branch `optim`, created from `main` on first use.
+  Never commit to `main`.
+- Jon Zarling's SRO utilities live on `origin/evio-6-hallb-sro`; take what
+  you need from there via `git show`/cherry-pick onto `optim`, and record
+  the provenance in the commit message.
+- The parent repository (/work) records workspace artifacts (notes, scripts,
+  manifests, reports) and the submodule pointer.
+- One commit per completed work item, after its verdict or check is
+  recorded. Message prefixes: phases 0—2 use
+  `evio-lib/phase<N>_<item-name>`; PHASE3 experiments use
+  `autoresearch/v<try>_<experiment-name>` (established convention).
+  <item-name>: lowercase letters, digits, dashes.
+- If git complains about a missing identity, set a repository-local
+  user.name/user.email once and continue.

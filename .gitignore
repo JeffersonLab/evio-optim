@@ -26,3 +26,9 @@ space/logs/
 space/uv.lock
 
 .idea/
+
+slides-evio-lib/render/
+
+slides-evio-lib/qa/
+
+slides-evio-lib/__pycache__/
