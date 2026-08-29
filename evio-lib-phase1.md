@@ -1,27 +1,43 @@
-# evio-lib PHASE1 — the correctness net
+# evio-lib PHASE1 — the correctness net and the PHASE0 fixes
 
 Read /work/evio-lib-common.md first: the environment, work protocol,
-FIX / PARK / STOP, documentation, coding and git rules there stay in force.
+FIX / ASK / PARK / STOP, documentation, coding and git rules there stay in
+force — including `{space}`, the workspace it anchors at
+/work/space-evio-lib.
 This file defines only the PHASE1 task.
 
 ## Goal
 
-Build the net that lets PHASE3 change library internals without fear: a
-one-command gate that catches any behavior change across the full C++
-surface (v4 + v6, read + write, compression, dictionaries, composite
-data). The library is not modified in this phase — bugs you find are
-findings to report, never to fix. Expect to find some: the shipped test
-suite is three assertion-free programs, and the C++ port has never had a
-systematic net.
+Two deliverables that need each other:
+
+1. **The net** — a one-command gate that catches any behavior change
+   across the full C++ surface (v4 + v6, read + write, compression,
+   dictionaries, composite data), so PHASE3 can change library internals
+   without fear.
+2. **The fixes** — repair the defects PHASE0 recorded and could not
+   touch, targeting every finding of medium severity or above.
+
+The two are one job because the order is what makes a fix trustworthy:
+each defect first becomes a test that fails, and the fix is accepted only
+when that test — and nothing else in the ledger — changes verdict. A net
+built around broken behavior pins the bugs in place; a fix without a test
+is a claim.
+
+Expect to find more defects while writing tests: the shipped test suite
+is three assertion-free programs, and the C++ port has never had a
+systematic net. New findings follow the same rule as the PHASE0 ones —
+test first, then fix, or record and defer.
 
 ## Preconditions (verify, do not rebuild)
 
 PHASE0 artifacts: the golden corpus + manifests
-(space-evio-lib/golden_manifest/manifest.yaml and corpus.yaml), the
+({space}/golden_manifest/manifest.yaml and corpus.yaml), the
 canon tools and the frozen CANON_FORMAT.md, capabilities.yaml, the
 converted SRO corpus, the frozen feature tree
-(space-evio-lib/notes/feature_tree.md — cite leaf numbers from it,
-never from the draft), and the PHASE0 findings ledger. Verify
+({space}/notes/feature_tree.md — cite leaf numbers from it,
+never from the draft), and the PHASE0 findings ledger
+({space}/reports/phase0_findings.md) — the work list for item 6, with a
+root cause and a reproducer already recorded per finding. Verify
 corpus files against their manifests (hashes) before trusting them; a
 missing /data artifact with committed generators + manifests is the
 regeneration row of the common table, a present-but-mismatching one is
@@ -67,7 +83,7 @@ silent skip.
 ### 1 — the cross-library harness
 
 Systematize the PHASE0 spot checks into
-space-evio-lib/scripts/cross_check.py (uv python, OmegaConf config):
+{space}/scripts/cross_check.py (uv python, OmegaConf config):
 
 - **Read equivalence**: every corpus file × every capable reader.
   C++↔Java cells compare the FULL profile; any cell involving the C
@@ -90,7 +106,7 @@ space-evio-lib/scripts/cross_check.py (uv python, OmegaConf config):
   realistic-payload regression anchor), recorded once and compared
   thereafter.
 - Every mismatch becomes a numbered finding in
-  space-evio-lib/reports/phase1_findings.md with a minimal reproducer
+  {space}/reports/phase1_findings.md with a minimal reproducer
   and a severity call. The spec (feature_tree.md + doc/) arbitrates;
   Java is the working default for v6 where the spec is silent, the C
   library for v1—4 legacy behaviors.
@@ -154,9 +170,14 @@ programs), run via ctest. Rules:
   synced EvioReader.
 - One dedicated build with TSAN over the MT smoke set, one with
   ASAN+UBSAN over the whole Catch2 suite. Sanitizer hits in library code
-  are findings with stack traces — record, do not fix. **Record the
-  TSAN race signatures (deduplicated symbol chains, no line numbers) in
-  space-evio-lib/tsan_baseline.txt**: the PHASE3 MT track must rerun
+  are findings with stack traces. Record them; a data race is an item 6
+  candidate only when its root cause is as clear as a PHASE0 entry's —
+  otherwise it is a finding and a question, because a speculative
+  concurrency fix is the least reviewable change this phase could make.
+  **Record the TSAN race signatures (deduplicated symbol chains, no line
+  numbers) in {space}/tsan_baseline.txt**, taken on the tree that
+  carries the item 6 fixes so the baseline describes the library PHASE3
+  will optimize: the PHASE3 MT track must rerun
   the TSAN MT-smoke and show no NEW signatures, so the baseline is a
   deliverable, not a log, and it enters net_freeze.manifest. A TSAN
   build that cannot be made to work is an always-PARK — it is a named
@@ -166,10 +187,10 @@ programs), run via ctest. Rules:
 
 ### 4 — the gate command
 
-`space-evio-lib/scripts/run_gate.sh` — one command that builds the
+`{space}/scripts/run_gate.sh` — one command that builds the
 library + suite, runs ctest, cross_check.py and the lint, and compares
 everything against the **expected-results ledger**
-(space-evio-lib/gate_expected.yaml — the path is also stated in
+({space}/gate_expected.yaml — the path is also stated in
 phase1_report.md and in a comment at the top of run_gate.sh, since
 STATUS.md is transient). Ledger schema:
 
@@ -185,7 +206,7 @@ STATUS.md is transient). Ledger schema:
   fails the comparison too, flagged distinctly as XPASS (behavior
   changed — someone must look; the ledger updates only as its own
   recorded decision).
-- A second, initially empty file — space-evio-lib/gate_additive.yaml —
+- A second, initially empty file — {space}/gate_additive.yaml —
   holds expected-PASS entries for tests added later under PHASE3's
   additive-API rule (those tests live in their own pinned directory:
   src/test/catch_additive/). Entries there may only ever be PASS (an
@@ -215,7 +236,7 @@ A gate only ever seen green is unproven — a comparison bug (digest
 compared to itself, a scoping filter that skips everything, a
 one-directional diff) yields a permanently green gate and a vacuous
 PHASE3. Build a fault-injection self-test set and keep it on disk
-(space-evio-lib/scripts/gate_selftest/):
+({space}/scripts/gate_selftest/):
 
 - planted mutations of scratch copies of golden files — flip one payload
   byte, change a tag, drop an event, corrupt a pad field, edit
@@ -234,13 +255,98 @@ Record every red verdict in phase1_report.md as the gate's
 negative-control evidence, and wire the self-test as
 `run_gate.sh --selftest` so PHASE3's Step 0 can re-prove the ruler.
 
-### 6 — freeze the net
+### 6 — fix the PHASE0 findings
+
+PHASE0 recorded 14 defects and fixed none, by its phase rule. Fix them
+here, in the order below, with the failing test always written first.
+
+Target set (severities and root causes are in
+{space}/reports/phase0_findings.md; read the entry before touching the
+code):
+
+| finding | library | severity | why it is on this list |
+|---|---|---|---|
+| F11 v6 sequential reader fails past the 4 GiB file offset | C++ | high | no large evio6 file can be read to the end; it blocks the PHASE2 large-file read benchmarks |
+| F2 getFloatData/getDoubleData corrupt byte-swapped values | C++ | high | silent data corruption through a public getter |
+| F10 file splitting segfaults in the async FileCloser | C++ | high | any splitting writer run kills the process after writing |
+| F13 hasFirstEvent/getFirstEvent crash on v1—3 files | C++ | medium | a segfault, not an exception, on a legal API call |
+| F8 writeEvent retains the caller's ByteBuffer after returning | C++ | medium | either the retention goes, or the contract is documented and pinned by a test — decide from the call sites |
+| F12 gzip-compressed v6 files fail with an unrelated error | C++ | low-medium | the codec stays unsupported; the error message must name the real reason |
+| F5 in-place composite swap segfaults | C | high | the C referee cannot read any opposite-endian composite file, so those cells have no third opinion |
+| F1 composite write crashes on single-element parenthesized formats | Java | medium | blocks golden cases the C++ side needs to read |
+| F9 EventWriter.close() NPEs on a zero-event file | Java | medium | blocks the zero-event golden case |
+| F3, F4, F6, F7 | mixed | low | opportunistic — fix when the surrounding code is already open, otherwise record WON'T FIX with the reason |
+| F14 Evio6Converter is not a faithful converter | Java | high if used | last, and only if the rest are done: PHASE0 already wrote its own converter, so nothing downstream depends on this one |
+
+C++ is this project's target: every C++ finding at medium or above is
+either fixed or carries a written reason. The C and Java libraries are
+the rulers this project measures against, so a fix there is allowed only
+when the defect blocks the golden set, the harness or the corpus — the
+justification goes in the fix ledger, and the commit stays separate from
+any C++ commit so a maintainer can take one without the other.
+
+**Per fix, in this order — the order is the point:**
+
+1. **Test first.** Write the Catch2 test, harness cell or lint check that
+   reproduces the defect through the public API, and record it in
+   gate_expected.yaml as XFAIL with its finding number and failure
+   signature. Run the gate and confirm the entry is XFAIL with a matching
+   signature. A defect you cannot reproduce through the public API is not
+   fixed in this phase: record that in the fix ledger and move on.
+2. **Predict the flips.** Before changing library code, write down which
+   ledger entries and which capabilities.yaml cells the fix should change.
+3. **Fix the smallest thing that works.** Start from the root cause the
+   PHASE0 entry records, keep the diff minimal, match the style of the
+   file you are editing. No refactoring and no performance work — PHASE3
+   owns performance.
+4. **Re-run `run_gate.sh --full`.** The run must show exactly the
+   predicted flips and no others. Any unpredicted transition — an XPASS
+   somewhere else, a changed signature, a new failure — means the fix has
+   a side effect: revert it, record the surprise as a finding, and either
+   narrow the fix or defer it.
+5. **Record and commit.** Flip the entry to PASS in gate_expected.yaml,
+   set the finding's Status line to `FIXED in <commit>`, update the
+   capabilities.yaml cell to the post-fix truth, and commit the fix, its
+   test and its ledger update together. One finding per commit: a
+   maintainer must be able to cherry-pick a single fix.
+
+Rules for the whole item:
+
+- **Nothing changes beyond the finding.** A fix that also improves
+  something else is two changes; keep the second one out of this phase.
+- **The golden set is append-only.** Existing manifest rows are never
+  regenerated: they record what the library produced at a recorded
+  lib_git_sha and stay as the evidence behind the finding. A write-path
+  fix (F1, F9, F10) whose output legally differs adds a NEW case with a
+  new manifest row under the post-fix sha, and the old row keeps its
+  provenance note.
+- **Flipping a predicted entry is normal work here; changing what
+  equivalence means is not.** Steps 1—5 edit gate_expected.yaml by
+  design — an XFAIL you wrote in step 1 and flip in step 5 is this
+  phase's product, sanctioned the way editing the checking scripts is
+  sanctioned before Step 0 freezes them. The gate-change row of the
+  common table covers the other thing: changing the gate's definition of
+  equivalence (digest profiles, lint rules, comparison logic, scoping)
+  or accepting any flip you did not predict. Item 4's XPASS rule is
+  written for the phases that consume this ledger frozen; inside item 6
+  a predicted XFAIL→PASS is the expected outcome, and an unpredicted one
+  is still a stop-and-look.
+- **Fixes are proposals.** They live on the phase branch for the
+  JeffersonLab maintainers to review. Never push.
+- **Fix ledger** — {space}/reports/phase1_fixes.md, one entry per
+  finding: verdict (FIXED / DEFERRED / WON'T FIX), the root cause in one
+  line, predicted vs observed flips, the commit, and a risk note written
+  for the maintainer who reviews it. Every DEFERRED and WON'T FIX entry
+  also becomes a plain question in QUESTIONS.md — the user decides
+  whether to insist.
+
+### 7 — freeze the net
 
 At phase end record sha256 of the Catch2 test sources, cross_check.py,
 the lint, the canon tool sources, run_gate.sh itself,
 gate_expected.yaml, capabilities.yaml, tsan_baseline.txt, and the two
 PHASE0 manifests (golden_manifest/manifest.yaml, corpus.yaml) in
-space-evio-lib/net_freeze.manifest; run_gate.sh verifies the manifest
+{space}/net_freeze.manifest; run_gate.sh verifies the manifest
 before every run and refuses on mismatch. Golden and corpus files
 themselves are checked against their manifests by size+mtime on every
 run, with a full sha256 pass on --full (mirroring PHASE2's split). The one sanctioned exception: PHASE3 additive-API tests live
@@ -271,17 +377,29 @@ PHASE2; the correctness ruler gets it here.
 **Priority order for the phase** (an interrupted run must leave the
 right halves finished): Step 0 plumbing → the gate skeleton (item 4) →
 the harness (item 1) → core round-trip tests (item 2, priority area 1)
-→ negative controls (item 5) → MT smoke + sanitizers (item 3) → the
-item 2 long tail → freeze (item 6). Lean on harness cells and explicit
-waivers for the long tail rather than leaving the controls and freeze
+→ negative controls (item 5) → the high-severity fixes (item 6: F11, F2,
+F10) → MT smoke + sanitizers (item 3) → the remaining medium fixes →
+the item 2 long tail → freeze (item 7). The negative controls come
+before the first fix on purpose: a fix accepted by an unproven gate
+proves nothing. Lean on harness cells and explicit waivers for the long
+tail rather than leaving the controls, the fixes and the freeze
 unwritten.
 
 ## Phase-specific decision rows
 
-- A test you wrote fails and you believe the library is wrong → the
-  library-bug row of the common table: finding + XFAIL entry with
-  signature, keep going. You are not authorized to change the library
-  to make tests pass.
+- A test you wrote fails and you believe the library is wrong → record
+  the finding and the XFAIL entry with its signature first, then treat
+  it as an item 6 candidate: fix it if it is medium or above and the
+  root cause is clear, defer it with a reason otherwise. Never edit a
+  test to make it pass a behavior you believe is wrong.
+- A fix attempt is still failing after two distinct approaches → the
+  build-error row of the common table applies to the fix, not to the
+  net: revert the library diff, leave the test as an XFAIL with its
+  signature, record DEFERRED in the fix ledger, continue with the next
+  finding. A stuck fix never blocks the net.
+- Your fix makes an unrelated ledger entry flip → revert it. The
+  surprise is a finding and, if it touches what the gate accepts, a
+  PARK.
 - A test fails and the SPEC is ambiguous → test the tolerant reading,
   note the ambiguity in the test comment and the findings ledger; PARK
   only if the ambiguity changes what the gate would accept.
@@ -291,16 +409,22 @@ unwritten.
 
 ## Done criterion
 
-run_gate.sh --quick, --full and --selftest all behave as specified on
-the unmodified library (quick/full green against the frozen ledger,
-selftest red on every planted fault), and --tsan-mt runs to completion
+run_gate.sh --quick, --full and --selftest all behave as specified
+(quick/full green against the frozen ledger, selftest red on every
+planted fault), and --tsan-mt runs to completion
 with its signatures matching tsan_baseline.txt; the coverage map written with
 every reachable leaf covered or explicitly waived; the findings report
 written (numbered, reproducible, severity-called); MT smoke + sanitizer
 results recorded with the TSAN signature baseline; net_freeze.manifest
-written and enforced; everything committed per the git rules. Write
-space-evio-lib/reports/phase1_report.md summarizing: net composition,
-coverage vs feature tree (gap counts by reason), findings list, gate
-runtimes and what --quick omits, the ledger path, and what PHASE2/3 may
-rely on. Set STATUS.md line 1 to `PHASE1 DONE — report at ...`, write
-NO question, end the run.
+written and enforced; every PHASE0 finding of medium severity or above
+carrying a verdict in {space}/reports/phase1_fixes.md, each FIXED one
+with its test, its predicted-and-observed flips and its own commit;
+everything committed per the git rules. Write
+{space}/reports/phase1_report.md summarizing: net composition,
+coverage vs feature tree (gap counts by reason), the fix table (finding
+→ verdict → commit → risk note, in cherry-pick order for the
+maintainers), the findings list, gate runtimes and what --quick omits,
+the ledger path, and what PHASE1.5/2/3 may rely on. Set STATUS.md line 1 to `PHASE1 DONE — report at ...`, end the run.
+Before ending, run the ASK sweep from the common rules — a fix you judged
+out of scope, a waiver you would rather see decided, a coverage gap you
+recommend closing: each is a plain question in {space}/QUESTIONS.md.
