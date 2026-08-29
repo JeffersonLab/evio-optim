@@ -1,6 +1,6 @@
-# cross_check.py configuration — where the tools and data live, and which
-# cells run in each tier. Step 0 wires one read-equivalence cell; the
-# tiers grow as PHASE1 items land.
+# cross_check.py configuration — tool/data locations and the capability
+# scope map. Cells derive from the golden directory listing; the gate
+# ledger's two-way diff guards against silent scope drift.
 
 paths:
   build_bin: /data/evio-lib/build/cpp/bin
@@ -10,11 +10,17 @@ paths:
   c_canon: /data/evio-lib/build/evio_canon_c
   golden: /data/evio-lib/golden
   corpus: /data/evio-lib/corpus
-  work_dir: /data/evio-lib/tmp/phase1/cross_check
 
-# Read equivalence: same physical file, C++ canon vs Java canon, FULL
-# profile. Every path is relative to paths.golden unless absolute.
-read_equiv:
-  quick:
-    - cases/cpp/basic_le.evio
-  full: []   # grows to every golden + corpus file in item 1
+# Scope map (by basename), from the PHASE0 capability matrix:
+scope:
+  # The C++ reader cannot open these: gzip is compiled out of cmake
+  # builds (F12), HIPO file headers are refused by design. read-full
+  # cells still run (pinned XFAIL in the ledger); Java computes their
+  # manifest digests and referees the C tool.
+  cpp_unreadable: [gzip_le.evio, hipo_le.evio]
+  # The C library segfaults swapping composite banks from
+  # opposite-endian files (F5) — cells run and are pinned XFAIL.
+  c_segfault: [basic_be.evio, v4_be.evio]
+  # The C library rejects compressed v6 loudly (correct behavior for a
+  # documented hole) — SKIP cells verify the rejection reproduces.
+  c_reject: [lz4_le.evio, lz4best_le.evio, gzip_le.evio]

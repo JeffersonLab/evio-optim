@@ -1,21 +1,34 @@
 #!/usr/bin/env python3
-"""Cross-library equivalence harness — emits one verdict line per cell.
+"""Cross-library equivalence harness — one verdict line per cell.
 
 Run with uv: `uv run --with omegaconf python cross_check.py --tier quick`.
-Output (stdout and --out file): tab-separated `id  verdict  signature`
-lines, verdict in {PASS, FAIL, SKIP}. FAIL signatures are the first 16
-hex of sha256 over the normalized diff/error text, so the gate ledger
-can pin an expected failure's exact shape.
+Output (stdout and --out): tab-separated `id  verdict  signature` lines,
+verdict in {PASS, FAIL, SKIP}. The gate ledger (gate_expected.yaml) pins
+every id: FAIL signatures are hashes of normalized error/diff text, SKIP
+cells verify that a documented library rejection still reproduces.
 
-Cell kinds (growing through PHASE1):
-  read-full        same physical file, C++ canon vs Java canon, FULL profile.
-  manifest-digest  canon FULL digest of a golden file vs its manifest row —
-                   the check that catches content tampering (two readers
-                   agreeing on mutated bytes still agree with each other).
+Cell kinds:
+  read-full        same physical file, C++ canon vs Java canon, FULL
+                   profile (CONTENT + directly-walked container line).
+  read-buffer      buffer dumps, CONTENT profile via --buffer, cpp vs java.
+  read-shared      C canon (SHARED profile, its only one) vs the C++
+                   canon's SHARED output — or vs Java's where the C++
+                   reader cannot open the file (HIPO). Files the C
+                   library rejects loudly are SKIP cells whose signature
+                   pins the rejection text; a segfault is a FAIL cell
+                   (pinned XFAIL(F5) in the ledger).
+  manifest-digest  canon digest vs the PHASE0 manifest row — the tamper
+                   check that two agreeing readers cannot provide. C++
+                   canon computes it where it can read; Java covers the
+                   C++ holes (gzip, HIPO) and the >=4 GiB corpus (F11).
 
---files replaces the configured file list (used by the gate selftest to
-point cells at mutated scratch copies; manifest rows are looked up by
-basename, so a scratch copy checks against the original's digest).
+Cells derive from the golden directory listing + the scope map in
+cross_check.yaml; a vanished file vanishes from the run and the ledger's
+two-way diff turns red — the listing is not a silent scope.
+
+--files + --kind override runs ad-hoc cells (gate selftest); manifest
+rows are looked up by basename, so a mutated scratch copy is checked
+against the original's recorded digest.
 """
 
 import argparse
@@ -25,14 +38,17 @@ import os
 import re
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 from omegaconf import OmegaConf
+
+SPACE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def signature(text):
     """Stable failure signature: paths, addresses and volatile numbers
-    normalized before hashing so a reworded path or a new pointer value
-    does not read as a behavior change."""
+    normalized before hashing so a moved file or new pointer value does
+    not read as a behavior change."""
     norm = re.sub(r"0x[0-9a-fA-F]+", "0xADDR", text)
     norm = re.sub(r"(/[\w.+-]+)+", "/PATH", norm)
     norm = re.sub(r"\s+", " ", norm).strip()
@@ -47,101 +63,169 @@ class Tools:
         self.java = os.path.join(jdk[-1], "bin", "java")
         self.cp = f"{cfg.paths.java_classes}:{cfg.paths.jar}"
         self.cpp_canon = os.path.join(cfg.paths.build_bin, "evio_canon_cpp")
-        self.work = cfg.paths.work_dir
-        os.makedirs(self.work, exist_ok=True)
+        self.c_canon = cfg.paths.c_canon
 
-    def canon(self, lib, path, profile):
-        """Returns (ok, text): canonical output or the error text."""
-        if lib == "cpp":
-            cmd = [self.cpp_canon, "--profile", profile, path]
+    def canon(self, lib, path, profile, buffer_mode=False):
+        """Returns (rc, stdout, stderr). rc < 0 = killed by signal -rc."""
+        if lib == "c":
+            cmd = [self.c_canon, path]
+        elif lib == "cpp":
+            cmd = [self.cpp_canon, "--profile", profile] + (["--buffer"] if buffer_mode else []) + [path]
         else:
-            cmd = [self.java, "-cp", self.cp, "EvioCanon", "--profile", profile, path]
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
-        if r.returncode != 0:
-            return False, f"{lib} canon rc={r.returncode}: {r.stderr.strip()[:500]}"
-        return True, r.stdout
+            cmd = [self.java, "-cp", self.cp, "EvioCanon", "--profile", profile] + (["--buffer"] if buffer_mode else []) + [path]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=7200)
+        return r.returncode, r.stdout, r.stderr
 
 
-def cell_read_full(tools, path):
-    """C++ and Java read the same file to identical FULL canon output."""
-    ok_c, out_c = tools.canon("cpp", path, "full")
-    ok_j, out_j = tools.canon("java", path, "full")
-    if not ok_c or not ok_j:
-        err = (out_c if not ok_c else "") + ("\n" + out_j if not ok_j else "")
-        return "FAIL", signature("reader error\n" + err)
-    if out_c != out_j:
-        diff = []
-        for lc, lj in zip(out_c.splitlines(), out_j.splitlines()):
-            if lc != lj:
-                diff.append(f"cpp:{lc} java:{lj}")
-                if len(diff) >= 20:
-                    break
+def compare_outputs(label_a, rc_a, out_a, err_a, label_b, rc_b, out_b, err_b):
+    """PASS if both tools succeeded with identical output; FAIL otherwise,
+    with a signature naming which side broke or how the outputs differ."""
+    if rc_a != 0 or rc_b != 0:
+        detail = []
+        for label, rc, err in ((label_a, rc_a, err_a), (label_b, rc_b, err_b)):
+            if rc != 0:
+                detail.append(f"{label} rc={rc}: {err.strip()[:400]}")
+        return "FAIL", signature("reader error\n" + "\n".join(detail))
+    if out_a != out_b:
+        diff = [f"{label_a}:{la} {label_b}:{lb}"
+                for la, lb in zip(out_a.splitlines(), out_b.splitlines()) if la != lb][:20]
+        if len(out_a.splitlines()) != len(out_b.splitlines()):
+            diff.append(f"linecount {len(out_a.splitlines())} vs {len(out_b.splitlines())}")
         return "FAIL", signature("digest diff\n" + "\n".join(diff))
     return "PASS", ""
 
 
-def manifest_digests(space_dir):
-    """basename → digest_full from the two PHASE0 manifests."""
-    digests = {}
+def manifest_rows(space_dir):
+    """basename → {"content": digest, "full": digest} from both manifests."""
+    rows = {}
     for name in ("manifest.yaml", "corpus.yaml"):
         current = None
         for line in open(os.path.join(space_dir, "golden_manifest", name)):
             stripped = line.strip()
             if stripped.startswith("- path: "):
                 current = os.path.basename(stripped[len("- path: "):])
-            elif stripped.startswith("digest_full: ") and current:
-                digests[current] = stripped[len("digest_full: "):]
-    return digests
+                rows[current] = {}
+            elif current and stripped.startswith("digest_content: "):
+                rows[current]["content"] = stripped.split(": ")[1]
+            elif current and stripped.startswith("digest_full: "):
+                rows[current]["full"] = stripped.split(": ")[1]
+    return rows
 
 
-def cell_manifest_digest(tools, path, want):
-    """Canon FULL digest of the file equals the manifest's recorded digest."""
-    ok, out = tools.canon("cpp", path, "full")
-    if not ok:
-        return "FAIL", signature("reader error\n" + out)
-    m = re.search(r"^digest FULL sha256=(\w+)", out, re.M)
-    if not m:
-        return "FAIL", signature("no digest line in canon output")
-    if m.group(1) != want:
-        return "FAIL", signature("manifest digest mismatch")
-    return "PASS", ""
+class Harness:
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.tools = Tools(cfg)
+        self.rows = manifest_rows(SPACE)
+        s = cfg.scope
+        self.cpp_unreadable = set(s.cpp_unreadable)
+        self.c_segfault = set(s.c_segfault)
+        self.c_reject = set(s.c_reject)
+
+    # -- cell implementations ------------------------------------------------
+
+    def cell_read_full(self, path):
+        a = self.tools.canon("cpp", path, "full")
+        b = self.tools.canon("java", path, "full")
+        return compare_outputs("cpp", *a, "java", *b)
+
+    def cell_read_buffer(self, path):
+        a = self.tools.canon("cpp", path, "content", buffer_mode=True)
+        b = self.tools.canon("java", path, "content", buffer_mode=True)
+        return compare_outputs("cpp", *a, "java", *b)
+
+    def cell_read_shared(self, path):
+        base = os.path.basename(path)
+        if base in self.c_reject:
+            # Documented hole: the C library must still reject loudly.
+            rc, out, err = self.tools.canon("c", path, "shared")
+            if rc > 0 and "error" in (out + err).lower():
+                return "SKIP", signature("c loud reject\n" + (out + err).strip()[:400])
+            return "FAIL", signature(f"c reject hole changed: rc={rc} out={out[:200]}")
+        ref = "java" if base in self.cpp_unreadable else "cpp"
+        a = self.tools.canon("c", path, "shared")
+        b = self.tools.canon(ref, path, "shared")
+        return compare_outputs("c", *a, ref, *b)
+
+    def cell_manifest_digest(self, path):
+        base = os.path.basename(path)
+        row = self.rows.get(base)
+        if not row:
+            return "FAIL", signature("no manifest row for " + base)
+        is_buffer = path.endswith(".dump")
+        profile = "content" if is_buffer else "full"
+        want = row.get("content" if is_buffer else "full") or row.get("content")
+        reader = "java" if (base in self.cpp_unreadable or path.startswith(self.cfg.paths.corpus)) else "cpp"
+        rc, out, err = self.tools.canon(reader, path, profile, buffer_mode=is_buffer)
+        if rc != 0:
+            return "FAIL", signature(f"reader error\n{reader} rc={rc}: {err.strip()[:400]}")
+        m = re.search(r"^digest \w+ sha256=(\w+)", out, re.M)
+        if not m:
+            return "FAIL", signature("no digest line in canon output")
+        if m.group(1) != want:
+            return "FAIL", signature("manifest digest mismatch")
+        return "PASS", ""
+
+    # -- cell enumeration ----------------------------------------------------
+
+    def golden_files(self):
+        """Everything under cases/: the cpp/ and java/ generator dirs plus
+        top-level files (v13_legacy.evio)."""
+        g = self.cfg.paths.golden
+        top = [f for f in glob.glob(f"{g}/cases/*") if os.path.isfile(f)]
+        return sorted(glob.glob(f"{g}/cases/*/*")) + sorted(top)
+
+    def cells(self, tier):
+        """Yields (id, callable) pairs. Ids carry the case directory (cpp/
+        java golden generator) so same-named files in both dirs stay
+        distinct ledger entries."""
+        out = []
+        for path in self.golden_files():
+            rel = os.path.relpath(path, self.cfg.paths.golden).replace("cases/", "")
+            base = os.path.basename(path)
+            if path.endswith(".dump"):
+                out.append((f"harness/read-buffer/cpp-vs-java/{rel}", lambda p=path: self.cell_read_buffer(p)))
+            else:
+                out.append((f"harness/read-full/cpp-vs-java/{rel}", lambda p=path: self.cell_read_full(p)))
+                ref = "c-vs-java" if base in self.cpp_unreadable else "c-vs-cpp"
+                if base in self.c_reject:
+                    ref = "c-reject"
+                out.append((f"harness/read-shared/{ref}/{rel}", lambda p=path: self.cell_read_shared(p)))
+            out.append((f"harness/manifest-digest/{rel}", lambda p=path: self.cell_manifest_digest(p)))
+        if tier == "full":
+            for path in sorted(glob.glob(self.cfg.paths.corpus + "/*")):
+                base = os.path.basename(path)
+                out.append((f"harness/read-full/cpp-vs-java/corpus/{base}", lambda p=path: self.cell_read_full(p)))
+                out.append((f"harness/manifest-digest/corpus/{base}", lambda p=path: self.cell_manifest_digest(p)))
+        return out
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default=os.path.join(os.path.dirname(__file__), "cross_check.yaml"))
     ap.add_argument("--tier", choices=["quick", "full"], default="quick")
-    ap.add_argument("--kind", choices=["read-full", "manifest-digest"], default="read-full")
-    ap.add_argument("--files", nargs="*", help="override the configured file list (selftest)")
+    ap.add_argument("--kind", choices=["read-full", "read-buffer", "read-shared", "manifest-digest"])
+    ap.add_argument("--files", nargs="*", help="with --kind: run ad-hoc cells on these files (selftest)")
     ap.add_argument("--out", help="also write verdict lines to this file")
+    ap.add_argument("--jobs", type=int, default=8)
     args = ap.parse_args()
 
     cfg = OmegaConf.load(args.config)
-    tools = Tools(cfg)
-    space_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    h = Harness(cfg)
 
     if args.files is not None:
-        files = args.files
+        if not args.kind:
+            sys.exit("--files requires --kind")
+        fn = {"read-full": h.cell_read_full, "read-buffer": h.cell_read_buffer,
+              "read-shared": h.cell_read_shared, "manifest-digest": h.cell_manifest_digest}[args.kind]
+        cells = [(f"harness/{args.kind}/{os.path.basename(f)}", lambda p=f: fn(p)) for f in args.files]
     else:
-        files = list(cfg.read_equiv.quick)
-        if args.tier == "full":
-            files += list(cfg.read_equiv.full)
+        cells = h.cells(args.tier)
 
-    lines = []
-    digests = manifest_digests(space_dir) if args.kind == "manifest-digest" else {}
-    for f in files:
-        path = f if f.startswith("/") else os.path.join(cfg.paths.golden, f)
-        base = os.path.basename(path)
-        if args.kind == "read-full":
-            verdict, sig = cell_read_full(tools, path)
-            lines.append(f"harness/read-full/cpp-vs-java/{base}\t{verdict}\t{sig}")
-        else:
-            if base not in digests:
-                lines.append(f"harness/manifest-digest/{base}\tFAIL\t{signature('no manifest row')}")
-                continue
-            verdict, sig = cell_manifest_digest(tools, path, digests[base])
-            lines.append(f"harness/manifest-digest/{base}\t{verdict}\t{sig}")
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        verdicts = list(pool.map(lambda c: c[1](), cells))
 
+    lines = [f"{cid}\t{v}\t{sig}" for (cid, _), (v, sig) in zip(cells, verdicts)]
     text = "\n".join(lines) + "\n"
     sys.stdout.write(text)
     if args.out:
