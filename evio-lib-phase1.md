@@ -98,7 +98,7 @@ space-evio-lib/scripts/cross_check.py (uv python, OmegaConf config):
 ### 2 — the Catch2 suite
 
 Add a Catch2 (v3, pinned, FetchContent) suite to the evio repo on the
-`optim` branch (new directory, e.g. src/test/catch/), built by the normal
+phase branch (new directory, e.g. src/test/catch/), built by the normal
 cmake flow (`-DMAKE_EXAMPLES=1` also builds the three legacy CI
 programs), run via ctest. Rules:
 
@@ -251,8 +251,10 @@ PHASE2; the correctness ruler gets it here.
 
 ## Step 0 — first milestone
 
-1. Build the library (`optim` branch, `-DMAKE_EXAMPLES=1`, and an
-   explicit `-DCMAKE_BUILD_TYPE=RelWithDebInfo` — run_gate.sh's own
+1. Create the phase branch `ai/phase1-tests` from the PHASE0 tip in both
+   repositories, and record the starting commit in STATUS.md. Build the
+   library (`-DMAKE_EXAMPLES=1`, and an explicit
+   `-DCMAKE_BUILD_TYPE=RelWithDebInfo` — run_gate.sh's own
    build step uses this exact configure line, recorded in
    ENVIRONMENT.md, so the ledger's failure signatures and every later
    phase's gate runs share one build type; sanitizer builds excepted,

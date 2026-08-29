@@ -30,7 +30,9 @@ broken ruler.
 
 ## Step 0 — build type, ceilings, tools (first milestone)
 
-1. **Pin the build**: all perf builds configure with an explicit
+1. Create the phase branch `ai/phase2-benchmarks` from the PHASE1 tip in
+   both repositories, and record the starting commit in STATUS.md.
+   **Pin the build**: all perf builds configure with an explicit
    `-DCMAKE_BUILD_TYPE=RelWithDebInfo` (optimized with symbols — the
    evio CMakeLists sets NO default build type, so an unpinned configure
    silently benchmarks an -O0 library and every number in the program
@@ -98,9 +100,9 @@ optimize differently:
 
 ## Benchmark executables
 
-C++ programs in the evio repo (on `optim`, e.g. under src/bench/), built
-by the normal cmake build with the pinned build type, each measuring ONE
-path through the public API:
+C++ programs in the evio repo (on the phase branch, e.g. under
+src/bench/), built by the normal cmake build with the pinned build type,
+each measuring ONE path through the public API:
 
 - **bench_read_parse** — EvioReader sequential full-tree parse of every
   event.

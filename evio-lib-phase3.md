@@ -42,8 +42,9 @@ do not improvise a replacement.
   A gate run that differs from the recorded ledgers is a failure —
   with one exception: a diff consisting ONLY of XFAIL→PASS transitions
   (XPASS: the change incidentally fixed a known defect) is not an
-  auto-reject — commit the change on its own side branch (never
-  `optim`), revert `optim` to the pre-experiment tip, PARK the
+  auto-reject — commit the change on `ai/phase3-xpass-<experiment-name>`
+  (never the phase branch), revert the phase branch to the
+  pre-experiment tip, PARK the
   ledger-update proposal (Frozen: that side branch) with the finding
   number and the diff as evidence, and continue with the next backlog
   item. Any diff containing a new failure is an unconditional REJECT.
@@ -80,8 +81,10 @@ protection is exactly why PHASE1 covered the full surface.
 
 ## Step 0 — baseline before any experiment (first milestone)
 
-1. Build the library from the `optim` branch tip with the pinned build
-   type; run `run_gate.sh --selftest` (the ruler must still go red on
+1. Create the phase branch `ai/phase3-optimize` from the PHASE2 tip in
+   both repositories, and record the starting commit in STATUS.md. Build
+   the library from that tip with the pinned build type; run
+   `run_gate.sh --selftest` (the ruler must still go red on
    planted faults), then --full once, then the full bench suite once,
    and re-run the PHASE2 ceiling probes (minutes — disk ceilings drift
    as /data fills; fraction-of-ceiling claims use contemporaneous
@@ -106,7 +109,7 @@ protection is exactly why PHASE1 covered the full surface.
    measured profile before running.
 
 **On every resumed session** (interrupts are expected): before the
-first experiment, run the quick suite on the current `optim` tip and
+first experiment, run the quick suite on the current phase-branch tip and
 compare with its last recorded rows — within band → proceed; uniform
 shift → re-adopt per the Step 0 rule and record it; non-uniform → the
 broken-ruler row. Cross-session deltas without this check are
@@ -128,7 +131,7 @@ management; threading/concurrency. For each experiment:
 2. **Change one thing.** Unrelated cleanups are separate ledger entries.
 3. **Measure** the standard per-experiment vector — all benches × both
    workloads, quick set, hot cache, 1 thread, plus the declared target
-   cells — AND a control run of the unmodified `optim` tip in the same
+   cells — AND a control run of the unmodified phase-branch tip in the same
    session under the same protocol. **The experiment's delta vector is
    its measurement minus that same-session control**, never a
    comparison against rows recorded in an earlier session. Startup is a
@@ -161,8 +164,9 @@ management; threading/concurrency. For each experiment:
      quick-vs-full delta tracking comparison the PHASE2 report asks
      for.
    - **TRADE-OFF** — targets improve but another measured cell
-     regresses beyond its band: commit the change on its own side
-     branch (never `optim`), revert `optim` to the pre-experiment tip,
+     regresses beyond its band: commit the change on
+     `ai/phase3-tradeoff-<experiment-name>` (never the phase branch),
+     revert the phase branch to the pre-experiment tip,
      record the vector, PARK the acceptance question (Frozen: that side
      branch), and continue with the next backlog item on the reverted
      tip.
