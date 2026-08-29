@@ -41,6 +41,8 @@ mkdir -p ~/.claude-docker                 # persists the login across container 
 docker run --rm -it --init --device nvidia.com/gpu=all \
   --user $(id -u):$(id -g) \
   -e HOME=/myhome \
+  -e CLAUDE_CONFIG_DIR=/myhome/.claude \
+  -e UV_CACHE_DIR=/data/autoresearch/uv-cache \
   -v ~/.claude-docker:/myhome/.claude \
   -v /data:/data \
   -v /home/romanov/dev/evio-optim:/work \
@@ -66,9 +68,7 @@ claude
 
 Ways to run prompt
 
-```bash
-claude -p --model claude-fable-5 --dangerously-skip-permissions --verbose < /work/trk_hit_bkg.md
-```
+
 ```bash
 claude --model claude-fable-5 --dangerously-skip-permissions --add-dir /data --add-dir /work
 ```

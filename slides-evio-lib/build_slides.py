@@ -68,96 +68,92 @@ def s01_title(prs):
                  "autonomous run with human-reviewed checkpoints between.")
 
 
-def s02_context(prs):
+def s02_jana(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "Every byte CODA records goes through evio", TEAL, txt=INK)
-    y = 1.7
-    dia_box(s, 0.7, y, 2.2, 1.0, "VTP front-ends", TEAL_FILL, TEAL, INK, "streaming EVIO4")
-    dia_arrow(s, 2.9, y + 0.5, 3.6, y + 0.5, SLATE)
-    dia_box(s, 3.6, y, 2.4, 1.0, "Frame builder", TEAL_FILL, TEAL, INK, "aggregates streams")
-    dia_arrow(s, 6.0, y + 0.5, 6.7, y + 0.5, SLATE)
-    dia_box(s, 6.7, y, 2.6, 1.0, "evio files", PURPLE_FILL, PURPLE, INK, "the container format")
-    dia_arrow(s, 9.3, y + 0.5, 10.0, y + 0.5, SLATE)
-    dia_box(s, 10.0, y, 2.6, 1.0, "Offline chains", LIGHT, MUTED, INK, "JANA2, analysis")
-    box, tf = txbox(s, 0.7, 3.3, 12.0, 0.4)
-    set_run(tf.paragraphs[0].add_run(),
-            "The evio library reads and writes that container — one format, three implementations.",
-            Pt(15), INK)
-    rows = [
-        ["Implementation", "Role", "State"],
-        ["Java (jevio)", "reference implementation — full v4 + v6, all codecs", "mature"],
-        ["C++ (eviocc 6.2.0)", "production offline + DAQ tools — full surface (gzip: scons builds only)", "the optimization target"],
-        ["C (evio)", "DAQ API — v6 read only uncompressed, no v4 write", "referee only, not a target"],
-    ]
-    add_table(s, rows, 0.7, 4.0, 11.9, PURPLE, PURPLE_FILL, INK,
-              col_widths=[0.2, 0.62, 0.18], size=Pt(13), left_cols=[1])
-    box, tf = txbox(s, 0.7, 6.2, 12.0, 0.7)
-    set_run(tf.paragraphs[0].add_run(),
-            "Goal: maximum read and write throughput of the C++ evio6 paths — with the other two "
-            "implementations as referees.", Pt(15), INK, bold=True)
-    add_notes(s, "evio = JLab's event container format (banks/segments in blocks or records). "
-                 "v6 added records, compression, indexes. The C++ library is a Java port and "
-                 "inherited Java idioms (shared_ptr trees, per-scalar buffer ops) — that is "
-                 "where the throughput went. C library state per survey of evio.c on main.")
+    add_title(s, "Previous work — the JANA2 chain on the same SRO data", TEAL, txt=INK)
 
+    def parallel_box(x, y, w, h, main, sub, badge):
+        for off in (0.10, 0.05):
+            back = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x + off),
+                                      Inches(y - off), Inches(w), Inches(h))
+            back.adjustments[0] = 0.14
+            back.fill.solid(); back.fill.fore_color.rgb = GREEN_FILL
+            back.line.color.rgb = GREEN; back.line.width = Pt(1.0); kill_shadow(back)
+        bx = dia_box(s, x, y, w, h, main, GREEN_FILL, GREEN, INK, sub,
+                     main_size=Pt(11.5), sub_size=Pt(9.5))
+        box, tf = txbox(s, x, y + h + 0.04, w + 0.2, 0.22)
+        set_run(tf.paragraphs[0].add_run(), badge, Pt(9.5), GREEN, bold=True)
+        return bx
 
-def s03_proof(prs):
-    s = new_slide(prs)
-    add_slide_number(prs, s, MUTED)
-    add_title(s, "The method is proven — on a chain built from scratch", TEAL, txt=INK)
-    # Waterfall of the prior autoresearch loop (measured, phase2_report.md)
-    steps = [  # label, full-file MB/s
-        ("baseline (1 thread, eager)", 95),
-        ("lazy parse", 343),
-        ("writer compression zstd-1", 417),
-        ("pipeline overlap, 4 threads", 580),
-        ("parallel writer", 1658),
-        ("parallel parse", 1752),
-        ("parallel deferred decode", 2412),
-        ("mmap zero-copy, 20 threads", 4206),
-    ]
-    bx, bw = 3.05, 5.0                     # bar area
-    y, row_h = 1.45, 0.62
-    peak = steps[-1][1]
-    for i, (label, mbs) in enumerate(steps):
-        yy = y + i * row_h
-        box, tf = txbox(s, 0.55, yy + 0.06, 2.4, 0.5)
-        p = tf.paragraphs[0]; p.alignment = PP_ALIGN.RIGHT
-        set_run(p.add_run(), label, Pt(11.5), INK)
-        w = max(0.06, bw * mbs / peak)
-        bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(bx), Inches(yy),
-                                 Inches(w), Inches(0.34))
-        bar.fill.solid()
-        bar.fill.fore_color.rgb = TEAL if i < len(steps) - 1 else GREEN
-        bar.line.fill.background(); kill_shadow(bar)
-        box, tf = txbox(s, bx + w + 0.08, yy + 0.02, 1.2, 0.3)
-        set_run(tf.paragraphs[0].add_run(), f"{mbs:,}", Pt(11.5), MUTED, font=CODE)
-    box, tf = txbox(s, 3.05, y + 8 * row_h + 0.05, 5.5, 0.3)
+    # Row 1 — Phase I baseline, everything serial
+    box, tf = txbox(s, 0.7, 1.28, 11.0, 0.3)
     set_run(tf.paragraphs[0].add_run(),
-            "full-file MB/s, one accepted experiment per bar (linear scale)", Pt(10.5), MUTED, italic=True)
-    # Right column: anchored stats
-    stat_callout(s, 9.4, 1.7, 3.4, "44×", "hot cache — 163 s to 3.7 s\nfor the same 15.5 GB file", GREEN, MUTED)
-    stat_callout(s, 9.4, 3.35, 3.4, "31×", "cold cache — 3.0 GB/s,\nthe kernel buffered-read ceiling", GREEN, MUTED)
-    box, tf = txbox(s, 9.4, 5.15, 3.5, 1.6)
+            "Baseline — everything on one thread: 95 MB/s, 163 s per file", Pt(13.5), INK, bold=True)
+    y1, bh = 1.68, 0.95
+    dia_box(s, 0.7, y1, 1.85, bh, "evio file", TEAL_FILL, TEAL, INK,
+            "blocks of 11 frames,\n~2 MB each", main_size=Pt(11.5), sub_size=Pt(9.5))
+    dia_box(s, 3.0, y1, 2.15, bh, "Reader + parser", ORANGE_FILL, ORANGE, INK,
+            "fread copy; decodes\nevery hit of every frame", main_size=Pt(11.5), sub_size=Pt(9.5))
+    dia_box(s, 5.6, y1, 2.15, bh, "Unfolder + finder", ORANGE_FILL, ORANGE, INK,
+            "keeps 4.3% of frames,\nemits JANA events", main_size=Pt(11.5), sub_size=Pt(9.5))
+    dia_box(s, 8.2, y1, 2.15, bh, "RNTuple writer", ORANGE_FILL, ORANGE, INK,
+            "one Fill() per hit,\nsingle thread", main_size=Pt(11.5), sub_size=Pt(9.5))
+    dia_box(s, 10.8, y1 + 0.1, 1.15, 0.75, "ROOT file", TEAL_FILL, TEAL, INK, main_size=Pt(10.5))
+    for x1, x2 in [(2.55, 3.0), (5.15, 5.6), (7.75, 8.2), (10.35, 10.8)]:
+        dia_arrow(s, x1, y1 + bh / 2, x2, y1 + bh / 2, SLATE)
+    box, tf = txbox(s, 3.0, y1 + bh + 0.04, 7.4, 0.25)
+    set_run(tf.paragraphs[0].add_run(), "orange = serial; parsing took 82% of the time", Pt(9.5), MUTED, italic=True)
+
+    # Row 2 — final v8 topology
+    box, tf = txbox(s, 0.7, 3.25, 11.5, 0.3)
+    set_run(tf.paragraphs[0].add_run(),
+            "After 8 gated experiments — serial walk, parallel everything else: 3.7 s hot / 5.2 s cold",
+            Pt(13.5), INK, bold=True)
+    y2 = 3.68
+    dia_box(s, 0.7, y2, 1.85, bh, "evio file", TEAL_FILL, TEAL, INK,
+            "mmap read-only\n(zero copy)", main_size=Pt(11.5), sub_size=Pt(9.5))
+    dia_box(s, 3.0, y2, 1.7, bh, "Source", LIGHT, MUTED, INK,
+            "header walk only,\n0.1 s per file", main_size=Pt(11.5), sub_size=Pt(9.5))
+    parallel_box(5.15, y2, 1.85, bh, "Lazy parse", "ECAL banks only", "× 20 threads")
+    dia_box(s, 7.5, y2, 1.7, bh, "Unfolder", ORANGE_FILL, ORANGE, INK,
+            "finder — the last\nserial piece", main_size=Pt(11.5), sub_size=Pt(9.5))
+    parallel_box(9.65, y2, 1.9, bh, "Decode + write", "per-thread RNTuple\nfill contexts", "× 20 threads")
+    dia_box(s, 12.0, y2 + 0.1, 0.75, 0.75, "ROOT", TEAL_FILL, TEAL, INK, main_size=Pt(10.5))
+    for x1, x2 in [(2.55, 3.0), (4.7, 5.15), (7.0, 7.5), (9.2, 9.65), (11.55, 12.0)]:
+        dia_arrow(s, x1, y2 + bh / 2, x2, y2 + bh / 2, SLATE)
+    box, tf = txbox(s, 3.0, y2 + bh + 0.3, 8.4, 0.25)
+    set_run(tf.paragraphs[0].add_run(),
+            "stacked green boxes = stage runs concurrently on worker threads", Pt(9.5), MUTED, italic=True)
+
+    # Bottom band — the result, anchored
+    stat_callout(s, 0.7, 5.55, 2.6, "44×", "hot cache\n163 s to 3.7 s", GREEN, MUTED, big_size=Pt(40), label_size=Pt(11.5))
+    stat_callout(s, 3.4, 5.55, 2.6, "31×", "cold cache — 3.0 GB/s,\nthe disk's delivery rate", GREEN, MUTED, big_size=Pt(40), label_size=Pt(11.5))
+    box, tf = txbox(s, 6.6, 5.7, 6.1, 1.3)
     for i, line in enumerate([
-            "Same protocol planned here:",
-            "one hypothesis, one change,",
-            "one measurement, one gate,",
-            "one verdict — per experiment."]):
+            "Same data, same protocol planned for the library:",
+            "one hypothesis, one change, one measurement, one",
+            "gate, one verdict — per experiment. Full ledger and",
+            "waterfall: backup slide."]):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(3)
         set_run(p.add_run(), line, Pt(13), INK, bold=(i == 0))
-    add_notes(s, "July 2026 autoresearch run on the JANA2 SRO chain, same Boyarinov data. "
-                 "Every bar passed an output-equivalence gate before acceptance; one rejected "
-                 "experiment (early mmap) is excluded and later succeeded when the premise held. "
-                 "Cold runs are disk-bound at the kernel's 3.0 GB/s buffered-read path; hot runs "
-                 "reach 96% of the 4.4 GB/s O_DIRECT ceiling. Source: phase2_report.md.")
+    add_notes(s, "Both schemas mirror the July progress deck (space/slides/make_slides.py "
+                 "slides 3 and 6). Baseline: eager parse decoded 27.7k DCRB + 9k FADC hits "
+                 "per frame then threw 95.7% of frames away — parse was 82% of wall time. "
+                 "Final v8: mmap zero-copy source, lazy ECAL-only parse in parallel "
+                 "Preprocess, serial finder, deferred decode + per-thread RNTuple fill at "
+                 "20 threads; cluster commits serialize on one file mutex with compression "
+                 "outside the lock. Cold runs equal a cold dd of the same file — the chain "
+                 "saturates the kernel read path. The library work borrows the protocol, "
+                 "and the parallelism levers here belonged to the chain — hence the "
+                 "expectation framing two slides later.")
 
 
-def s04_problem(prs):
+def s03_problem(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "A production library is a different problem", TEAL, txt=INK)
+    add_title(s, "Library constraints — full surface, 3 languages, frozen API", TEAL, txt=INK)
     cards = [
         ("Full surface", "v4 + v6, read + write, LZ4/gzip,\ndictionaries, composite data,\nsplitting, append, both endians", PURPLE, PURPLE_FILL),
         ("Three implementations", "C++, Java, C must keep telling\none story about the same bytes\nabout every file", TEAL, TEAL_FILL),
@@ -186,10 +182,10 @@ def s04_problem(prs):
                  "API policy.")
 
 
-def s05_data(prs):
+def s04_data(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "The data caveat — and the converter decision", TEAL, txt=INK)
+    add_title(s, "SRO data — v4 container, evio6 content: convert it", TEAL, txt=INK)
     # Left: what the files are
     dia_box(s, 0.6, 1.6, 3.6, 1.25, "sro_000791.evio.0000[0-3]", LIVE_FILL, LIVE, INK,
             "4 × 15.5 GB streaming files\nEVIO4 block headers,\nevio6 payload conventions", main_size=Pt(12.5))
@@ -237,10 +233,10 @@ def s05_data(prs):
                  "it) but swallows the tail silently — the converter must not.")
 
 
-def s06_today(prs):
+def s05_today(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "The library today — and what to expect", TEAL, txt=INK)
+    add_title(s, "Library throughput today — and what to expect", TEAL, txt=INK)
     # Left: measured bar trio (sources: MEASUREMENTS.md, prior dd ceilings)
     bars = [  # label, GB/s, color, sublabel
         ("stock EvioReader full parse", 1.6, PURPLE, "SRO file, v4 path, 1 thread, hot cache — measured 2026-08-29"),
@@ -299,12 +295,12 @@ def s06_today(prs):
 def s06_plan(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "Four phases — instrument first, optimize last", TEAL, txt=INK)
+    add_title(s, "The plan — four phases, testing before any change", TEAL, txt=INK)
     phases = [
-        ("PHASE 0", "Golden corpus", "feature tree from the specs\ngolden files, 2 generators\ncapability matrix C++/Java/C\nconverter + SRO corpus"),
-        ("PHASE 1", "Correctness net", "canonical digests, 3 libraries\nCatch2 contract tests\nMT smoke + sanitizers\none-command gate"),
-        ("PHASE 2", "Perf framework", "fixed workloads + manifests\ndigest-verified benchmarks\nhardware ceilings\nbaselines, then freeze"),
-        ("PHASE 3", "Optimization loop", "one hypothesis at a time\ngate on the full net\nledger + waterfall\nupstreamable commits"),
+        ("PHASE 0", "Golden file set", "feature tree from the specs\ngolden files, 2 generators\ncapability matrix C++/Java/C\nconverter + SRO corpus"),
+        ("PHASE 1", "Test framework", "canonical digests, 3 libraries\nCatch2 contract tests\nMT smoke + sanitizers\none-command gate"),
+        ("PHASE 2", "Benchmark framework", "fixed workloads + manifests\ndigest-verified benchmarks\nhardware ceilings\nbaselines, then freeze"),
+        ("PHASE 3", "Autoresearch loop", "one hypothesis at a time\ngate on the full net\nledger + waterfall\nupstreamable commits"),
     ]
     x, w, gap = 0.6, 2.9, 0.25
     for i, (tag, head, body) in enumerate(phases):
@@ -342,11 +338,11 @@ def s06_plan(prs):
 def s07_phase0(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "PHASE 0 — ground truth to measure against", TEAL, txt=INK)
+    add_title(s, "PHASE 0 — a golden file set checking every evio feature", TEAL, txt=INK)
     stat_callout(s, 0.7, 1.5, 2.6, "105", "format feature leaves,\nextracted from the specs\n(draft, to be verified)", PURPLE, MUTED, big_size=Pt(48))
     box, tf = txbox(s, 3.7, 1.45, 9.0, 2.1)
     items = [
-        ("Feature tree — every distinct v6 (and v4) format feature, numbered; later phases cite leaf numbers", 0),
+        ("Feature tree — the format enumerated as numbered, page-cited leaves", 0),
         ("Golden files — small, deterministic, generated by both the C++ and Java writers per case", 0),
         ("Canonical digest tools — one per library, each reduces any file to one comparable form", 0),
         ("Capability matrix — who reads/writes what; every disagreement becomes a numbered finding", 0),
@@ -374,10 +370,128 @@ def s07_phase0(prs):
                  "corpus is regenerable and tamper-evident.")
 
 
-def s08_phase1(prs):
+def s08_tree_method(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "PHASE 1 — a gate that cannot be argued with", TEAL, txt=INK)
+    add_title(s, "The feature tree — 105 leaves extracted from the specs", TEAL, txt=INK)
+    steps = [
+        ("Two spec documents", "users guide, 101 pp.\nformat guide, 43 slides"),
+        ("Read section by section", "every claim keeps\nits page citation"),
+        ("105 numbered leaves", "10 sections, one distinct\nformat feature each"),
+        ("Tagged by generation", "v6-only, shared,\nv4-and-older"),
+    ]
+    x, w, gap = 0.7, 2.85, 0.32
+    for i, (head, sub) in enumerate(steps):
+        dia_box(s, x + i * (w + gap), 1.35, w, 1.1, head, TEAL_FILL, TEAL, INK, sub,
+                main_size=Pt(13), sub_size=Pt(11))
+        if i < 3:
+            dia_arrow(s, x + i * (w + gap) + w, 1.9, x + (i + 1) * (w + gap), 1.9, SLATE)
+    rows = [["Section", "Leaves"],
+            ["A  version and endianness detection", 5],
+            ["B  v6 file header", 13],
+            ["B' v6 record structure", 15],
+            ["C  compression", 9],
+            ["D  trailer and file reading", 5],
+            ["E  append, splitting, streaming", 11],
+            ["F  dictionary (XML)", 10],
+            ["G  event data structures", 14],
+            ["H  composite data", 7],
+            ["I  EVIO4 container", 7],
+            ["J  CODA payload conventions (informational)", 9]]
+    add_table(s, rows, 0.7, 2.75, 6.0, TEAL, TEAL_FILL, INK,
+              col_widths=[0.78, 0.22], size=Pt(11.5), row_h=Inches(0.29))
+    box, tf = txbox(s, 0.7, 6.35, 6.0, 0.45)
+    set_run(tf.paragraphs[0].add_run(),
+            "space-evio-lib/notes/feature-tree-draft.md \u2014 every leaf carries its page citation",
+            Pt(10.5), MUTED, font=CODE)
+    for i, (big, label) in enumerate([("44", "v6-only"), ("42", "shared v4 + v6"), ("10", "v4 and older")]):
+        stat_callout(s, 7.05 + i * 1.95, 2.75, 1.85, big, label, TEAL, MUTED,
+                     big_size=Pt(34), label_size=Pt(11.5))
+    box, tf = txbox(s, 7.05, 4.5, 5.75, 1.5)
+    for i, line in enumerate([
+            "The 42 shared leaves are why the net covers v4:",
+            "shared code is the blast radius of every v6",
+            "optimization — ByteBuffer and the structure",
+            "layer sit under both generations."]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(3)
+        set_run(p.add_run(), line, Pt(13), INK, bold=(i == 0))
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(7.05), Inches(5.95),
+                               Inches(5.75), Inches(0.85))
+    strip.adjustments[0] = 0.14
+    strip.fill.solid(); strip.fill.fore_color.rgb = LIVE_FILL
+    strip.line.color.rgb = LIVE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.14)
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    set_run(p.add_run(), "The draft tree exists. PHASE 0 checks every leaf in A\u2014I against "
+            "the PDFs and freezes the numbering.", Pt(11.5), INK)
+    add_notes(s, "This is the artifact that turns 'protect the whole surface' into something "
+                 "countable. Sections A-I are what a container implementation must handle "
+                 "(96 leaves); section J is CODA payload semantics, carried as informational "
+                 "because no golden case or gate consumes it. Draft lives in "
+                 "space-evio-lib/notes/feature-tree-draft.md with per-leaf page citations.")
+
+
+def s09_tree_use(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "Each leaf becomes a golden file, a test, a matrix cell", TEAL, txt=INK)
+    code_block(s, 0.7, 1.35, 6.35, 3.5, [
+        ("leaf 46  [v6]       UG p. 82", TEAL),
+        "  record discovery: file index, then",
+        "  trailer position, then a full scan",
+        "",
+        ("leaf 79  [shared]   UG p. 85", TEAL),
+        "  odd-count short and char banks round-trip",
+        "  exactly \u2014 pad tells 3 shorts from 4",
+        "",
+        ("leaf 95  [v1\u20143]     UG pp. 71\u201472", TEAL),
+        "  fixed 8192-word blocks, events span block",
+        "  boundaries, Start/End header words",
+    ], LIGHT, INK, size=Pt(11.5), font=CODE)
+    box, tf = txbox(s, 0.7, 4.95, 6.35, 0.9)
+    set_run(tf.paragraphs[0].add_run(),
+            "Three of 105 — an access mechanism, a padding edge case that breaks silently, "
+            "and a legacy path no library can even write.", Pt(12.5), MUTED)
+    chain = [("a leaf", TEAL_FILL), ("a golden file case", TEAL_FILL),
+             ("a test and a matrix cell", TEAL_FILL),
+             ("covered \u2014 or a waiver with a number", LIVE_FILL)]
+    yy = 1.45
+    for i, (label, fill) in enumerate(chain):
+        dia_box(s, 7.45, yy, 5.35, 0.62, label, fill,
+                LIVE if i == len(chain) - 1 else TEAL, INK, main_size=Pt(13))
+        if i < len(chain) - 1:
+            dia_arrow(s, 10.12, yy + 0.62, 10.12, yy + 0.85, SLATE)
+        yy += 0.87
+    box, tf = txbox(s, 7.45, 4.95, 5.35, 0.9)
+    set_run(tf.paragraphs[0].add_run(),
+            "Leaf numbers are the vocabulary every later phase speaks: tests cite them, the "
+            "capability matrix indexes them, the coverage map counts them.", Pt(12.5), INK)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.7), Inches(5.75),
+                               Inches(12.1), Inches(0.8))
+    strip.adjustments[0] = 0.16
+    strip.fill.solid(); strip.fill.fore_color.rgb = ORANGE_FILL
+    strip.line.color.rgb = ORANGE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    set_run(p.add_run(), "Reading them this closely found three places where the two documents "
+            "contradict each other \u2014 record word 9, the file index granularity, one hex gloss. "
+            "Readers accept both readings; writers emit the format guide's, and each resolution is recorded.",
+            Pt(12.5), INK)
+    add_notes(s, "The discrepancies are the evidence the reading was real: UG p.78 says record "
+                 "word 9 is the padded whole record, FG 13 says index+user header+events without "
+                 "pad2; the file index array is (length, count) pairs in UG p.74/FG 16 but reads "
+                 "as lengths-only in UG p.75; and 0x43455248 is glossed 'HIPO' in one document, "
+                 "'CERH' in the other. Each resolution is recorded in DECISIONS.md rather than "
+                 "left for an autonomous run to guess mid-phase.")
+
+
+def s10_phase1(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 1 — unit test and cross-library check framework", TEAL, txt=INK)
     box, tf = txbox(s, 0.7, 1.35, 12.0, 0.75)
     set_run(tf.paragraphs[0].add_run(),
             "Byte-identity is the wrong gate — the format allows the same content in different bytes. "
@@ -408,10 +522,10 @@ def s08_phase1(prs):
                  "equally.")
 
 
-def s09_phase2(prs):
+def s11_phase2(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "PHASE 2 — a ruler the loop cannot bend", TEAL, txt=INK)
+    add_title(s, "PHASE 2 — the benchmark and analysis framework", TEAL, txt=INK)
     rows = [
         ["Benchmark", "Path measured", "Workloads"],
         ["bench_read_parse", "EvioReader — full event trees", "SRO large-event + synthetic small-event"],
@@ -442,10 +556,10 @@ def s09_phase2(prs):
                  "~180 KB events; synthetic = 1-4 KB events, nested, with composite data.")
 
 
-def s10_phase3(prs):
+def s12_phase3(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "PHASE 3 — the loop, under the net", TEAL, txt=INK)
+    add_title(s, "PHASE 3 — run the performance autoresearch loop", TEAL, txt=INK)
     steps = [("hypothesize", "in the ledger"),
              ("change", "one thing"),
              ("measure", "frozen benches"),
@@ -507,10 +621,10 @@ def s10_phase3(prs):
                  "no speedup survives a gate failure.")
 
 
-def s11_guardrails(prs):
+def s13_guardrails(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "What keeps an autonomous agent honest", TEAL, txt=INK)
+    add_title(s, "Guardrails for the autonomous runs", TEAL, txt=INK)
     cards = [
         ("FIX / PARK / STOP", "anything unexpected becomes a written\nquestion with options + recommendation;\nfrozen subjects stay frozen until answered", TEAL, TEAL_FILL),
         ("Frozen rulers", "gates, references, workloads, benches:\nchanging one to make a result pass\nis a question, never a decision", PURPLE, PURPLE_FILL),
@@ -531,10 +645,10 @@ def s11_guardrails(prs):
                  "designed to force: record, revert, re-justify.")
 
 
-def s12_status(prs):
+def s14_status(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "Where this stands", TEAL, txt=INK)
+    add_title(s, "Status — prompts ready, PHASE 0 runs next", TEAL, txt=INK)
     box, tf = txbox(s, 0.7, 1.8, 6.0, 0.4)
     set_run(tf.paragraphs[0].add_run(), "Done (this week)", Pt(15), LIVE, bold=True)
     done = [
@@ -555,9 +669,9 @@ def s12_status(prs):
     nxt = [
         "run PHASE 0 — corpus + converter (autonomous)",
         "review findings, answer parked questions",
-        "run PHASE 1 — correctness net (bugs expected)",
-        "run PHASE 2 — baselines + freeze",
-        "run PHASE 3 — the optimization loop",
+        "run PHASE 1 — test framework (bugs expected)",
+        "run PHASE 2 — benchmarks, baselines, freeze",
+        "run PHASE 3 — the autoresearch loop",
         "review upstreamable commits with the maintainers",
     ]
     box, tf = txbox(s, 7.1, 2.35, 5.6, 3.6)
@@ -574,7 +688,7 @@ def s12_status(prs):
                  "questions; answering them is the human checkpoint between autonomous runs.")
 
 
-def s13_backup(prs):
+def s15_backup(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
     add_title(s, "Backup — measured numbers", TEAL, txt=INK, size=Pt(24))
@@ -621,9 +735,7 @@ def s13_backup(prs):
                  "space-evio-lib/notes/library-survey.md (library facts).")
 
 
-SLIDES = [s01_title, s02_context, s03_proof, s04_problem, s05_data, s06_today, s06_plan,
-          s07_phase0, s08_phase1, s09_phase2, s10_phase3, s11_guardrails,
-          s12_status, s13_backup]
+SLIDES = [s01_title, s02_jana, s03_problem, s04_data, s05_today, s06_plan, s07_phase0, s08_tree_method, s09_tree_use, s10_phase1, s11_phase2, s12_phase3, s13_guardrails, s14_status, s15_backup]
 
 
 def main():

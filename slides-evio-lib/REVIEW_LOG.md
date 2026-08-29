@@ -71,3 +71,55 @@ the tolerant-reader hole); slide 9 was rebuilt to three boxes to match.
 
 Deck finished at v4: 14 slides, three judge loops, line-edit pass, every
 v4 page render inspected.
+
+## v4 → v5 (content gap: the feature tree was under-represented)
+
+The deck reduced the one PHASE 0 deliverable that already exists — the
+105-leaf feature tree — to a single stat callout on the PHASE 0 slide.
+Added two slides after it:
+
+- "How the format became a checklist": the extraction method (two spec
+  documents, section-by-section reading with page citations, 105 numbered
+  leaves, tagged by generation), the section inventory with per-section
+  leaf counts, and the composition — 44 v6-only / 42 shared / 10
+  v4-and-older. The 42 shared leaves are the argument for covering v4:
+  shared code is the blast radius of any v6 optimization.
+- "What one leaf buys": three leaves quoted verbatim with citations (an
+  access mechanism, a padding edge case, a legacy path no library can
+  write), the downstream chain leaf → golden case → test + matrix cell →
+  coverage map or waiver, and the three places where the two spec
+  documents contradict each other.
+
+Counts verified by parsing feature-tree-draft.md, not estimated.
+PHASE 0's first bullet trimmed so the deep-dive owns the detail.
+Slide functions renumbered to match final positions. Deck now 16 slides.
+
+## v5 → v6 (user review — titles and opening slides)
+
+User verdict: several titles were "something not something" rhetoric that
+told nothing about the slide ("a ruler the loop cannot bend", "ground truth
+to measure against", "instrument first, optimize last"). Root cause: titles
+written as the slide's moral instead of its label. A generalized rule was
+added to /home/romanov/dev/slides_skill_v4.md (title = content in a
+nutshell; three tests: body-covered, outline-from-titles, uniqueness) and
+to its deliverables checklist.
+
+Applied:
+- Every title rewritten to state content: "PHASE 0 — a golden file set
+  checking every evio feature", "PHASE 1 — unit test and cross-library
+  check framework", "PHASE 2 — the benchmark and analysis framework",
+  "PHASE 3 — run the performance autoresearch loop", "The plan — four
+  phases, testing before any change", "Library constraints — full surface,
+  3 languages, frozen API", "SRO data — v4 container, evio6 content:
+  convert it", "The feature tree — 105 leaves extracted from the specs",
+  "Each leaf becomes a golden file, a test, a matrix cell", "Guardrails
+  for the autonomous runs", "Status — prompts ready, PHASE 0 runs next".
+- Deleted "Every byte CODA records goes through evio" (audience knows
+  evio; the three-implementation facts live on the phase-0/tree slides).
+- Replaced the bar-chart proof slide with "Previous work — the JANA2
+  chain on the same SRO data": both chain schemas mirrored from the July
+  progress deck (baseline all-serial; final v8 with mmap source, parallel
+  lazy parse, serial finder, parallel decode+write, stacked boxes = 20
+  threads), with the 44x/31x result and a pointer to the backup waterfall.
+- Plan-slide cards and status Next list synced to the new phase names so
+  the titles alone reconstruct the outline. Deck now 15 slides.
