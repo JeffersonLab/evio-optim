@@ -1,25 +1,31 @@
-PHASE0 DONE — report at space-evio-lib/reports/phase0_report.md
+PHASE1 IN PROGRESS — the correctness net and the PHASE0 fixes
 
-Completed 2026-08-29 on branch `ai/phase0-gold-set` (/work from main @
-4f1248e; /work/evio from main @ 2c18236f, tip f484103c).
+Branches `ai/phase1-tests`: /work from ai/phase0-gold-set @ 2d026ef
+(spec pinned at 27e142f); /work/evio from ai/phase0-gold-set @ f484103c.
 
-All done criteria met:
-- feature_tree.md FROZEN (A–I verdicts complete, 96 leaves confirmed).
-- Canon tools built for all three libraries, mutually validated on the
-  trap-covering set (scripts/canon_check.sh: ALL CHECKS PASS);
-  CANON_FORMAT.md FROZEN.
-- Golden set: 44 manifest rows incl. gzip and v1–3 cases
-  (golden_manifest/manifest.yaml); regeneration proven byte-identical.
-- phase0_matrix.md + capabilities.yaml filled; findings F1–F14 in
-  reports/phase0_findings.md.
-- Converter finished; validations green on 00000 AND 00003
-  (reports/phase0_corpus_validation.log: CORPUS VALIDATION: ALL PASS).
-- Corpus: all four stripes × (uncompressed, LZ4) in
-  /data/evio-lib/corpus (103 GB), manifested in
-  golden_manifest/corpus.yaml with salvaged-tail digests.
+User decisions (2026-08-29, recorded in QUESTIONS.md): Q1/Q2 superseded
+by the PHASE1 prompt; Q4 = draft upstream issue texts after fixes; F8
+resolution decided from call sites.
 
-Resume pointers for PHASE1: branch from this phase's tip; consume
-notes/capabilities.yaml and both manifests; regression-first findings:
-F2 (float swap), F5 (C composite swap), F10 (split crash), F11 (C++ v6
-reader dies at 4 GiB). Environment: notes/ENVIRONMENT.md (no sudo; JDK
-tarball in /data/evio-lib/tools; builds in /data/evio-lib/build/cpp).
+Step 0 DONE (2026-08-29):
+- [x] Phase branches created, starting commits recorded
+- [x] Build + Catch2 v3.7.1 scaffold (evio commit b663a9f5), ctest 2/2
+- [x] Legacy CI programs: builder/compact/simple all run, exit 0,
+      print-only (logs /data/evio-lib/logs/phase1/legacy_*.log)
+- [x] run_gate.sh --quick GREEN end-to-end; two-way diff proven red in
+      both directions; --selftest payload-flip fault caught red
+- [x] Manifests verified: 52/52 files sha256 PASS
+- New finding F15: libevio.so exports main() (eviocopy.c in lib glob)
+
+Gate files: gate_expected.yaml + gate_additive.yaml (ledgers),
+scripts/{run_gate.sh, cross_check.py+yaml, gate_compare.py,
+ctest_collect.py, verify_manifests.py, gate_selftest/run_selftest.sh}.
+
+Then: gate skeleton (item 4) → harness (item 1) → core round-trips
+(item 2.1) → negative controls (item 5) → fixes F11/F2/F10 (item 6) →
+MT smoke + sanitizers (item 3) → medium fixes → item 2 long tail →
+freeze (item 7).
+
+Environment: notes/ENVIRONMENT.md (no sudo; JDK tarball in
+/data/evio-lib/tools; builds in /data/evio-lib/build). 24 cores, network
+reachable (Catch2 FetchContent OK), 1.4 TB free on /data.

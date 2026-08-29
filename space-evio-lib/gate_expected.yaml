@@ -1,0 +1,17 @@
+# Expected-results ledger — the gate's single source of truth.
+#
+# Compared two-way against every run_gate.sh run by scripts/gate_compare.py:
+# missing entries, new ids, verdict transitions and signature changes all
+# fail the gate; XFAIL->PASS is flagged XPASS and needs a recorded decision.
+# Verdicts: PASS | XFAIL | SKIP. XFAIL and SKIP entries carry `finding:`
+# and `signature:` (the failure's normalized-text hash, printed by the run).
+#
+# PHASE3 additive-API tests go in gate_additive.yaml (PASS-only), never here.
+
+entries:
+  - id: "ctest/EvioWriteAndReadBack_builder"
+    verdict: PASS
+  - id: "ctest/EventBuilder round-trips tag/num/type and uint32 values in memory"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/basic_le.evio"
+    verdict: PASS

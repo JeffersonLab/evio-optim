@@ -1,0 +1,20 @@
+# cross_check.py configuration — where the tools and data live, and which
+# cells run in each tier. Step 0 wires one read-equivalence cell; the
+# tiers grow as PHASE1 items land.
+
+paths:
+  build_bin: /data/evio-lib/build/cpp/bin
+  jdk_glob: /data/evio-lib/tools/jdk-*
+  jar: /work/evio/java/jars/jevio-6.2.0-all.jar
+  java_classes: /work/space-evio-lib/scripts/java
+  c_canon: /data/evio-lib/build/evio_canon_c
+  golden: /data/evio-lib/golden
+  corpus: /data/evio-lib/corpus
+  work_dir: /data/evio-lib/tmp/phase1/cross_check
+
+# Read equivalence: same physical file, C++ canon vs Java canon, FULL
+# profile. Every path is relative to paths.golden unless absolute.
+read_equiv:
+  quick:
+    - cases/cpp/basic_le.evio
+  full: []   # grows to every golden + corpus file in item 1
