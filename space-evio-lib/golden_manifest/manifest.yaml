@@ -1,0 +1,467 @@
+# Golden-set manifest — regenerable via golden_gen, GoldenGen and
+# gen_v13.py; digests per the frozen CANON_FORMAT.md.
+lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+golden_root: /data/evio-lib/golden
+files:
+  - path: cases/cpp/append_le.evio
+    case: append_le.evio
+    description: written, closed, reopened in append mode
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 13
+    sha256: 173a00b9fc678fdbfe232b168e4869bd050d22bc7312169b9ab6f04d801d12f2
+    event_count: 19
+    digest_content: 54c21fba9d7f07295922811782508ed278444d081b44631c633944cc9a12b0e3
+    digest_full: 53a06a85ca568d11f0c45ffaefa484e7a7b6b9a93fb7e03d2176c20db5fdafbf
+  - path: cases/cpp/basic_be.evio
+    case: basic_be.evio
+    description: v6 uncompressed BE, same content
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 1,3,16,17,18,19,26,74,82
+    sha256: 19ada7d0d78dd2f189809d10306111d3705b84b062c8e925859624df84a2e1fd
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: aa714cb1a525e410f69268b087bc5e11ebdcf54d850d57c090f817845bc3fd9f
+  - path: cases/cpp/basic_le.evio
+    case: basic_le.evio
+    description: v6 uncompressed LE, 18-event trap set
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 2,4,16,17,18,19,26,74,75,77,78,79,80,83,84,85,86,87,89
+    sha256: e1756f3410a47e7d897c45bee1cb4e7e6346f735eabb4a6a3ad186cab9df3daa
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/cpp/buffer_evw_dict_le.dump
+    case: buffer_evw_dict_le.dump
+    description: EventWriter-to-buffer with dictionary in record user header
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 22,33,58
+    sha256: 2ba2b2f3175aebf5afd34be303899b1a3c3c396138b13741c5c7e8f4177b81d9
+    event_count: 18
+    digest_content: 452e640d9b11031521297339eb7be75896082c276b6137d7120e80748770f069
+    digest_full: n/a (buffer dump)
+  - path: cases/cpp/buffer_evw_le.dump
+    case: buffer_evw_le.dump
+    description: EventWriter-to-buffer record stream
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 33
+    sha256: 1cd5e47d883b955738905509b36531421b98f4da16ff4a7b14cd1fc3f4c72d97
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: n/a (buffer dump)
+  - path: cases/cpp/deepnest_le.evio
+    case: deepnest_le.evio
+    description: 12-deep bank nesting
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 72,75
+    sha256: 47cb4def33b1a2d99296cb1f1e4ab0eb31e356cabc9107c8a87ed61c78ac0308
+    event_count: 1
+    digest_content: ecf0fcd51a8ff89a65bb0c6ac89c36ee932d93932724cf3c9b00de3f0158b75d
+    digest_full: 8867d6850f13b7de823e20908f7b32eb6768a0a0cec778960b7621b73f04ef37
+  - path: cases/cpp/dict_le.evio
+    case: dict_le.evio
+    description: v6 with dictionary
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 41,42,43
+    sha256: afc0d3acbe59d6488c1159dd30f00a3a77c11a43bfd4ff8ce991e385956a0aa1
+    event_count: 18
+    digest_content: 452e640d9b11031521297339eb7be75896082c276b6137d7120e80748770f069
+    digest_full: bbdc9d5af766b222c849df51aae365f37dc1c0eba7b45f2bf217c273a1c84ff2
+  - path: cases/cpp/dictfirst_le.evio
+    case: dictfirst_le.evio
+    description: v6 dictionary + first event together
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 41,42,43,47,48
+    sha256: b0887886dcb57e611cc0f611f3e3f68ed7e1809878185cf8f51373a49d9ae22b
+    event_count: 18
+    digest_content: 3a7eb49738f45473af6ba99f7cd3784adf9cad74a85d4379272a74086bd48b9d
+    digest_full: 3954217780a1be0e9c24441771d0a6bb213e9c0d4d08f28a7cb653ce9cb05c06
+  - path: cases/cpp/first_le.evio
+    case: first_le.evio
+    description: v6 with first event
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 47,48
+    sha256: 611bbcd7fffcaa5a110a941334252bdf2c1011f1bebb462851bf3fd2b5f9415b
+    event_count: 18
+    digest_content: c2febd44904c6fa21042036e5f988a8aedeee0ac2fac33faf34f6479cb1ce3ba
+    digest_full: dfeb725c28a4d22cc0669eeff0f014b39f5b88d26121851d2d7c1967c599c398
+  - path: cases/cpp/hipo_le.evio
+    case: hipo_le.evio
+    description: HIPO-flavored file header
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 8
+    sha256: ee21bd6492ed394782751c784f68e144b8ce866f1ff7a7c46bafe015c7b61f2d
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/cpp/hugeev_le.evio
+    case: hugeev_le.evio
+    description: one 40 MB event exceeding the record buffer
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 22
+    sha256: c7086456947d5b8ea5481bbe3ce7fdb684e410d5822b436e151ef6306fb63fe5
+    event_count: 1
+    digest_content: 11e0d5abd2b8a33a1683b508505307c957d321d1000dba4f8b11bc8a9404478a
+    digest_full: fe4b7d6dc22677df5d5dcd2eec3c4595edd86a26a1ba25e1654d3014639effb8
+  - path: cases/cpp/lz4_le.evio
+    case: lz4_le.evio
+    description: v6 LZ4
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 36,37
+    sha256: 7067998006c8e31342c3a904eca0c8341f446da9ba5dc4d939d5cfba9f699072
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/cpp/lz4best_le.evio
+    case: lz4best_le.evio
+    description: v6 LZ4_BEST
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 36,38
+    sha256: f46e51e2a2c027d3b0a9c088a9104c0dbda85ad7b7c2514f0c9aa391bb2d99dd
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/cpp/manyrec_le.evio
+    case: manyrec_le.evio
+    description: many records (2 events/record)
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 16,20
+    sha256: f65128d9ebba77e6dd61f6c97293f05985a436101d54c22fce00e9471bebb504
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 93df63775d682f5e790f57b70c409ed22ce57836f9792188ac0b596d086d4044
+  - path: cases/cpp/v4_be.evio
+    case: v4_be.evio
+    description: v4 container BE
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 90,91,93,96
+    sha256: 250c5ba0688bf6fe827daeccd6fea6eaa4441f4328f755d16aac1b64cbd20361
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 749ae57511021097b5435bd8d3c2bc59e8869381b793c42f2b0d84931380d678
+  - path: cases/cpp/v4_le.evio
+    case: v4_le.evio
+    description: v4 container LE (EventWriterV4)
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 90,91,93,96
+    sha256: 071ef5512bd25539eea31734bf0ec57dbfcde3ba339937f938d6414ded65c493
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 264c192c4324f04b3b0d1e7dfc4ddf6d2deee62416f56192f2ca4f69a953b6e2
+  - path: cases/cpp/writer_noidx_le.evio
+    case: writer_noidx_le.evio
+    description: hipo Writer, trailer WITHOUT index
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 23,25
+    sha256: f6e22dfd5a8239c3f3e078f41699a61e810536371bf936d7f54d8e02360dc6f0
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/cpp/writer_traileridx_le.evio
+    case: writer_traileridx_le.evio
+    description: hipo Writer, trailer WITH index
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 23,24
+    sha256: 46936aa483b2c2fd31bd8939fa0b8179af65e863c6f7269d1a1213ee9cfc576f
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/cpp/zeroev_le.evio
+    case: zeroev_le.evio
+    description: zero-event file (hipo Writer — F9)
+    generator: evio/src/utils/cpp/golden_gen.cpp (golden_gen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 21
+    sha256: 8f5677de276c253d3df001a181ba1be43218af85e46d082b219c418fef493fb5
+    event_count: 0
+    digest_content: 7ceff9423d7127bf5f54daf619518c40493ec016f7328804fd9b803d9bedd601
+    digest_full: e343d30bbfc26ca2f4f656e23db66588803a2aa828a95106cbf7fafdc5c53273
+  - path: cases/java/append_le.evio
+    case: append_le.evio
+    description: written, closed, reopened in append mode
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 13
+    sha256: 173a00b9fc678fdbfe232b168e4869bd050d22bc7312169b9ab6f04d801d12f2
+    event_count: 19
+    digest_content: 54c21fba9d7f07295922811782508ed278444d081b44631c633944cc9a12b0e3
+    digest_full: 53a06a85ca568d11f0c45ffaefa484e7a7b6b9a93fb7e03d2176c20db5fdafbf
+  - path: cases/java/basic_be.evio
+    case: basic_be.evio
+    description: v6 uncompressed BE, same content
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 1,3,16,17,18,19,26,74,82
+    sha256: 19ada7d0d78dd2f189809d10306111d3705b84b062c8e925859624df84a2e1fd
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: aa714cb1a525e410f69268b087bc5e11ebdcf54d850d57c090f817845bc3fd9f
+  - path: cases/java/basic_le.evio
+    case: basic_le.evio
+    description: v6 uncompressed LE, 18-event trap set
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 2,4,16,17,18,19,26,74,75,77,78,79,80,83,84,85,86,87,89
+    sha256: e1756f3410a47e7d897c45bee1cb4e7e6346f735eabb4a6a3ad186cab9df3daa
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/java/buffer_evw_dict_le.dump
+    case: buffer_evw_dict_le.dump
+    description: EventWriter-to-buffer with dictionary in record user header
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 22,33,58
+    sha256: 2ba2b2f3175aebf5afd34be303899b1a3c3c396138b13741c5c7e8f4177b81d9
+    event_count: 18
+    digest_content: 452e640d9b11031521297339eb7be75896082c276b6137d7120e80748770f069
+    digest_full: n/a (buffer dump)
+  - path: cases/java/buffer_evw_le.dump
+    case: buffer_evw_le.dump
+    description: EventWriter-to-buffer record stream
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 33
+    sha256: 1cd5e47d883b955738905509b36531421b98f4da16ff4a7b14cd1fc3f4c72d97
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: n/a (buffer dump)
+  - path: cases/java/deepnest_le.evio
+    case: deepnest_le.evio
+    description: 12-deep bank nesting
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 72,75
+    sha256: 47cb4def33b1a2d99296cb1f1e4ab0eb31e356cabc9107c8a87ed61c78ac0308
+    event_count: 1
+    digest_content: ecf0fcd51a8ff89a65bb0c6ac89c36ee932d93932724cf3c9b00de3f0158b75d
+    digest_full: 8867d6850f13b7de823e20908f7b32eb6768a0a0cec778960b7621b73f04ef37
+  - path: cases/java/dict_le.evio
+    case: dict_le.evio
+    description: v6 with dictionary
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 41,42,43
+    sha256: afc0d3acbe59d6488c1159dd30f00a3a77c11a43bfd4ff8ce991e385956a0aa1
+    event_count: 18
+    digest_content: 452e640d9b11031521297339eb7be75896082c276b6137d7120e80748770f069
+    digest_full: bbdc9d5af766b222c849df51aae365f37dc1c0eba7b45f2bf217c273a1c84ff2
+  - path: cases/java/dictfirst_le.evio
+    case: dictfirst_le.evio
+    description: v6 dictionary + first event together
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 41,42,43,47,48
+    sha256: b0887886dcb57e611cc0f611f3e3f68ed7e1809878185cf8f51373a49d9ae22b
+    event_count: 18
+    digest_content: 3a7eb49738f45473af6ba99f7cd3784adf9cad74a85d4379272a74086bd48b9d
+    digest_full: 3954217780a1be0e9c24441771d0a6bb213e9c0d4d08f28a7cb653ce9cb05c06
+  - path: cases/java/first_le.evio
+    case: first_le.evio
+    description: v6 with first event
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 47,48
+    sha256: 611bbcd7fffcaa5a110a941334252bdf2c1011f1bebb462851bf3fd2b5f9415b
+    event_count: 18
+    digest_content: c2febd44904c6fa21042036e5f988a8aedeee0ac2fac33faf34f6479cb1ce3ba
+    digest_full: dfeb725c28a4d22cc0669eeff0f014b39f5b88d26121851d2d7c1967c599c398
+  - path: cases/java/gzip_le.evio
+    case: gzip_le.evio
+    description: v6 gzip, Java-only writer (F12)
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 36,39
+    sha256: f1b1408ef757e81660ee2343252c3f6e28b8f0453f4a1607b62fb8ebc5f76d8c
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/java/hipo_le.evio
+    case: hipo_le.evio
+    description: HIPO-flavored file header
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 8
+    sha256: ee21bd6492ed394782751c784f68e144b8ce866f1ff7a7c46bafe015c7b61f2d
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/java/hugeev_le.evio
+    case: hugeev_le.evio
+    description: one 40 MB event exceeding the record buffer
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 22
+    sha256: c7086456947d5b8ea5481bbe3ce7fdb684e410d5822b436e151ef6306fb63fe5
+    event_count: 1
+    digest_content: 11e0d5abd2b8a33a1683b508505307c957d321d1000dba4f8b11bc8a9404478a
+    digest_full: fe4b7d6dc22677df5d5dcd2eec3c4595edd86a26a1ba25e1654d3014639effb8
+  - path: cases/java/lz4_le.evio
+    case: lz4_le.evio
+    description: v6 LZ4
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 36,37
+    sha256: 7067998006c8e31342c3a904eca0c8341f446da9ba5dc4d939d5cfba9f699072
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/java/lz4best_le.evio
+    case: lz4best_le.evio
+    description: v6 LZ4_BEST
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 36,38
+    sha256: 00143030286895a5fe5d25bba3f4a115f1dc9dda7de0d283906e18bd334b83ce
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/java/manyrec_le.evio
+    case: manyrec_le.evio
+    description: many records (2 events/record)
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 16,20
+    sha256: f65128d9ebba77e6dd61f6c97293f05985a436101d54c22fce00e9471bebb504
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 93df63775d682f5e790f57b70c409ed22ce57836f9792188ac0b596d086d4044
+  - path: cases/java/split_le_1.evio.0
+    case: split_le_1.evio.0
+    description: split output, file 0 (Java-only — F10)
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 14,15
+    sha256: 9d355dbad3a3223323614ac2a6998b68203ebbd272a7ec4b5f412b72e17e4aa6
+    event_count: 102
+    digest_content: ec6bf9de1eae8a973ab1f1659e7af7327bd76b142546f5dfedfaa39df0230397
+    digest_full: a4911f949c13c99aa33fbf4e0724539ff03d0859f8d0af11044afabf4b41fb25
+  - path: cases/java/split_le_1.evio.1
+    case: split_le_1.evio.1
+    description: split output, file 1 (Java-only — F10)
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 14,15
+    sha256: 5e23e77fcfaee211d669b2b18cd94fcf04d009199c68d9ff4b554f6ba2354ba3
+    event_count: 98
+    digest_content: 5eb06d2524a93ceafb2a6c3ff9626095dfbffe8a28384baac7260e158c43bd27
+    digest_full: 03d258687e6539bfeecd135110daf33075f9fbd8be18db5b633825bf25d244cc
+  - path: cases/java/v4_be.evio
+    case: v4_be.evio
+    description: v4 container BE
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 90,91,93,96
+    sha256: 250c5ba0688bf6fe827daeccd6fea6eaa4441f4328f755d16aac1b64cbd20361
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 749ae57511021097b5435bd8d3c2bc59e8869381b793c42f2b0d84931380d678
+  - path: cases/java/v4_le.evio
+    case: v4_le.evio
+    description: v4 container LE (EventWriterV4)
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 90,91,93,96
+    sha256: 071ef5512bd25539eea31734bf0ec57dbfcde3ba339937f938d6414ded65c493
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 264c192c4324f04b3b0d1e7dfc4ddf6d2deee62416f56192f2ca4f69a953b6e2
+  - path: cases/java/writer_noidx_le.evio
+    case: writer_noidx_le.evio
+    description: hipo Writer, trailer WITHOUT index
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 23,25
+    sha256: f6e22dfd5a8239c3f3e078f41699a61e810536371bf936d7f54d8e02360dc6f0
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/java/writer_traileridx_le.evio
+    case: writer_traileridx_le.evio
+    description: hipo Writer, trailer WITH index
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 23,24
+    sha256: 46936aa483b2c2fd31bd8939fa0b8179af65e863c6f7269d1a1213ee9cfc576f
+    event_count: 18
+    digest_content: f9bfb9c7484f6f92b50cbb4d8793cfef2347011a889832410ac1bfd28e8cbf53
+    digest_full: 1f0e724209275f2e55ff7c21162046668e9abcdbe5f9b1b1c97861775ed4c1dc
+  - path: cases/java/zeroev_le.evio
+    case: zeroev_le.evio
+    description: zero-event file (hipo Writer — F9)
+    generator: space-evio-lib/scripts/java/GoldenGen.java (java GoldenGen <dir>)
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: ad0f037757e3ba85b1846df9d7b4405378637d24
+    leaves: 21
+    sha256: 8f5677de276c253d3df001a181ba1be43218af85e46d082b219c418fef493fb5
+    event_count: 0
+    digest_content: 7ceff9423d7127bf5f54daf619518c40493ec016f7328804fd9b803d9bedd601
+    digest_full: e343d30bbfc26ca2f4f656e23db66588803a2aa828a95106cbf7fafdc5c53273
+  - path: cases/v13_legacy.evio
+    case: v13_legacy.evio
+    description: v1-3 legacy: 8192-word blocks, spanning event (python generator)
+    generator: space-evio-lib/scripts/gen_v13.py
+    seed: deterministic fixed content (no seed)
+    lib_git_sha: n/a (spec-derived, no library involved)
+    leaves: 95
+    sha256: a9294a1d0435f623f79d7e2345c1c81e86943858fb4f9b2566908f13bc24485e
+    event_count: 3
+    digest_content: f49779a39eef5f5798e65a5b1491854277f76248beda8d39b3330b9133bc0883
+    digest_full: 01e1bc1b1e74e50127c35d35e1ed7dedc0937c01363e9b98bd3087c13eb6e797
