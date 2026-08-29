@@ -123,3 +123,29 @@ Applied:
   threads), with the 44x/31x result and a pointer to the backup waterfall.
 - Plan-slide cards and status Next list synced to the new phase names so
   the titles alone reconstruct the outline. Deck now 15 slides.
+
+## v6 → v7 (PHASE 0 results folded in)
+
+PHASE 0 ran and completed (report: space-evio-lib/reports/phase0_report.md).
+The deck moved from "PHASE 0 runs next" to showing what came back:
+
+- s04 (SRO data): converter and corpus boxes turned green with measured
+  numbers — 15.5 GB in 28 s (560 MB/s), 4 stripes x (uncompressed, LZ4),
+  103 GB, 20 salvaged tail events; the "validated three ways" plan became
+  delivered results. Orphaned "planned" legend chip removed.
+- s07 (PHASE 0): retitled "PHASE 0 delivered"; the illustrative "?" matrix
+  replaced with a real excerpt of the filled capability matrix, and the
+  105-leaf teaser replaced by three delivered stats (96 leaves frozen,
+  44 golden cases, 107 cross-check cells with zero disagreements).
+- s08 (feature tree): draft -> frozen; notes the 4th spec contradiction.
+- NEW s10 "14 findings — bugs found before changing a line": the five
+  that matter most (F11 4 GiB reader limit, F2 float swap corruption,
+  F5 C composite segfault, F10 split crash, F14 unfaithful converter),
+  severity buckets, and the phase rule that none were fixed.
+- s15 (status): PHASE 0 done; Next now leads with reviewing findings and
+  deciding whether F11 blocks PHASE 2 large-file benchmarks.
+
+Severity buckets were corrected mid-pass: F14 is featured as a headline
+finding, so counting it "low" (its ledger line is conditional-high) would
+have contradicted the slide above it. Now 5 high / 5 medium / 4 low, with
+the bucket mapping recorded in the speaker notes. Deck now 16 slides.
