@@ -265,19 +265,66 @@ write how it is better for your recall and understanding.
 
 ## Git
 
-- Never push. Never rewrite history. Never touch branches you did not create.
-- The evio submodule (/work/evio) is a production library: all your library
-  work happens on the branch `optim`, created from `main` on first use.
-  Never commit to `main`.
-- Jon Zarling's SRO utilities live on `origin/evio-6-hallb-sro`; take what
-  you need from there via `git show`/cherry-pick onto `optim`, and record
-  the provenance in the commit message.
-- The parent repository (/work) records workspace artifacts (notes, scripts,
-  manifests, reports) and the submodule pointer.
-- One commit per completed work item, after its verdict or check is
-  recorded. Message prefixes: phases 0—2 use
+Never push. Never rewrite history. Never touch a branch you did not
+create. Never commit to `main` in either repository.
+
+### Branches
+
+Every branch you create starts with `ai/` and is named for its phase.
+Both repositories use the same branch name:
+
+| phase | branch |
+|---|---|
+| PHASE0 | `ai/phase0-gold-set` |
+| PHASE1 | `ai/phase1-tests` |
+| PHASE2 | `ai/phase2-benchmarks` |
+| PHASE3 | `ai/phase3-optimize` |
+
+PHASE0 branches from `main`; every later phase branches from the
+previous phase's tip, so the work accumulates and each phase's diff
+reads without the earlier phases' noise. Create the branch in Step 0
+and record in STATUS.md which commit it started from.
+
+The two repositories: **/work/evio** is the production library — its
+`main` belongs to upstream, so your phase branch is the only place
+library code changes; **/work** holds workspace artifacts (notes,
+scripts, manifests, reports) and the submodule pointer.
+
+PHASE3 keeps experiments that must not land on the phase branch (a
+TRADE-OFF or an XPASS) on `ai/phase3-tradeoff-<experiment-name>` and
+`ai/phase3-xpass-<experiment-name>`.
+
+Jon Zarling's SRO utilities live on `origin/evio-6-hallb-sro`; take what
+you need via `git show` or cherry-pick onto your phase branch, and record
+the provenance in the commit message.
+
+### Commits
+
+A commit is one finished piece of work that a human can review on its
+own. Follow the practices a careful maintainer would:
+
+- **One commit, one subject.** If the subject line needs an "and", it is
+  two commits. Commit when a work item is finished and its verdict or
+  check is recorded — not on a timer, and never mid-edit.
+- **Nothing broken lands on a phase branch.** At every commit the build
+  passes and whatever the message claims is true at that commit.
+- **Keep mechanical changes out of substantive ones.** A rename, a
+  reformat, or a regenerated file goes in its own commit whose message
+  says it is mechanical. A large uniform diff is fine when it is
+  mechanical and labeled as such — a variable rename across the tree is
+  easy to read. A large mixed diff is not: a reviewer must never hunt
+  three real lines through 153 changed files.
+- **Bulk artifacts never enter git.** Corpora, build trees, benchmark
+  outputs and logs live under /data. Their manifests, the scripts that
+  produce them, and the reports are what you commit.
+- **Message.** One imperative subject line naming what changed, then a
+  body with the why and the evidence the diff cannot show: the ledger
+  entry, finding number, question number, or measured delta behind the
+  change. Subject prefixes: phases 0—2 use
   `evio-lib/phase<N>_<item-name>`; PHASE3 experiments use
   `autoresearch/v<try>_<experiment-name>` (established convention).
   <item-name>: lowercase letters, digits, dashes.
+- Commit often enough that an interrupted run leaves reviewable history
+  rather than one sprawling diff.
 - If git complains about a missing identity, set a repository-local
   user.name/user.email once and continue.

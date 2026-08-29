@@ -68,8 +68,9 @@ space-evio-lib/notes/sro-format-and-converter.md, background in
 
 ## Step 0 — environment and access proof (first milestone)
 
-1. Create the `optim` branch in /work/evio; build the C++ and C libraries
-   with cmake, configured `-DMAKE_EXAMPLES=1` (the one registered ctest's
+1. Create the phase branch `ai/phase0-gold-set` from `main` in /work/evio
+   and in /work (Git section). Build the C++ and C libraries with cmake,
+   configured `-DMAKE_EXAMPLES=1` (the one registered ctest's
    binary is only built under that flag — see library-survey.md §4) and
    an explicit `-DCMAKE_BUILD_TYPE=RelWithDebInfo`; run the registered
    ctest. Verify the Java jar runs (`java -cp
@@ -129,7 +130,7 @@ One small program per library, each using that library's own public read
 API (independence is the point — do not port one implementation from
 another):
 
-- `evio_canon_cpp` (C++, in the evio repo utils on `optim`),
+- `evio_canon_cpp` (C++, in the evio repo utils on the phase branch),
 - `EvioCanon.java` (compiled against the jar),
 - `evio_canon_c` (C API).
 
@@ -259,7 +260,7 @@ Jon Zarling's evio_convert_format.cpp (branch `evio-6-hallb-sro`; also
 review his evio_check_hallb_sro.cpp for quirk handling worth keeping —
 and note his checker's `-o` option constructs the v6 EventWriter while
 claiming EVIO-4 output: record that as a finding) is the starting
-point — cherry-pick onto `optim`, keep his authorship in the
+point — cherry-pick onto the phase branch, keep his authorship in the
 provenance, and finish it into a production tool. The gap analysis in
 sro-format-and-converter.md §4 is your work list; the requirements:
 
