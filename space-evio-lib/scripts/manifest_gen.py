@@ -47,6 +47,7 @@ CASES = {
     "split_le_1.evio.1": ("split output, file 1 (Java-only — F10)", "14,15"),
     "v4_le.evio":       ("v4 container LE (EventWriterV4)", "90,91,93,96"),
     "v4_be.evio":       ("v4 container BE", "90,91,93,96"),
+    "v4dict_le.evio":   ("v4 container with dictionary in first block", "90,91,92,93,96"),
     "buffer_evw_le.dump": ("EventWriter-to-buffer record stream", "33"),
     "buffer_evw_dict_le.dump": ("EventWriter-to-buffer with dictionary in record user header", "22,33,58"),
     "writer_traileridx_le.evio": ("hipo Writer, trailer WITH index", "23,24"),

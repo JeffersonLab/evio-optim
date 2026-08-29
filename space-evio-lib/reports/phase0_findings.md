@@ -193,3 +193,21 @@ Libraries are never fixed in this phase.
   8192-word block boundary) parse and digest identically to Java.
 - Workaround in evio_canon_cpp: hasFirstEvent is only consulted for
   version ≥ 4 (v1-3 has no first-event concept).
+
+## F14 — Java: Evio6Converter is not a faithful container converter
+
+- Library: Java (src/main/java/org/jlab/coda/hipo/Evio6Converter.java).
+- Severity: high for anyone using it as a converter.
+- Two defects, verified on sro_000791.evio.00000:
+  1. The 4-argument convert() used by its main() writes
+     `event.getRawBytes()` — the DATA REGION of each event, without the
+     top-level bank header — so every converted "event" is structurally
+     different from the source (canon digests differ on all events).
+  2. Both convert() variants loop `for (i = 1; i < nevents; i++)`,
+     converting nevents−1 events: the LAST event is silently dropped
+     (observed: 86791 written vs 86792 readable).
+  It also calls getEventCount() up front — the full-file pre-scan.
+- Impact: phase0 validation 4 (independent cross-conversion) uses a
+  minimal replacement, scripts/java/JavaCrossConvert.java — stock
+  EvioReader sequential read, full event bytes via BaseStructure.write,
+  hipo Writer output — instead of Evio6Converter.

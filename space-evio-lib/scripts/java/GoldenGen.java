@@ -224,9 +224,13 @@ public class GoldenGen {
     }
 
     static void writeV4(String name, ByteOrder order, EvioEvent[] events) throws Exception {
+        writeV4(name, order, null, events);
+    }
+
+    static void writeV4(String name, ByteOrder order, String dict, EvioEvent[] events) throws Exception {
         File f = new File(dir + "/" + name);
-        f.delete();
-        EventWriterV4 w = new EventWriterV4(f.getName(), f.getParent(), "", 1, 0, order, null);
+        f.delete();   // EventWriterV4's plain constructor refuses overwriting
+        EventWriterV4 w = new EventWriterV4(f.getName(), f.getParent(), "", 1, 0, order, dict);
         for (EvioEvent ev : events) w.writeEvent(ev);
         w.close();
     }
@@ -314,6 +318,7 @@ public class GoldenGen {
 
         writeV4("v4_le.evio", ByteOrder.LITTLE_ENDIAN, s18);
         writeV4("v4_be.evio", ByteOrder.BIG_ENDIAN, s18);
+        writeV4("v4dict_le.evio", ByteOrder.LITTLE_ENDIAN, DICT, s18);
 
         writeEvwBuffer("buffer_evw_le.dump", ByteOrder.LITTLE_ENDIAN, null, null, s18);
         writeEvwBuffer("buffer_evw_dict_le.dump", ByteOrder.LITTLE_ENDIAN, DICT, null, s18);
