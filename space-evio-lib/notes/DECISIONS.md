@@ -40,3 +40,21 @@ the only writer covering composite + both byte orders + all leaf types
 without new C++ code. Independence of the three canon READERS is what
 the validation checks; writer provenance is recorded per file. The
 golden set (item 4) still uses two independent generators per spec.
+
+## D9 — converter record sizing default: 2 MiB records, 11 events/record
+Matches the source SRO blocking (~2 MB blocks, 10–11 events) for
+comparability; configurable via --record-bytes/--record-events.
+
+## D10 — record word 9 resolution (spec discrepancy 1)
+Readers accept both the UG and FG definitions; writers emit the FG one
+(uncompressed index + user header + events bytes, no pad2).
+See feature_tree.md.
+
+## D11 — file index array resolution (spec discrepancy 2)
+Readers accept pairs or lengths-only (disambiguate via record count ×
+8 vs × 4 bytes); writers emit (length, count) pairs matching the
+trailer index. See feature_tree.md.
+
+## D12 — trailer last-record bit (spec discrepancy 4, found in item 1)
+Record headers use bit 9 for last-record (the UG trailer prose saying
+bit 10 is wrong); file-header bit 10 means trailer-with-index.
