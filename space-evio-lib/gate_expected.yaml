@@ -379,3 +379,31 @@ entries:
     verdict: SKIP
     finding: SCOPE-v13
     signature: 755e79f1fc69127b
+  - id: "harness/write-equiv/generate"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_lz4_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_lz4_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_lz4_t2.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_lz4_t2.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_lz4_t4.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_lz4_t4.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_u_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_u_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-c/wm_writermt_u_t1.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_lz4_t1.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_lz4_t2.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_lz4_t4.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_u_t1.evio"
+    verdict: PASS

@@ -49,10 +49,15 @@ run_lint() {
       python3 "$SCRIPTS/lint_framing.py" cpp/*.evio java/*.evio java/split_le_1.evio.* v13_legacy.evio \
           --out "$RESULTS/lint.tsv" > /dev/null 2> "$LOGS/lint.log" ) \
         || { echo "GATE: lint crashed — $LOGS/lint.log"; exit 1; }
+    # Freshly written write-equivalence outputs (created by the harness).
+    ( cd /data/evio-lib/tmp/phase1/write_matrix && \
+      python3 "$SCRIPTS/lint_framing.py" wm_*.evio \
+          --out "$RESULTS/lint_wm.tsv" > /dev/null 2>> "$LOGS/lint.log" ) \
+        || { echo "GATE: write-matrix lint crashed — $LOGS/lint.log"; exit 1; }
 }
 
 compare() {
-    python3 "$SCRIPTS/gate_compare.py" "$RESULTS/ctest.tsv" "$RESULTS/harness.tsv" "$RESULTS/lint.tsv" | tee "$LOGS/compare.log"
+    python3 "$SCRIPTS/gate_compare.py" "$RESULTS/ctest.tsv" "$RESULTS/harness.tsv" "$RESULTS/lint.tsv" "$RESULTS/lint_wm.tsv" | tee "$LOGS/compare.log"
     return "${PIPESTATUS[0]}"
 }
 

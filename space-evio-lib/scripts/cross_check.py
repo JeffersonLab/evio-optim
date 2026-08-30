@@ -125,7 +125,13 @@ class Harness:
     # -- cell implementations ------------------------------------------------
 
     def cell_read_full(self, path):
+        # Sequential with fail-fast: a corpus-sized Java read costs minutes,
+        # so when the C++ side already failed (F11 cells) the cell fails on
+        # the C++ error alone. After a fix flips the C++ side, the Java read
+        # runs and the comparison decides.
         a = self.tools.canon("cpp", path, "full")
+        if a[0] != 0:
+            return "FAIL", signature(f"reader error\ncpp rc={a[0]}: {a[2].strip()[:400]}")
         b = self.tools.canon("java", path, "full")
         return compare_outputs("cpp", *a, "java", *b)
 
@@ -146,6 +152,19 @@ class Harness:
         a = self.tools.canon("c", path, "shared")
         b = self.tools.canon(ref, path, "shared")
         return compare_outputs("c", *a, ref, *b)
+
+    def cell_write_equiv(self, path, reader, anchor):
+        """A freshly written output's CONTENT digest equals the anchor —
+        the golden basic_le manifest digest (same logical content)."""
+        rc, out, err = self.tools.canon(reader, path, "content")
+        if rc != 0:
+            return "FAIL", signature(f"reader error\n{reader} rc={rc}: {err.strip()[:400]}")
+        m = re.search(r"^digest CONTENT sha256=(\w+)", out, re.M)
+        if not m:
+            return "FAIL", signature("no digest line in canon output")
+        if m.group(1) != anchor:
+            return "FAIL", signature("write-equiv digest mismatch")
+        return "PASS", ""
 
     def cell_manifest_digest(self, path):
         base = os.path.basename(path)
@@ -192,6 +211,26 @@ class Harness:
                     ref = "c-reject"
                 out.append((f"harness/read-shared/{ref}/{rel}", lambda p=path: self.cell_read_shared(p)))
             out.append((f"harness/manifest-digest/{rel}", lambda p=path: self.cell_manifest_digest(p)))
+        # Write equivalence: regenerate the WriterMT matrix (the writer
+        # under test runs fresh each gate) and check every output's
+        # CONTENT digest against the golden basic_le anchor with both
+        # readers; the C tool referees the uncompressed output.
+        wm_dir = self.cfg.paths.write_matrix_dir
+        gen = os.path.join(self.cfg.paths.build_bin, "write_matrix")
+        r = subprocess.run([gen, wm_dir], capture_output=True, text=True, timeout=600)
+        if r.returncode != 0:
+            out.append(("harness/write-equiv/generate", lambda rr=r: ("FAIL", signature("write_matrix rc=%d %s" % (rr.returncode, rr.stderr[:400])))))
+        else:
+            out.append(("harness/write-equiv/generate", lambda: ("PASS", "")))
+            anchor = self.rows["basic_le.evio"]["content"]
+            for path in sorted(glob.glob(wm_dir + "/wm_*.evio")):
+                base = os.path.basename(path)
+                for reader in ("cpp", "java"):
+                    out.append((f"harness/write-equiv/read-{reader}/{base}",
+                                lambda p=path, rd=reader: self.cell_write_equiv(p, rd, anchor)))
+                if "_u_" in base:
+                    out.append((f"harness/write-equiv/read-c/{base}", lambda p=path: self.cell_read_shared(p)))
+
         if tier == "full":
             for path in sorted(glob.glob(self.cfg.paths.corpus + "/*")):
                 base = os.path.basename(path)
