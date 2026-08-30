@@ -85,3 +85,73 @@ matrix + --accept + --full only at ACCEPT.
   +9..+12% vs paired full targets +11.8..+13.8% — direction and
   magnitude track; full slightly larger (hot-full cells are less
   digest-diluted). Quick screen validated.
+
+### v2_parse-node-overhead — parsing — RUNNING
+
+- Hypothesis: per-node constant overhead dominates what v1 left:
+  DataType is copied on every setDataType/getDataType and carries a
+  std::string member (string assigns 2.4% + getDataType 1.0%), and the
+  parse recursion copies shared_ptr arguments at every level (refcount
+  churn 4.3%). One theme, two minimal edits: (a) DataType stores an
+  interned-name pointer (trivially copyable; getName() keeps its
+  const-ref signature; a bare names[value] lookup is unsafe — the
+  0x30-valued types index past the table), (b) parseStructure
+  delegates to a private const-ref recursion (public declaration
+  unchanged, per the API freeze).
+- Targets: read_parse full hot cells (w-sro-full, w-sro-full-lz4;
+  band 6%, paired controls at accept time). Quick cells screen.
+- Expected: ~4% (DataType copies) + ~4% (refcount churn) = +6-9% —
+  honest borderline; a sub-band result is a REJECT and records the
+  ceiling of cheap constant-cost trimming.
+- Control: p3step0/v1b rows are stale for full cells (D24); paired
+  control at accept time; quick screen vs fresh v2-adjacent control.
+- Quick screen (v2a vs v1-tip rows): parse targets FLAT
+  (-3.1..+0.2%); scattered -5..-10% on raw/write cells are D24-class
+  session noise (v2 never executes there). Gate --quick GREEN.
+  VERDICT: REJECTED — reverted. Ceiling recorded: the SSO string
+  copies and uncontended refcount atomics cost instructions but not
+  wall time; per-node CONSTANT-cost trimming beyond v1 is exhausted.
+  The remaining parse gap is structural: ~4 heap allocations per node
+  (header, node, rawBytes, children growth) and one payload copy per
+  tree level. Next lever must change the allocation or copy STRUCTURE,
+  not shave constants.
+
+### v3_read-borrow-event — record read — RUNNING
+
+PROTOCOL NOTE, recorded openly: this entry was appended AFTER the
+quick screens ran — the hypothesis was written in the session
+transcript before implementation but the ledger append was missed.
+The declared content below is as conceived then; the lapse is the
+process finding, not the numbers.
+
+- Hypothesis: Reader::getNextEvent heap-allocates and memcpys every
+  event out of the record buffer (the code's own comment: "TODO:
+  Allocating memory here!!!") only for EvioReaderV6 to copy the bytes
+  once more into the event node and discard the intermediate.
+  Additive API (Reader::getNextEventPtr / getEventPtr,
+  RecordInput::getEventPtr) hands back a borrowed pointer into the
+  record buffer; EvioReaderV6's sequential path and
+  getEventArray/getEventBuffer use it — one copy and one fewer
+  alloc/free per event. Additive tests (catch_additive, first use of
+  gate_additive.yaml): borrowed accessors byte-equal their allocating
+  twins, sequential semantics preserved.
+- Targets: read_parse w-sro-full hot + lz4 (band 6% — the 180 KB SRO
+  events carry the eliminated copy); copy quick cells (band 5%).
+- Expected: +10-15% SRO parse (revised against the paired screen:
+  the copy is ~half of nextEvent's 19.7%, so +5-8% is the honest
+  range); copy benefits equally.
+- Paired screen (p3ctrl3 vs v3b, D25): parse +0.9..+6.5% (SRO-heavy,
+  matching the mechanism), copy +7.1/+9.3 BEYOND its 5% band, no
+  regressions. Gate --quick GREEN with the two additive entries.
+- Paired full targets (p3ctrl4 vs v3c): read_parse w-sro-full hot
+  +3.0%, lz4 +1.9% (band 6%); copy this round +0.9/+2.4 (the earlier
+  +7-9% did not repeat — copy cells are noisy). Every paired v3
+  measurement is positive, none beyond band. VERDICT: REJECTED —
+  reverted; diff preserved at notes/patches/v3_read_borrow.patch for
+  the upstreaming section (it resolves the library's own "TODO:
+  Allocating memory here!!!" and measured +2-5% risk-free — below this
+  loop's bands, worth an upstream note on its merits). Ceiling
+  recorded: event-level copy elimination is worth only ~3-5 points;
+  parse-ST cost is per-node tree construction (52% inclusive), bounded
+  by the API-frozen shared_ptr tree design. The lazy/compact path
+  (100x for navigation) is the real answer for consumers.

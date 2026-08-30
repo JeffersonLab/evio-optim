@@ -30,7 +30,7 @@ dab1ec2ac50c54421c78da2621f49519ccb7557bfdd8ae691bcc4023de2a96cc  /work/evio/src
 9635f661215949bcd2004937f6ef9ae68719b18887828504af84616633d8308b  /work/evio/src/test/catch/test_scaffold.cpp
 346e9117713e0ca99fce5b179349126b806516b351fb0c5bc3af6167ffdf5dd9  /work/evio/src/test/catch/test_split_naming.cpp
 681abb1c6e3be6dffcf8fff0502d995688bf1be910883c3c69aa959497cb23ac  /work/evio/src/test/catch/catch_helpers.h
-61e54b190ca93cde3bcea8fdbaf8b92f9251176ed479f7bbf03da809b22d7bb6  /work/evio/src/test/catch/CMakeLists.txt
+0cc950d549187fe5e4c5c1a767594679951823797aad1c0b215b95b48b817009  /work/evio/src/test/catch/CMakeLists.txt
 4a50ac9f37aee59ec205e374922fd4d2ac9179a9ddb6e8bb515b336c3739d263  /work/evio/src/utils/cpp/evio_canon_cpp.cpp
 6683a0f6fa9c22a4bb9ca79c525f8908d718a8e6d4d73c74eb4a59c712e6569b  /work/evio/src/utils/cpp/canon_sha256.h
 1dd75fa5d930131613c01d36b6e3ed606b8834bad70712dcac65cf98ac042a47  /work/evio/src/utils/cpp/golden_trap_set.h

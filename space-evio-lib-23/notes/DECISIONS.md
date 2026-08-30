@@ -161,3 +161,12 @@ verdicts use a contemporaneous unchanged-binary bandcheck series (the
 morning 6%/2% write bands measured within-cell spread, but
 between-invocation variance reaches ~15% under the day's load
 history). noise_bands.md carries the addendum; FREEZE regenerated.
+
+## D25 — every quick screen runs a paired control
+Extension of D24 after v3's screen: comparing a quick series against
+tip rows even 2-3 hours old shows board-wide phantom shifts (v3's
+screen read -3..-6% on cells it does not touch). bench_quick.sh costs
+41 s, so every screen now runs control and experiment series
+back-to-back (stash / rebuild / measure / pop / rebuild / measure) and
+verdicts read the adjacent pair only. Historical labels are for the
+waterfall, never for verdicts.
