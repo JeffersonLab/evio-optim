@@ -170,3 +170,15 @@ screen read -3..-6% on cells it does not touch). bench_quick.sh costs
 back-to-back (stash / rebuild / measure / pop / rebuild / measure) and
 verdicts read the adjacent pair only. Historical labels are for the
 waterfall, never for verdicts.
+
+## D26 — user directive: measurement fine-tuning rules adopted
+The eight-rule measurement update (2026-08-30) is adopted verbatim into
+/work/evio-lib-phase4.md ("Measurement rules") and governs every
+optimization loop from now on: same-session paired controls, banded
+verdicts with sub-20 ms cells excluded, contamination checks on
+untouched cells, pooled verdicts, visible startup, contemporaneous
+ceiling denominators, the 10-minute iteration budget, and
+premise-rejected patches kept under notes/patches/ with their revival
+condition. Rules 1-4 and 6-7 codify what PHASE3 learned as D22/D24/D25;
+rules 5 and 8 add the startup-attribution and patch-retention
+disciplines.
