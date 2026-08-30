@@ -1,4 +1,4 @@
-PHASE2 ACTIVE — Step 0 in progress (campaign DONE: all findings closed)
+PHASE2 DONE — report at space-evio-lib-23/reports/phase2_report.md
 
 This space (/work/space-evio-lib-23) carries forward from
 /work/space-evio-lib (the frozen PHASE0/PHASE1 record). User directive
@@ -36,3 +36,13 @@ PHASE2 progress (branch ai/phase2-benchmarks in both repos; /work from
 - Workload generation running (make_workloads.py).
 Next: freeze workloads + FREEZE.manifest, baseline matrix, noise
 bands, orientation profile (callgrind quick set), phase2_report.md.
+
+PHASE2 done criteria, all met: build pinned; ceilings recorded
+(buffered-write probe included); profiling status recorded (Q11
+parked for the container, callgrind fallback proven); workloads +
+manifest frozen with per-flavor digests; benches + harness built,
+--accept proven (caught and fixed a bench defect on first run);
+FREEZE.manifest enforced; baseline matrix in history.csv with
+per-class noise bands (perf/noise_bands.md); D22 iteration loop
+measured at ~3 min. F30 found by the baselines and fixed (D23).
+Next: adjust /work/evio-lib-phase3.md to PHASE2 reality, run PHASE3.

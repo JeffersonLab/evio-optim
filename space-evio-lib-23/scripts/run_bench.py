@@ -57,6 +57,7 @@ HISTORY_COLUMNS = ("date,label,bench,workload,threads,cache_state,wall_s,spread,
 FROZEN_TEXT = [
     os.path.join(SPACE, "scripts/run_bench.py"),
     os.path.join(SPACE, "scripts/run_bench.sh"),
+    os.path.join(SPACE, "scripts/bench_quick.sh"),
     MANIFEST,
     os.path.join(PERF, "ceilings.md"),
     os.path.join(PERF, "noise_bands.md"),

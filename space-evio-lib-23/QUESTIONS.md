@@ -121,3 +121,15 @@ complete; they steer PHASE1/PHASE2 scope.
 - Why it matters: PHASE3's Step 0 hard-depends on profiling. callgrind on the quick sets gives exact relative instruction counts (the planned fallback) but ~20x slowdown and no wall-clock attribution for IO waits.
 - Options: A) run the container with linux-tools installed (or mount a static perf) before PHASE3; B) accept the callgrind-on-quick-set fallback for the whole program. Recommendation: A if a container rebuild is cheap; the PHASE2/PHASE3 runs proceed on B meanwhile.
 - ANSWER:
+
+## Q12 2026-08-30 — MT raw-read cells are too noisy for verdicts; parse-only MT verdicts instead?
+- Found: N independent raw readers of one hot quick set spread up to 27% (they saturate page-cache bandwidth at ~7.5 GB/s aggregate); MT parse cells spread <= 4%.
+- Why it matters: PHASE3's MT track needs a readable verdict cell; a 30% band accepts almost anything.
+- Options: A) MT verdicts use read_parse cells only, raw MT recorded as diagnostic (current noise_bands.md stance); B) build a dedicated larger MT quick set (~2 GB) to stabilize raw MT. Recommendation: A; raw MT saturates memory bandwidth, so its number tests the machine more than the library.
+- ANSWER:
+
+## Q13 2026-08-30 — Record the optional Java-library context point before PHASE3?
+- Found: the PHASE2 prompt marks a Java read/write point on the same workloads as optional context ("different runtime, not a target"); it was skipped to keep the phase moving.
+- Why it matters: only for framing claims like "C++ is Nx Java" in the final writeup; PHASE3's loop does not use it.
+- Options: A) skip (current state); B) record one Java read + one write point on the quick sets (~15 min work). Recommendation: A unless the final report should carry the comparison.
+- ANSWER:

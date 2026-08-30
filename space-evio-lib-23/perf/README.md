@@ -93,3 +93,14 @@ this README, workload_manifest.yaml, ceilings.md and noise_bands.md
 (size+mtime checked every run; full sha256 at freeze time, at PHASE3
 Step 0 and in --accept — always before cache-state setup). The runner
 refuses to run on any mismatch.
+
+## The 10-minute experiment loop (D22)
+
+A PHASE3 experiment iteration is `run_gate.sh --quick` (~2 min) plus
+`scripts/bench_quick.sh <label>` (~4 min): 16 quick-set cells at 5
+repeats. The full matrix, `--full` gate and `--accept` run only at
+ACCEPT time. If an effect only exists at scale (cold-IO-only,
+>4 GiB-only), the experiment measures that ONE full cell in iteration
+and says so in its ledger entry — never the whole matrix. A quick-set
+win inside its class band is a screen, not a verdict; the accept-time
+full run is the arbiter.
