@@ -1,0 +1,8 @@
+data race | evio::ByteBuffer::getInt <- evio::RecordInput::getEvent <- evio::Reader::getEvent
+data race | evio::ByteBuffer::getUInt <- evio::RecordInput::getEvent <- evio::Reader::getEvent
+data race | evio::FileEventIndex::setEvent <- evio::Reader::getEvent <- evio::Reader::getNextEvent
+data race | evio::Reader::getNextEvent <- evio::EvioReaderV6::nextEvent <- evio::EvioReaderV6::parseNextEvent
+data race | evio::RecordHeader::getEntries <- evio::RecordInput::getEvent <- evio::Reader::getEvent
+data race | evio::RecordInput::getEntries <- evio::Reader::getEvent <- evio::Reader::getNextEvent
+data race | evio::RecordInput::getEvent <- evio::Reader::getEvent <- evio::Reader::getNextEvent
+data race | evio::RecordSupply::errorAlert <- evio::EventWriter::RecordWriter::stopThread <- evio::EventWriter::RecordWriter::waitForLastItem

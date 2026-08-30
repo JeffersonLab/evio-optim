@@ -623,3 +623,9 @@ entries:
     verdict: PASS
   - id: "ctest/num ranges substitute %n in the entry name"
     verdict: PASS
+  - id: "ctest/WriterMT with 1/2/4 compression threads tells one content story"
+    verdict: PASS
+  - id: "ctest/EventWriter with multithreaded compression tells one content story"
+    verdict: PASS
+  - id: "ctest/concurrent readers over separate files agree"
+    verdict: PASS

@@ -66,3 +66,9 @@ complete; they steer PHASE1/PHASE2 scope.
 - Why it matters: any C++ fix must pick a semantic — match Java, match the file, or match the spec reading — and each choice breaks a different agreement.
 - Options: A) pin current behavior (XFAIL stays) and put the semantic question in the upstream issue drafts; B) decide here (say: physical blocks including empty last, trailer excluded) and change both libraries. Recommendation: A — a metadata API contract is upstream's call.
 - ANSWER:
+
+## Q9 2026-08-30 — TSAN found real races (F24 synced-reader broken, F25 writer shutdown) — fix now or baseline for PHASE3?
+- Found: 8 deduplicated race signatures over the MT smoke set (tsan_baseline.txt). F24 is functionally wrong (a shared synced=true EvioReader delivered 21/18 events under TSAN scheduling); F25 is a shutdown-window race with clean output.
+- Why it matters: PHASE3's MT track must not ADD signatures; whether these get fixed decides its starting baseline. The synced-reader contract is publicly advertised and broken.
+- Options: A) baseline as-is, fix upstream via the issue drafts (current state); B) attempt the F24 mutex fix in a PHASE1 follow-up run under the test-first protocol; C) declare synced mode unsupported in docs. Recommendation: A — root cause for F24 needs a locking design review, exactly the "least reviewable change" the phase rules warn about.
+- ANSWER:

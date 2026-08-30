@@ -341,3 +341,21 @@ re-run must show exactly the predicted flips.
 - Commit: recorded below at commit time.
 - Risk note: output files change for every user of this class — that
   is the point; the old output lost data.
+
+## F26 — extractEventNode returns a reference to a local shared_ptr
+
+- Verdict: FIXED
+- Root cause / fix: both extractEventNode overloads return
+  `shared_ptr<EvioNode> &` bound to the function-local node; return by
+  value instead (one signature change per overload, header + source).
+- Predicted flips: none in the plain-build ledger (the UB passed by
+  luck); verification: the full ASAN suite must reach the end without
+  the stack-use-after-return report and the buffer-compact test must
+  pass under ASAN.
+- Observed: the full ASAN+UBSAN suite now runs to completion with ZERO
+  AddressSanitizer errors (was: stack-use-after-return abort mid-suite);
+  the 5 remaining test failures are exactly the pinned XFAIL findings.
+  Plain-build ledger unchanged.
+- Commit: recorded below at commit time.
+- Risk note: returning the shared_ptr by value adds one refcount
+  increment on a path that previously returned a dangling reference.

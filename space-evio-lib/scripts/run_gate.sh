@@ -5,10 +5,13 @@
 # (additive entries: gate_additive.yaml). See gate_compare.py for the
 # comparison rules.
 #
-# Usage: run_gate.sh --quick | --full | --selftest
+# Usage: run_gate.sh --quick | --full | --selftest | --tsan-mt
 #   --quick    build + ctest + the quick harness tier; minutes.
 #   --full     everything: hash-verified manifests, full harness tier.
 #   --selftest planted-fault run: every fault must turn the gate red.
+#   --tsan-mt  ThreadSanitizer build over the [mt] smoke set; race
+#              signatures must match tsan_baseline.txt (PHASE3's MT
+#              track reruns this and may add NO new signatures).
 #
 # Exit 0 = green (for --selftest: every fault caught); 1 = red.
 
@@ -85,7 +88,32 @@ case "$MODE" in
     bash "$SCRIPTS/gate_selftest/run_selftest.sh"
     exit $?
     ;;
+--tsan-mt)
+    TSAN_BUILD=/data/evio-lib/build/tsan
+    cmake -S /work/evio -B "$TSAN_BUILD" -DMAKE_EXAMPLES=1 -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_CXX_FLAGS="-fsanitize=thread -fno-omit-frame-pointer" \
+        -DCMAKE_C_FLAGS="-fsanitize=thread -fno-omit-frame-pointer" \
+        -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=thread" > "$LOGS/tsan_configure.log" 2>&1 \
+        || { echo "GATE (--tsan-mt): configure failed — $LOGS/tsan_configure.log"; exit 1; }
+    cmake --build "$TSAN_BUILD" -j 22 --target evio_catch_tests > "$LOGS/tsan_build.log" 2>&1 \
+        || { echo "GATE (--tsan-mt): build failed — $LOGS/tsan_build.log"; exit 1; }
+    EVIO_TEST_SCRATCH=/data/evio-lib/tmp/phase1/tsan_scratch \
+        TSAN_OPTIONS="halt_on_error=0 history_size=7" \
+        "$TSAN_BUILD/bin/evio_catch_tests" "[mt]" --rng-seed 1 > "$LOGS/tsan_mt.log" 2>&1
+    tsan_rc=$?
+    python3 "$SCRIPTS/tsan_signatures.py" "$LOGS/tsan_mt.log" > "$RESULTS/tsan_sigs.txt"
+    # TSAN reports a scheduling-dependent SUBSET of races per run, so the
+    # contract is "no NEW signatures": every observed signature must be
+    # in the baseline; a quiet run is fine.
+    if new_sigs=$(comm -13 <(sort "$SPACE/tsan_baseline.txt") <(sort "$RESULTS/tsan_sigs.txt")); [ -z "$new_sigs" ]; then
+        echo "GATE (--tsan-mt): no new race signatures (tests rc=$tsan_rc, $(wc -l < "$RESULTS/tsan_sigs.txt") observed, baseline $(wc -l < "$SPACE/tsan_baseline.txt"))"
+    else
+        echo "$new_sigs" > "$LOGS/tsan_new_sigs.log"
+        echo "GATE (--tsan-mt): NEW RACE SIGNATURES — $LOGS/tsan_new_sigs.log"
+        exit 1
+    fi
+    ;;
 *)
-    echo "usage: run_gate.sh --quick | --full | --selftest"; exit 2
+    echo "usage: run_gate.sh --quick | --full | --selftest | --tsan-mt"; exit 2
     ;;
 esac

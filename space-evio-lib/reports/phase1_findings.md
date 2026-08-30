@@ -157,3 +157,46 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   file" (post-F17); or craft any file with bit 10 set and a 0-length
   trailer index.
 - Status: FIXED in PHASE1 (guard added; own commit).
+
+## F24 — "synced" EvioReader is not synchronized on the v6 path
+
+- Observed (TSAN over the MT smoke set): four threads sharing one
+  EvioReader constructed with synced=true race throughout
+  Reader::getNextEvent / RecordInput::getEvent / FileEventIndex, and
+  the result is functionally wrong — 21 events delivered from an
+  18-event file (double delivery under TSAN scheduling; the plain
+  build passes by luck).
+- Severity: medium-high — the constructor advertises thread safety the
+  v6 path does not provide (EvioReaderV6 appears not to take the mutex
+  the v4 path uses).
+- Status: OPEN — recorded with question Q9; a speculative concurrency
+  fix is the least reviewable change this phase could make (phase
+  rule), and the race signatures are baselined in tsan_baseline.txt.
+  The shared-reader smoke case is tagged hidden ([.]) so the
+  deterministic ledger never depends on scheduling luck; --tsan-mt
+  still runs it.
+
+## F25 — writer shutdown race in RecordSupply::errorAlert
+
+- Observed (TSAN): EventWriter's RecordWriter::stopThread /
+  waitForLastItem path races with RecordSupply::errorAlert during
+  multithreaded-compression shutdown (1 signature, no functional
+  failure observed).
+- Severity: low-medium — shutdown-window race, output validated clean.
+- Status: OPEN — baselined; Q9.
+
+## F26 — EvioNode::extractEventNode returns a reference to a local
+
+- Observed (ASAN, full-suite run): stack-use-after-return in
+  Reader::scanUncompressedBuffer copying the shared_ptr returned by
+  EvioNode::extractEventNode — both overloads return
+  `std::shared_ptr<EvioNode> &` bound to a function-local
+  (EvioNode.cpp:421, `auto node = createEvioNode(...); return
+  extractNode(node, ...)`). The plain build works by stack-layout
+  luck; under ASAN's fake stacks the buffer-backed compact reader
+  test fails functionally.
+- Severity: medium-high — UB on the main buffer-scan path of every
+  v6 buffer read.
+- Reproducer: ASAN build, run "buffer-backed compact reader agrees
+  with the file readers".
+- Status: FIXED in PHASE1 (both overloads return by value).
