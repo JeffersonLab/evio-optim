@@ -598,9 +598,7 @@ entries:
   - id: "ctest/v1-3 metadata calls do not crash"
     verdict: PASS
   - id: "ctest/getNumEventsRemaining matches the event count"
-    verdict: XFAIL
-    finding: F20
-    signature: 5bd0baa6994ff4a7
+    verdict: PASS
   - id: "ctest/three readers agree on event counts for a v6 file"
     verdict: PASS
   - id: "ctest/file-backed compact reader serves events"

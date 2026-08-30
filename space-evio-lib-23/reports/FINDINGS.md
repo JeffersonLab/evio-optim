@@ -34,7 +34,7 @@ Status legend:
 | FIXED | F17 | zero-event EventWriter writes NO file, exits cleanly | C++ | c75ac97d |
 | FIXED | F18 | getDoubleData decodes double banks as float arrays — corrupt on EVERY byte order | C++ | 9cdd5085 |
 | OPEN, BLOCKING(PHASE3 compact-path work) | F19 | file-backed EvioCompactReader::getEvent always throws | C++ | Q6 (mmap design choice) |
-| OPEN | F20 | getNumEventsRemaining off by one before the first read — Java has the identical defect | both | Q7 |
+| FIXED | F20 | getNumEventsRemaining off by one before the first read — fixed in both libraries | both | 35e61380 |
 | FIXED | F21 | unsupported-codec read overreads the heap (ASAN; extends F12) | C++ | 7bf3e5ac (with F12) |
 | OPEN | F22 | composite swap does misaligned 64/32-bit loads (UB; x86-benign) | C++ | defer; PHASE3 touches that path |
 | FIXED | F23 | Util::toIntArray underflows for inputs < 4 bytes (reader crash on empty trailer index) | C++ | 98a4b844 |
