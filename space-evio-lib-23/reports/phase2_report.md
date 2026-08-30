@@ -111,6 +111,17 @@ was identical). Fixed; all four accept copies are content-identical.
 The baseline copy rows predate the dictionary carry-over; the timing
 difference is one extra record per multi-hundred-MB file — nil.
 
+## Figures (plots/)
+
+- `bench_baseline.png` — the full baseline matrix, one panel per bench.
+- `ceiling_fractions.png` — every read/write cell as a fraction of its
+  hardware ceiling (the 93%-of-disk uncompressed write and the 6%
+  parse gap are visible at a glance).
+- `write_scaling.png` — LZ4 write MB/s vs compression threads,
+  EventWriter and WriterMT.
+- `hot_cold.png` — full-workload reads across cache states (log scale;
+  read_compact plots logical bytes spanned).
+
 ## Findings
 
 F30 — EventWriter MT-compression writes double-release ring items and
