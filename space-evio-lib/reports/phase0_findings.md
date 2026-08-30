@@ -28,6 +28,9 @@ Libraries are never fixed in this phase.
 
 ## F2 — C++: getFloatData/getDoubleData corrupt values on byte-swapped files
 
+- Status: FIXED in PHASE1 (bit-pattern decode; see
+  space-evio-lib/reports/phase1_fixes.md).
+
 - Library: C++ (src/libsrc++, current main).
 - Severity: high — float and double payloads read from a file whose byte
   order differs from the host decode to garbage (observed: all zeros),

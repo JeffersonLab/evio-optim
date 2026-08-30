@@ -552,9 +552,7 @@ entries:
   - id: "ctest/v6 BE file round-trips integer/string/composite types"
     verdict: PASS
   - id: "ctest/v6 BE file round-trips float/double bit patterns"
-    verdict: XFAIL
-    finding: F2
-    signature: 1f6e00c516e70402
+    verdict: PASS
   - id: "ctest/v4 file round-trips every leaf type through EventWriterV4/EvioReader"
     verdict: PASS
   - id: "ctest/v4 double bank getter returns the written bit patterns"

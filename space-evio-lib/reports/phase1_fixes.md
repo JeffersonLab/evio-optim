@@ -60,3 +60,24 @@ re-run must show exactly the predicted flips.
 - Risk note: same-order reads return exactly the stored bit patterns
   (memcpy semantics via pointer dereference on x86); opposite-order
   behavior stays broken-as-pinned until F2.
+
+## F2 — getFloatData/getDoubleData corrupt byte-swapped values
+
+- Verdict: FIXED
+- Root cause: `SWAP_32(dat)`/`SWAP_64(dat)` applied to float/double
+  VALUES — the macro casts to an integer type, performing a numeric
+  conversion instead of a byte reversal (BaseStructure.cpp float and
+  double getters).
+- Fix: decode through integer bit patterns: read uint32/uint64, swap as
+  integers when needSwap(), memcpy into the float/double. NaN payloads
+  and denormals survive byte order exactly.
+- Predicted flips:
+  - ctest "v6 BE file round-trips float/double bit patterns":
+    XFAIL -> PASS
+  - no other transitions (the canon tools and the rewrite path never
+    call these getters on swapped data).
+- Observed flips: exactly the one predicted XPASS, nothing else.
+- Commit: recorded below at commit time.
+- Risk note: same-order behavior is bit-identical to the F18-fixed
+  code (no swap branch taken); the only behavior change is on
+  opposite-order files, where the old output was garbage.
