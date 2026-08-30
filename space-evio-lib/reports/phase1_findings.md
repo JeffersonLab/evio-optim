@@ -23,8 +23,8 @@ Each entry: what was observed, a minimal reproducer, severity, status.
 - Workaround used: place the archive providing main before `evio` in
   target_link_libraries (src/test/catch/CMakeLists.txt does this, with
   a comment).
-- Status: OPEN (fix candidate: exclude eviocopy.c from the library glob
-  and build it as its own executable — item 6 opportunistic tier).
+- Status: FIXED in PHASE1 (eviocopy.c excluded from the library glob,
+  built as its own executable).
 
 ## F16 — v6 writers set record word 9 to the event region only; spec text and D10 say more
 

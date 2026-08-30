@@ -255,3 +255,36 @@ re-run must show exactly the predicted flips.
 - Commit: recorded below at commit time.
 - Risk note: the copy path (dest != NULL) is byte-identical; only the
   in-place path changes, and it always crashed on arrays.
+
+## F3 + F4 — record/block-count APIs wrong and mutually inconsistent
+
+- Verdict: WON'T FIX this phase
+- Reason: a correct value needs a semantic decision first — C++
+  returns 0 on sequential v4 reads (unsigned blockCount never triggers
+  its v1-3 heuristic whose sentinel is `< 0`), Java reports 1 for a
+  2-block file (skips the empty last block), and v6 readers disagree
+  about counting the trailer. Any C++-side choice either diverges from
+  Java or from the file. The XFAIL test pins today's behavior; the
+  semantics belong upstream. Question Q8.
+
+## F6 + F7 — branch-tool mislabel and unreachable usage text
+
+- Verdict: WON'T FIX this phase
+- Reason: both live on Jon Zarling's `evio-6-hallb-sro` branch, which
+  this program only cherry-picked the converter from; the tools are
+  not on the phase branch. A heads-up note for Jon rides with the
+  upstream issue drafts (Q4's deliverable).
+
+## F15 — libevio.so exports a main() symbol
+
+- Verdict: FIXED
+- Fix: eviocopy.c removed from the C library source glob and built as
+  its own executable target. Verified: `nm -D libevio.so` shows no
+  main; the Catch2 suite's link-order workaround comment removed.
+- Predicted flips: none (the suite worked around the symbol already);
+  observed: none — full ctest suite green minus the pinned XFAILs.
+- Commit: 1251458e (also carries the suite CMakeLists that the evio
+  repo's '*.txt' gitignore rule had silently kept out of every prior
+  suite commit — without it the branch could not build the suite).
+- Risk note: eviocopy the TOOL still builds and installs; only its
+  accidental presence inside the library changes.

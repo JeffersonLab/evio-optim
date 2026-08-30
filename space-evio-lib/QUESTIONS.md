@@ -60,3 +60,9 @@ complete; they steer PHASE1/PHASE2 scope.
 - Why it matters: fixing C++ alone breaks cross-library agreement; the doc contract ("number of events remaining") is violated by both.
 - Options: A) fix both libraries in this program (Java change needs your blessing — it is a ruler change); B) pin with XFAIL (current state) and file upstream with the issue drafts; C) fix C++ only and accept divergence. Recommendation: B; the drafts will carry it.
 - ANSWER:
+
+## Q8 2026-08-30 — What should the block/record-count APIs return (F3/F4)?
+- Found: C++ getBlockCount returns 0 on sequential v4 reads; Java returns 1 for a physically 2-block file (ignores the empty last block); v6 readers disagree about counting the trailer, and writers disagree about the file-header record-count word (the lint accepts both).
+- Why it matters: any C++ fix must pick a semantic — match Java, match the file, or match the spec reading — and each choice breaks a different agreement.
+- Options: A) pin current behavior (XFAIL stays) and put the semantic question in the upstream issue drafts; B) decide here (say: physical blocks including empty last, trailer excluded) and change both libraries. Recommendation: A — a metadata API contract is upstream's call.
+- ANSWER:
