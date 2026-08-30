@@ -1,7 +1,9 @@
 # evio-lib PHASE0 — the golden corpus
 
 Read /work/evio-lib-common.md first: the environment, work protocol,
-FIX / PARK / STOP, documentation, coding and git rules there stay in force.
+FIX / ASK / PARK / STOP, documentation, coding and git rules there stay in
+force — including `{space}`, the workspace it anchors at
+/work/space-evio-lib.
 This file defines only the PHASE0 task.
 
 ## Goal
@@ -19,11 +21,13 @@ Create the ground truth every later phase measures against:
    and a converted pure-evio6 SRO corpus from the Boyarinov data.
 
 The library is not modified in this phase. Bugs and gaps you find are
-findings to report (space-evio-lib/reports/phase0_findings.md).
+findings to report ({space}/reports/phase0_findings.md), each also
+indexed in {space}/reports/FINDINGS.md. This phase opens the numbering
+at F1.
 
 ## Starting knowledge (verify before load-bearing use)
 
-Pre-made survey drafts in space-evio-lib/notes/ — each produced by
+Pre-made survey drafts in {space}/notes/ — each produced by
 automated survey, cited to sources, and to be spot-checked before you
 lean on it:
 
@@ -40,7 +44,7 @@ lean on it:
   org.jlab.coda.hipo.Evio6Converter is a working Java CLI converter.
 
 Facts about the SRO data (probed and sourced; details + evidence in
-space-evio-lib/notes/sro-format-and-converter.md, background in
+{space}/notes/sro-format-and-converter.md, background in
 /work/space/notes/data-format-observed.md):
 
 - /data/sro_boyarinov_data_2026/sro_000791.evio.0000[0-3] carry EVIO4
@@ -77,7 +81,7 @@ space-evio-lib/notes/sro-format-and-converter.md, background in
    java/jars/jevio-6.2.0-all.jar org.jlab.coda.hipo.Evio6Converter` with
    no args should print usage). Install a JDK if the container lacks one.
    Record everything, including the exact configure lines, in
-   space-evio-lib/notes/ENVIRONMENT.md.
+   {space}/notes/ENVIRONMENT.md.
 2. Record `df -h /data` and the projected corpus footprint in
    ENVIRONMENT.md: source 62 GB stays; converted uncompressed + LZ4
    variants add up to ~80 GB if all four files are converted; the Java
@@ -121,7 +125,7 @@ accepts both readings; a writer emits the resolution already recorded
 at the bottom of the draft (record word 9 per the format guide; the
 file index as (length, count) pairs matching the trailer index) — and
 record each resolution in DECISIONS.md. Freeze the result as
-space-evio-lib/notes/feature_tree.md — later phases cite leaf numbers
+{space}/notes/feature_tree.md — later phases cite leaf numbers
 from it, so numbering is stable from here on.
 
 ### 2 — canonical-digest tools
@@ -138,7 +142,7 @@ Each reads an evio file — the C++ and Java tools also accept a raw
 record-stream/buffer dump (the library's buffer-target write path
 produces a different layout, and PHASE1 must be able to canonize it) —
 and emits the canonical form defined in
-space-evio-lib/notes/CANON_FORMAT.md. Write CANON_FORMAT.md first; it is
+{space}/notes/CANON_FORMAT.md. Write CANON_FORMAT.md first; it is
 working text while the three tools are brought to mutual agreement on
 the validation files, and it FREEZES the moment that agreement is
 recorded — BEFORE any digest lands in a persistent manifest (the
@@ -190,9 +194,9 @@ Walk the feature tree; for each leaf record what each library implements
 (read and write separately), with evidence (code reference or a
 one-line probe). Start from crosscheck-capabilities.md, verify its
 claims, and extend to full leaf granularity. Output BOTH forms:
-space-evio-lib/reports/phase0_matrix.md (human-readable, with the
+{space}/reports/phase0_matrix.md (human-readable, with the
 not-implemented report section) AND
-space-evio-lib/notes/capabilities.yaml (machine-readable: library ×
+{space}/notes/capabilities.yaml (machine-readable: library ×
 leaf × read/write → supported | hole with finding number) — PHASE1's
 harness consumes the yaml directly, so scoping never depends on parsing
 prose.
@@ -235,7 +239,7 @@ case, so PHASE1 gets write-path crosses for free. Coverage:
   Java hipo writer yields them cheaply — else document the gap.
 
 Every golden file gets a manifest row in
-space-evio-lib/golden_manifest/manifest.yaml: path, generator + args +
+{space}/golden_manifest/manifest.yaml: path, generator + args +
 seed, lib_git_sha of the generating build, feature leaves covered,
 sha256, event count, canonical digests (CONTENT and FULL). Golden files
 live in /data/evio-lib/golden/ and are regenerable from the committed
@@ -247,7 +251,7 @@ Run every canon tool over every golden file it should support (per
 capabilities.yaml); compare digests pairwise. Fill the matrix cells:
 OK / DISAGREES(finding #) / FAILS(finding #) / N-SUPPORTED. Every
 disagreement or failure becomes a numbered finding in
-space-evio-lib/reports/phase0_findings.md with the smallest reproducing
+{space}/reports/phase0_findings.md with the smallest reproducing
 file + command pair. The spec arbitrates who is wrong. Where the spec
 is silent: for v6 behaviors the Java reference implementation is the
 working default; for v1—4 legacy behaviors the C library is the working
@@ -322,7 +326,7 @@ truncated tail, so the comparisons are scoped explicitly:
 
 Deliver: converted file 00000 uncompressed + LZ4 and converted file
 00003 (mandatory), files 00001—2 as budget allows; manifest rows for
-each in space-evio-lib/golden_manifest/corpus.yaml — the committed
+each in {space}/golden_manifest/corpus.yaml — the committed
 corpus manifest phases 1 and 2 verify against — (source file, tool
 version = commit, lib_git_sha, truncated-tail counts, sha256, event
 count, canonical digests).
@@ -342,9 +346,13 @@ feature_tree.md frozen (A—I verdicts complete); canon tools built for
 all three libraries and mutually validated on the trap-covering
 validation set; CANON_FORMAT.md frozen; golden set generated with
 complete manifests (gzip and v1—3 cases included); phase0_matrix.md +
-capabilities.yaml filled with findings recorded; converter finished
+capabilities.yaml filled with findings recorded and indexed in
+FINDINGS.md; converter finished
 with its validations green on files 00000 and 00003; converted corpus
 files manifested in /data/evio-lib/corpus/; phase0_report.md written
 (tree status, matrix summary, findings, corpus inventory, converter
 design notes); everything committed per the git rules. Set STATUS.md
-line 1 to `PHASE0 DONE — report at ...`, write NO question, end the run.
+line 1 to `PHASE0 DONE — report at ...`, end the run. Before ending,
+run the ASK sweep from the common rules: every open decision the user
+should make about the tree, the canon format, the findings, the converter
+or the corpus goes into {space}/QUESTIONS.md as a plain question.

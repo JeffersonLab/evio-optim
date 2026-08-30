@@ -1,7 +1,9 @@
 # evio-lib PHASE2 — the performance framework
 
 Read /work/evio-lib-common.md first: the environment, work protocol,
-FIX / PARK / STOP, documentation, coding and git rules there stay in force.
+FIX / ASK / PARK / STOP, documentation, coding and git rules there stay in
+force — including `{space}`, the workspace it anchors at
+/work/space-evio-lib.
 This file defines only the PHASE2 task.
 
 ## Goal
@@ -17,12 +19,18 @@ No library changes in this phase.
 
 - PHASE0 artifacts: the golden corpus + manifests, and the converted
   pure-evio6 SRO corpus at /data/evio-lib/corpus/ with its committed
-  manifest (space-evio-lib/golden_manifest/corpus.yaml — verify hashes;
+  manifest ({space}/golden_manifest/corpus.yaml — verify hashes;
   produce the LZ4 variant with the unmodified library only if PHASE0
   delivered uncompressed alone).
 - PHASE1 artifacts: run_gate.sh (--quick, --full, --selftest,
-  --tsan-mt) behaving as recorded on the unmodified library, the canon
-  tools, and net_freeze.manifest enforcement.
+  --tsan-mt) behaving as recorded, the canon tools, and
+  net_freeze.manifest enforcement. The library on this branch carries
+  the PHASE1 fixes: every baseline in this phase is measured on the
+  fixed library, and {space}/reports/phase1_fixes.md names which
+  benchmarks those fixes unblocked (F11 in particular — large-file v6
+  reads were unmeasurable before it).
+- PHASE1.5 artifacts: the CI workflows and run_ci_local.sh. Benchmarks
+  never run in CI; leave those workflows alone.
 
 A missing /data artifact with committed generators + manifests is the
 regeneration row of the common table; present-but-mismatching is the
@@ -30,7 +38,7 @@ broken ruler.
 
 ## Step 0 — build type, ceilings, tools (first milestone)
 
-1. Create the phase branch `ai/phase2-benchmarks` from the PHASE1 tip in
+1. Create the phase branch `ai/phase2-benchmarks` from the PHASE1.5 tip in
    both repositories, and record the starting commit in STATUS.md.
    **Pin the build**: all perf builds configure with an explicit
    `-DCMAKE_BUILD_TYPE=RelWithDebInfo` (optimized with symbols — the
@@ -42,7 +50,7 @@ broken ruler.
    recorded number names its build. Run `run_gate.sh --full` once on
    this build; record the library git SHA.
 2. Measure the hardware ceilings on /data and record them in
-   space-evio-lib/perf/ceilings.md: dd O_DIRECT sequential read and
+   {space}/perf/ceilings.md: dd O_DIRECT sequential read and
    write at 64 KiB / 256 KiB / 4 MiB blocks; **buffered sequential
    write timed through fdatasync at the same block sizes** (the
    write benches are buffered — their ceiling fraction needs a
@@ -57,10 +65,10 @@ broken ruler.
    container, and check heaptrack/valgrind availability; record results
    in ENVIRONMENT.md. perf is commonly blocked in unprivileged
    containers (perf_event_paranoid / CAP_PERFMON) and PHASE3's Step 0
-   hard-depends on profiling — if it is blocked, PARK a
-   container-configuration question NOW (Frozen: none — this phase's
-   own profile is orientation-only) and note the callgrind-on-quick-set
-   fallback for PHASE3.
+   hard-depends on profiling — if it is blocked, ASK a
+   container-configuration question NOW (it freezes nothing: this
+   phase's own profile is orientation-only, and the question is for
+   PHASE3) and note the callgrind-on-quick-set fallback for PHASE3.
 4. Write the variance protocol: repeats, medians, and the spread
    measured on an unchanged binary — **per cell class** (hot/cold ×
    quick/full × single/multi-thread at minimum), stated in relative
@@ -92,7 +100,7 @@ optimize differently:
   this phase cannot make library changes; phase2_report.md instructs
   PHASE3 to re-verify tracking on its first accepted experiment.
 - Every workload file enters
-  space-evio-lib/perf/workload_manifest.yaml: file sha256, lib_git_sha
+  {space}/perf/workload_manifest.yaml: file sha256, lib_git_sha
   of the generating build, event count, CONTENT digest, byte size —
   plus the per-bench-flavor expected digests defined below. Workloads
   are frozen artifacts: regenerating one after this phase is the
@@ -186,12 +194,12 @@ Rules that make the numbers trustworthy:
 
 ## The harness
 
-- `space-evio-lib/scripts/run_bench.sh <label> "<notes>" ...` runs a
+- `{space}/scripts/run_bench.sh <label> "<notes>" ...` runs a
   bench × workload × threads × cache-state cell: warmup pass, R
   repeats — **each repeat its own process invocation** (allocator and
   mapping state must not persist across repeats; startup stays visible
   per the startup rule) — then appends ONE row per cell to
-  space-evio-lib/perf/history.csv (date, label, bench, workload,
+  {space}/perf/history.csv (date, label, bench, workload,
   threads, cache_state, wall_s median, spread, MB/s, events/s,
   bytes_logical, bytes_disk, digest_ok, lib_git_sha, dirty_sha,
   build_flags, notes). dirty_sha = sha256 of `git diff` in /work/evio
@@ -228,7 +236,7 @@ Rules that make the numbers trustworthy:
 - **Freeze mechanism**: at phase end record sha256 of every bench source
   file, the harness scripts, workload_manifest.yaml, ceilings.md, the
   variance/noise-band record, perf/README.md, and every workload file
-  in space-evio-lib/perf/FREEZE.manifest. Verification is split so it
+  in {space}/perf/FREEZE.manifest. Verification is split so it
   cannot perturb measurements: the small text files and bench sources
   are hashed on EVERY run (cheap); workload files are checked by
   size+mtime on every run, with a full sha256 pass only at freeze time,
@@ -243,7 +251,7 @@ On the unmodified library, record the full matrix: every bench × every
 supported workload cell (quick + full) × 1 thread, plus the natural MT
 points (writer compression threads, WriterMT) — hot cache, with one
 cold-cache series for the read benches on the full workloads. Produce
-space-evio-lib/reports/phase2_report.md: the baseline table, each number
+{space}/reports/phase2_report.md: the baseline table, each number
 as a fraction of its ceiling, the variance protocol and per-class noise
 bands, the instruction PHASE3's first accepted experiment re-verifies
 quick-vs-full tracking, and a first where-the-time-goes sketch (a
@@ -257,7 +265,7 @@ runtime, not a target). Precedent exists: Jon Zarling's
 benchmark_seg42_len.sh on the `evio-6-hallb-sro` branch timed the same
 scan through libeviocc vs the Java jar — evidence the C++-vs-Java gap
 already worried the maintainers (the script is stale; see
-space-evio-lib/notes/sro-format-and-converter.md §1).
+{space}/notes/sro-format-and-converter.md §1).
 
 ## Done criterion
 
@@ -267,5 +275,11 @@ question parked if perf is blocked); workloads + workload_manifest.yaml
 frozen with per-flavor digests; benches + harness built — --accept mode
 included — and FREEZE.manifest written and enforced; the full baseline
 matrix in history.csv with per-class variance characterized and the
-noise bands stated; the report written. Set STATUS.md line 1 to
-`PHASE2 DONE — report at ...`, write NO question, end the run.
+noise bands stated; any defect found while benchmarking recorded in
+{space}/reports/phase2_findings.md and indexed in
+{space}/reports/FINDINGS.md (recorded, never fixed — this phase does not
+touch the library); the report written. Set STATUS.md line 1 to
+`PHASE2 DONE — report at ...`, end the run. Before ending, run the ASK
+sweep from the common rules: anything about workload choice, ceiling
+interpretation or what PHASE3 may optimize that the user should rule on
+goes into {space}/QUESTIONS.md as a plain question.

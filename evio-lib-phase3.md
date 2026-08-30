@@ -1,7 +1,9 @@
 # evio-lib PHASE3 — the optimization loop
 
 Read /work/evio-lib-common.md first: the environment, work protocol,
-FIX / PARK / STOP, documentation, coding and git rules there stay in force.
+FIX / ASK / PARK / STOP, documentation, coding and git rules there stay in
+force — including `{space}`, the workspace it anchors at
+/work/space-evio-lib.
 This file defines only the PHASE3 task.
 
 ## Goal
@@ -16,16 +18,17 @@ nothing else you invent: every accepted experiment passes the full net.
 PHASE0—2 artifacts this loop stands on:
 
 - The golden corpus and its manifests (PHASE0):
-  /data/evio-lib/golden/ + space-evio-lib/golden_manifest/
+  /data/evio-lib/golden/ + {space}/golden_manifest/
   (manifest.yaml, corpus.yaml).
 - The correctness net (PHASE1): run_gate.sh with --quick / --full /
   --selftest / --tsan-mt, gate_expected.yaml + gate_additive.yaml,
   net_freeze.manifest enforcement, and
-  space-evio-lib/tsan_baseline.txt.
+  {space}/tsan_baseline.txt. Finding statuses (what is fixed, what
+  stays pinned XFAIL and why): {space}/reports/FINDINGS.md.
 - The performance framework (PHASE2): bench executables, frozen
   workloads + workload_manifest.yaml, FREEZE.manifest, run_bench.sh
   with --accept, recorded baselines, the per-class noise bands, the
-  pinned build type, and ceilings in space-evio-lib/perf/.
+  pinned build type, and ceilings in {space}/perf/.
 
 A missing /data artifact with committed generators + manifests is the
 regeneration row of the common table; present-but-mismatching is the
@@ -48,6 +51,20 @@ do not improvise a replacement.
   ledger-update proposal (Frozen: that side branch) with the finding
   number and the diff as evidence, and continue with the next backlog
   item. Any diff containing a new failure is an unconditional REJECT.
+  **Foreseen flips are exempt from the side-branch dance**: entries
+  pinned to F3, F19 or F20 (reports/FINDINGS.md) are expected to flip
+  if their subsystems get reworked — the seed hypotheses aim at exactly
+  those paths. An XPASS confined to those entries, predicted in the
+  experiment's hypothesis entry, is pre-approved: flip the ledger
+  entries and regenerate net_freeze.manifest in the experiment's own
+  commit, citing this clause and the finding numbers. An unpredicted
+  flip — even of these entries — still takes the side-branch path.
+  Likewise for the F12 signature pins: the XFAILs for gzip reads pin
+  the exact unsupported-codec error text in RecordInput, so a
+  refactor of that file that moves or rewords the throw reddens the
+  gate by signature change. If the hypothesis predicted it and the new
+  text still names the missing codec, re-pin the signatures in the
+  experiment's commit the same way; otherwise stop and look.
 - **Workloads and metrics** = the PHASE2 definitions: the bench suite,
   its input files, its repeat/warmup/cache protocol, the pinned build
   type, the history.csv schema, the per-class noise bands.
@@ -93,8 +110,8 @@ protection is exactly why PHASE1 covered the full surface.
    Compare them with the PHASE2 rows: within the noise bands → note it
    and proceed. A UNIFORM shift beyond the bands (uniform = every cell
    shifts the same direction and each cell's shift ratio lies within
-   one band of the median ratio) → record the shift, PARK an
-   informational question with Frozen: none, and re-measure the noise
+   one band of the median ratio) → record the shift, ASK about it (a
+   plain question — nothing freezes), and re-measure the noise
    bands on this build (one unchanged-binary repeat series per cell
    class). A NON-uniform shift, or any digest difference, is the
    broken-ruler row. The adopted baseline serves the waterfall and the
@@ -104,7 +121,7 @@ protection is exactly why PHASE1 covered the full surface.
    recorded for this container — callgrind on the quick set) on the two
    dominant benches (bench_read_parse and bench_write on W-SRO), plus an
    allocation profile (heaptrack or massif) on the same. Store the
-   summaries in space-evio-lib/notes/PHASE3_PROFILE.md. Every seed
+   summaries in {space}/notes/PHASE3_PROFILE.md. Every seed
    hypothesis below must be re-justified or re-prioritized against YOUR
    measured profile before running.
 
@@ -121,7 +138,7 @@ Subsystems: record read + decompression; event/structure parsing; record
 build + compression; file I/O (read and write); buffers/memory
 management; threading/concurrency. For each experiment:
 
-1. **Hypothesize in writing first** in space-evio-lib/notes/
+1. **Hypothesize in writing first** in {space}/notes/
    PHASE3_EXPERIMENTS.md — the append-only ledger; it also holds the
    ordered backlog seeded from Seed hypotheses below. Each entry:
    subsystem, the single change, the TARGET bench × workload cells it
@@ -190,16 +207,27 @@ management; threading/concurrency. For each experiment:
    experiment series, thread count always recorded. **Every accepted
    MT-track experiment — and any experiment touching threading or
    shared buffers — additionally passes `run_gate.sh --tsan-mt` with no
-   NEW race signatures relative to tsan_baseline.txt** (signatures are
-   symbol chains without line numbers — an experiment's diff shifts
-   lines; normalize both sides — compared over a few runs since TSAN
-   output varies).
+   NEW race signatures relative to tsan_baseline.txt.** The mechanism
+   is already implemented as PHASE1 built it: signatures are symbol
+   chains without line numbers, and the mode compares one run as a
+   SUBSET of the baseline (a union over several runs — TSAN reports a
+   scheduling-dependent selection); run the mode a few times per
+   experiment for confidence rather than re-implementing a comparator.
+   **Masking caveat**: the baseline's 8 signatures (F24/F25) live in
+   Reader::getNextEvent / RecordInput::getEvent / the writer shutdown —
+   a NEW race introduced inside one of those functions can produce an
+   identical symbol chain and pass unseen. Before the MT track starts,
+   check Q9's answer: if F24/F25 were fixed, regenerate the baseline
+   first (near-empty, sharp ruler); if they remain baselined, an MT
+   experiment touching a baselined function must argue its own
+   race-freedom in the hypothesis entry — the signature comparison is
+   blind there.
 
 ## Seed hypotheses (re-justify against your Step 0 profile before running)
 
 Priors from the jana4ml4fpga chain loop on the same data (95 MB/s →
 3.0—4.2 GB/s; space/notes/PHASE2_EXPERIMENTS.md has the full ledger) and
-from the library survey (space-evio-lib/notes/library-survey.md — cited
+from the library survey ({space}/notes/library-survey.md — cited
 observations there, verify against your profile):
 
 - **Read-path copy cascade**: the v6 parseEvent path copies each event's
@@ -210,6 +238,10 @@ observations there, verify against your profile):
   zero-filled vector per tree level; typed accessors copy once more into
   per-type vectors. Candidates: views into the record buffer where
   lifetime allows, eliminate the zero-fills, collapse adjacent copies.
+  Constraint from PHASE1: EvioNode::extractEventNode returns its
+  shared_ptr BY VALUE since the F26 fix — the old by-reference form was
+  a stack-use-after-return, so that one refcount copy is load-bearing;
+  do not "optimize" it back.
 - **Allocation churn in the object tree**: BaseStructure trees are
   shared_ptr + enable_shared_from_this per node with per-node vectors;
   the delete-storm on small objects is a known killer (HDEVIO lesson).
@@ -218,10 +250,12 @@ observations there, verify against your profile):
 - **Lazy parsing**: consumers that need navigation or a few banks pay
   for the full tree. The compact path (EvioCompactReader/EvioNode)
   exists but the v6 side rejects file/compressed sources for node
-  access — PHASE2's bench_read_compact row documents the gap. Measure
-  the full-parse vs compact-scan gap; widen the compact path's
-  applicability or move cost out of the eager path (additive API
-  allowed).
+  access — finding F19 pins that hole as a ledger XFAIL, question Q6
+  holds the mmap-vs-load design choice, and PHASE2's bench_read_compact
+  row documents the gap. Measure the full-parse vs compact-scan gap;
+  widen the compact path's applicability or move cost out of the eager
+  path (additive API allowed; a widened path flips the F19 entries
+  under the foreseen-flips clause above).
 - **Write-path double copy**: RecordOutput::addEvent serializes into the
   events buffer, then build() copies index+events wholesale into the
   record binary (again through the compression buffer when enabled).
@@ -247,7 +281,14 @@ observations there, verify against your profile):
   needs the copy cascade above fixed first to matter. (Cold-cache
   cells: remember the bench must unmap between repeats.)
 - Endianness swap cost on non-native-order workloads: swap-on-read vs
-  bulk-swap; measure before touching.
+  bulk-swap; measure before touching. The float/double getters were
+  rewritten in PHASE1 (F2/F18) and their bit-exact NaN-preserving
+  semantics are pinned by tests — any bulk-swap variant is measured
+  against that contract. The composite swap walks packed items through
+  misaligned int64*/int32* pointers (finding F22, x86-benign UB): a
+  swap rewrite will naturally use memcpy-style access, which IS the
+  F22 fix — bundling it is sanctioned, with the finding number in the
+  experiment's commit.
 - Virtual dispatch on the facade (~32 virtuals per IEvioReader call) is
   real but small next to the copies — deprioritize until the profile
   says otherwise.
@@ -260,12 +301,15 @@ re-measured hardware ceilings (state the fraction and defend it from
 the profile: what remains is startup, syscalls, or irreducible work) or
 the remaining gap is explained in the report with the blocked-on items
 (usually parked questions). Then: final report at
-space-evio-lib/reports/phase3_report.md with the waterfall of accepted
+{space}/reports/phase3_report.md with the waterfall of accepted
 gains per bench (baseline → final MB/s), the per-cell
 baseline-to-final delta table, the final profile and re-measured
 ceilings, the rejected- and trade-off-hypotheses sections (record why
 each idea failed or what it trades), and an upstreaming section — the
 ordered list of commits a JeffersonLab/evio pull request would
-cherry-pick, each with its measured win and its risk note. Set
-STATUS.md line 1 to `PHASE3 DONE — report at ...`, write NO question,
-end the run.
+cherry-pick, each with its measured win and its risk note. FINDINGS.md
+carries a line for every defect this phase surfaced, and any finding
+whose status the optimization work changed is current there. Set
+STATUS.md line 1 to `PHASE3 DONE — report at ...`, run the ASK sweep from
+the common rules (every trade-off, every ceiling you stopped at, every
+upstreaming judgement the user should confirm), and end the run.

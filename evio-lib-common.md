@@ -162,10 +162,10 @@ correctness gate, and its frozen items. Rows below refer to those.
 | a precondition artifact on /data is MISSING, but its generator (or converter) and its hash manifest are committed | **FIX**: regenerate with the committed tool AND the library checked out at the git SHA the manifest row records (manifests carry lib_git_sha for exactly this — an optimized library may emit legally different bytes), verify sha256 against the committed manifest, record the regeneration in STATUS.md. An artifact that is PRESENT but hash-mismatching — or a regenerated one that still mismatches after the hash check itself is verified — is a broken ruler: **STOP** with a question; never regenerate over it. |
 | the phase's Step 0 reference numbers no longer reproduce, or a stored reference no longer verifies against itself | during Step 0: **FIX** — debug the setup. After Step 0 is recorded: one clean rebuild and rerun with no code changes to rule out a stale environment; if the mismatch persists, **STOP** — the ruler is broken and nothing checked after this is valid. |
 | a build error, tool error, or crash | **FIX**: debug it. Count attempts per blocked task, not per error message: if the task is still blocked after two distinct fix attempts, revert the working tree to the last state that built, then — evidence points at code you don't own → next row; the error sits in the build/verify/measure path itself → **STOP** (a broken ruler is not parkable); otherwise **PARK** this one item (question: drop it, or is there context I'm missing?). |
-| a bug in the evio library itself | this is an EXPECTED finding, not an emergency. Record it in the phase's findings ledger ({space}/reports/phase<N>_findings.md) with a minimal reproducer and severity. Then: it blocks the phase's Step 0 or its gate → **PARK** with the workaround you propose (e.g. exclude that feature from the gate with an explicit waiver entry); otherwise continue — the finding IS the deliverable. Who may repair it is phase-bound: **PHASE1 fixes library bugs**, under the test-first protocol its own file defines; PHASE0, PHASE1.5 and PHASE2 record and never fix; PHASE3 changes library code for performance only, under its gate. Outside PHASE1, a library fix you believe is urgent is a question, not a commit. |
+| a bug in the evio library itself | this is an EXPECTED finding, not an emergency. Record it in the phase's findings ledger ({space}/reports/phase<N>_findings.md) with a minimal reproducer and severity, and add its line to {space}/reports/FINDINGS.md (see the Findings section). Then: it blocks the phase's Step 0 or its gate → **PARK** with the workaround you propose (e.g. exclude that feature from the gate with an explicit waiver entry); otherwise continue — the finding IS the deliverable. Who may repair it is phase-bound: **PHASE1 fixes library bugs**, under the test-first protocol its own file defines; PHASE0, PHASE1.5 and PHASE2 record and never fix; PHASE3 changes library code for performance only, under its gate. Outside PHASE1, a library fix you believe is urgent is a question, not a commit. |
 | a bug in code you don't own and can't change (the container, a system library, ROOT, a JDK) | write the question first; a minimal reproducer is good "continuing meanwhile" work. It blocks — or could skew — the ruler → **STOP**; it blocks one work item → **PARK** that item; nothing of yours is blocked → **ASK** and continue. |
 | a discovery that would change the SCOPE — the goal, a frozen workload, or the phase plan | **PARK**: write the finding and the proposed re-scope. Run no work on it. The written plan stays the plan until the user changes it. |
-| the phase's done criterion is met | normal completion: write the phase report (per the phase file), then sweep for questions — reread your notes, findings ledger and DECISIONS.md and **ASK** everything the user should decide or know before the next phase starts. Set the first line of STATUS.md to `PHASE<N> DONE — report at <path>` and end the run. The end of a phase is when questions matter most: the report says what happened, the questions say what the user must answer next. Finishing with an empty QUESTIONS.md is a defect, not a clean run. |
+| the phase's done criterion is met | normal completion: write the phase report (per the phase file), then sweep for questions — reread your notes, findings ledger and DECISIONS.md and **ASK** everything the user should decide or know before the next phase starts. Reconcile {space}/reports/FINDINGS.md against every phase<N>_findings.md ledger before you write that report: every finding indexed, every status current, the counts line true. Set the first line of STATUS.md to `PHASE<N> DONE — report at <path>` and end the run. The end of a phase is when questions matter most: the report says what happened, the questions say what the user must answer next. Finishing with an empty QUESTIONS.md is a defect, not a clean run. |
 
 If no row matches: **PARK**. If no row matches and the doubt is about whether
 your checks are valid — you cannot tell whether the ruler is right — **STOP**.
@@ -246,6 +246,61 @@ Plain entries never freeze anything. For each entry:
   ANSWER is empty → this run can do nothing: append `still waiting on
   Q<N>` to STATUS.md and end the run. Do not work around the freeze or
   reinterpret the question.
+
+## Findings — the global index
+
+Library defects are the second thing this program produces for the user,
+after the code. They accumulate across phases, so they get one entry
+point that never moves: **{space}/reports/FINDINGS.md**, the index of
+every finding any phase has ever recorded.
+
+Each finding lives in two places, and both are written in the same
+commit:
+
+- the **full entry** — reproducer, root cause, evidence, severity — in
+  the discovering phase's ledger, {space}/reports/phase<N>_findings.md.
+  That file is the log: append-only, never renumbered, never rewritten
+  when a later phase changes the verdict (append a Status line instead).
+- **one line** in FINDINGS.md, status first.
+
+Rules for the index:
+
+- **Numbers are global and permanent.** F<N> continues across phases —
+  PHASE0 wrote F1—F14, PHASE1 continued at F15. A new finding takes the
+  next free number in FINDINGS.md; numbers are never reused, never
+  renumbered, and never reordered.
+- **Status first, so the file is readable in one pass.** The vocabulary
+  is fixed:
+
+  | status | meaning |
+  |---|---|
+  | FIXED | fix committed, its test flipped XFAIL→PASS, full gate verified |
+  | RESOLVED | investigation found no defect; the contract is pinned by a test |
+  | WON'T FIX | recorded reason; needs an upstream decision or lives off-branch |
+  | OPEN | recorded and unfixed; the ledger pins today's behavior |
+
+  Append `, BLOCKING(<what it blocks>)` to the status of any finding
+  that stands in the way of named future work — `OPEN,
+  BLOCKING(PHASE3 MT track)`. A reader scanning the left column must be
+  able to see what is fixed and what is in the way without opening
+  another file. This marker routes attention: before starting the work
+  it names, confirm the finding or raise the question it points to. It
+  is not the question protocol's freeze — only a `BLOCKING(!)` question
+  freezes anything, and a finding may well point at a plain question.
+- **Columns**: status, number, one-line title, library (C++ / Java / C /
+  spec / all), and the fix commit or the question number that owns it.
+- **The status in the index is the status.** A verdict recorded only in
+  a phase ledger is a verdict nobody finds. Change one, change both, in
+  the same commit.
+- **Keep the counts line at the bottom true** — totals per status, and
+  which OPEN findings block what. It is the first thing a reader reads
+  and the easiest thing to leave stale. The same goes for the F-range in
+  the title.
+- Every phase updates the index, but only PHASE1 may set a status to
+  FIXED by fixing (see the library-bug row). If a PHASE3 optimization
+  incidentally resolves a finding, that shows up as an XPASS and follows
+  PHASE3's rule for one; the index then records it against the
+  experiment's commit.
 
 ## How you document
 

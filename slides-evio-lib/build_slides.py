@@ -10,7 +10,8 @@ Number sources (all measured values, none invented):
 - SRO data facts: space-evio-lib/notes/sro-format-and-converter.md (probed)
 - PHASE 0 results: space-evio-lib/reports/phase0_report.md, phase0_findings.md,
   phase0_matrix.md, golden_manifest/corpus.yaml (run of 2026-08-29)
-- plan content: evio-lib-phase1..3.md (planned work, labeled as planned)
+- plan content: evio-lib-phase1.md, evio-lib-phase1.5.md, evio-lib-phase2..3.md
+  (planned work, labeled as planned)
 """
 import argparse, os
 from slide_kit import *
@@ -535,11 +536,11 @@ def s10_findings(prs):
                      big_size=Pt(34), label_size=Pt(11.5))
     box, tf = txbox(s, 8.9, 5.05, 3.9, 1.5)
     for i, line in enumerate([
-            "Phase rule: report, never fix.",
-            "Each finding is a matrix cell PHASE 1",
-            "turns into a regression test — so a",
-            "later optimization cannot quietly",
-            "reintroduce it."]):
+            "PHASE 0 rule: report, never fix.",
+            "So PHASE 1 changed: each finding",
+            "becomes a failing test first, then a",
+            "fix that flips that test and nothing",
+            "else in the ledger."]):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.space_after = Pt(3)
         set_run(p.add_run(), line, Pt(12.5), INK, bold=(i == 0))
@@ -557,10 +558,76 @@ def s10_findings(prs):
                  "quirk.")
 
 
-def s11_phase1(prs):
+def s11_replan(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "PHASE 1 — unit test and cross-library check framework", TEAL, txt=INK)
+    add_title(s, "The plan after PHASE 0 — PHASE 1 also fixes, PHASE 1.5 adds CI", TEAL, txt=INK)
+    box, tf = txbox(s, 0.6, 1.28, 12.15, 0.5)
+    set_run(tf.paragraphs[0].add_run(),
+            "PHASE 0 was written to find bugs and it found 14 — but the plan had nowhere to fix them, "
+            "and nothing to keep them fixed. Two changes, both after the fact:", Pt(13.5), INK)
+    phases = [
+        ("PHASE 0", "Golden file set", "96 leaves, 44 cases\n107 cross-check cells\n14 findings",
+         GREEN_FILL, GREEN, Pt(1.25)),
+        ("PHASE 1", "Tests + fixes", "Catch2 contract tests\ncross-library gate\nfix the 14 findings\ntest first, then fix",
+         PURPLE_FILL, PURPLE, Pt(2.5)),
+        ("PHASE 1.5", "The net in CI", "GitHub Actions tiers\nper-PR + nightly\nlocal-only list stated",
+         PURPLE_FILL, PURPLE, Pt(2.5)),
+        ("PHASE 2", "Benchmark framework", "fixed workloads\ndigest-verified benches\nbaselines, then freeze",
+         PLAN_FILL, PLAN, Pt(1.25)),
+        ("PHASE 3", "Autoresearch loop", "one hypothesis at a time\ngate on the full net\nledger + waterfall",
+         PLAN_FILL, PLAN, Pt(1.25)),
+    ]
+    x, w, gap = 0.62, 2.25, 0.2
+    for i, (tag, head, body, fill, line, lw) in enumerate(phases):
+        xx = x + i * (w + gap)
+        dia_box(s, xx, 1.95, w, 1.95, f"{tag}\n{head}", fill, line, INK, body,
+                main_size=Pt(13.5), sub_size=Pt(11), anchor=MSO_ANCHOR.TOP, line_w=lw)
+        if i < 4:
+            dia_arrow(s, xx + w, 2.92, xx + w + gap, 2.92, SLATE)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.62), Inches(4.15),
+                               Inches(12.13), Inches(0.52))
+    strip.adjustments[0] = 0.5
+    strip.fill.solid(); strip.fill.fore_color.rgb = PURPLE_FILL
+    strip.line.color.rgb = PURPLE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    set_run(p.add_run(),
+            "The fix protocol: failing test first  \u2192  predict which ledger entries flip  \u2192  "
+            "smallest fix  \u2192  exactly those flip, nothing else",
+            Pt(12.5), INK)
+    box, tf = txbox(s, 0.62, 4.95, 12.15, 1.8)
+    lines = [
+        ("PHASE 1 gains a second half. A net built around broken behavior pins the bugs in place: "
+         "every finding first becomes", False),
+        ("a test that fails, and the fix is accepted only when that test \u2014 and nothing else in the "
+         "ledger \u2014 changes verdict.", False),
+        ("PHASE 1.5 is new. A net that only runs on this project's machine protects the library for "
+         "as long as this project lasts;", False),
+        ("in GitHub Actions it protects every pull request. What a runner cannot hold is named in the "
+         "report, not hidden.", False),
+    ]
+    for i, (line, bold) in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(4)
+        set_run(p.add_run(), line, Pt(13), INK, bold=bold)
+    legend(s, 0.62, 6.75, [("done", GREEN_FILL, GREEN), ("changed after PHASE 0", PURPLE_FILL, PURPLE),
+                           ("planned as written", PLAN_FILL, PLAN)])
+    add_notes(s, "Slide 6 shows the plan as it was written before any run; this slide shows what "
+                 "PHASE 0 changed about it. The fixing work was not in the original four phases at "
+                 "all \u2014 PHASE 0 was explicitly forbidden to fix anything, so the findings had "
+                 "nowhere to go. Folding them into PHASE 1 rather than making a separate phase is "
+                 "deliberate: the test and the fix are one piece of work, and a fix without a test "
+                 "that failed first is a claim. PHASE 1.5 came from the same review \u2014 the "
+                 "maintainers get no value from a net that needs this container to run. Fixes stay "
+                 "on the phase branch as proposals for the JeffersonLab maintainers; nothing is "
+                 "pushed.")
+
+
+def s12_phase1(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 1 — test framework, then fix the 14 findings", TEAL, txt=INK)
     box, tf = txbox(s, 0.7, 1.35, 12.0, 0.75)
     set_run(tf.paragraphs[0].add_run(),
             "Byte-identity is the wrong gate — the format allows the same content in different bytes. "
@@ -576,7 +643,9 @@ def s11_phase1(prs):
         ("Expected-results ledger: every test and matrix cell has a recorded verdict — PASS or", 0),
         ("XFAIL with a finding number. Green = reproduce the ledger exactly. A new pass on a", 1),
         ("known failure is also flagged: behavior changed, someone must look.", 1),
-        ("Library bugs found now are findings — reported with reproducers.", 0),
+        ("Then the fixes, once the gate is proven able to go red: each of the 14 findings becomes an", 0),
+        ("XFAIL, then a fix whose only effect is flipping that entry to PASS. One finding per commit,", 1),
+        ("cherry-pickable by a maintainer. C++ first; the Java and C referees only where they block the net.", 1),
         ("MT smoke (WriterMT, concurrent readers) + thread/address-sanitizer passes recorded the same way.", 0),
         ("One command — run_gate.sh: quick tier inside experiments, full tier for accepted ones.", 0),
     ]
@@ -584,14 +653,19 @@ def s11_phase1(prs):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.space_after = Pt(5)
         set_run(p.add_run(), ("• " if lvl == 0 else "   ") + t, Pt(13.5), INK)
-    add_notes(s, "The XFAIL ledger keeps the gate deterministic even with pre-existing bugs "
+    add_notes(s, "Order matters and is enforced by the prompt: negative controls (planted faults "
+                 "that must turn the gate red) come before the first fix, because a fix accepted by "
+                 "an unproven gate proves nothing. The golden set stays append-only — existing "
+                 "manifest rows record what the library produced at a recorded commit and remain "
+                 "the evidence behind each finding. "
+                 "The XFAIL ledger keeps the gate deterministic even with pre-existing bugs "
                  "(user expects bugs at this stage). C library participates where capable "
                  "(uncompressed v6, v4 read) — scoped cells, documented holes. Canonical form "
                  "is endianness-normalized so a BE and LE file with equal content digest "
                  "equally.")
 
 
-def s12_phase2(prs):
+def s13_phase2(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
     add_title(s, "PHASE 2 — the benchmark and analysis framework", TEAL, txt=INK)
@@ -625,7 +699,7 @@ def s12_phase2(prs):
                  "~180 KB events; synthetic = 1-4 KB events, nested, with composite data.")
 
 
-def s13_phase3(prs):
+def s14_phase3(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
     add_title(s, "PHASE 3 — run the performance autoresearch loop", TEAL, txt=INK)
@@ -690,7 +764,7 @@ def s13_phase3(prs):
                  "no speedup survives a gate failure.")
 
 
-def s14_guardrails(prs):
+def s15_guardrails(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
     add_title(s, "Guardrails for the autonomous runs", TEAL, txt=INK)
@@ -714,19 +788,20 @@ def s14_guardrails(prs):
                  "designed to force: record, revert, re-justify.")
 
 
-def s15_status(prs):
+def s16_status(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "Status — PHASE 0 done, PHASE 1 runs next", TEAL, txt=INK)
+    add_title(s, "Status — PHASE 0 done, PHASE 1 replanned and next", TEAL, txt=INK)
     box, tf = txbox(s, 0.7, 1.8, 6.0, 0.4)
     set_run(tf.paragraphs[0].add_run(), "Done (this week)", Pt(15), LIVE, bold=True)
     done = [
-        "phase prompts written + AI red-team reviewed (5 files)",
+        "phase prompts written + AI red-team reviewed (6 files)",
         "PHASE 0 complete — every done criterion met, one autonomous run",
         "feature tree frozen; 3 canon tools agree byte-for-byte",
         "44 golden cases; capability matrix filled, 0 disagreements",
         "converter finished; 103 GB pure-evio6 corpus validated",
         "14 library findings recorded with reproducers",
+        "plan revised: PHASE 1 fixes them, PHASE 1.5 puts the net in CI",
     ]
     box, tf = txbox(s, 0.7, 2.35, 6.0, 3.6)
     for i, t in enumerate(done):
@@ -737,11 +812,11 @@ def s15_status(prs):
     set_run(tf.paragraphs[0].add_run(), "Next", Pt(15), PLAN, bold=True)
     nxt = [
         "review the 14 findings with the maintainers",
-        "run PHASE 1 — test framework (F2, F5, F10, F11 first)",
-        "decide whether F11 blocks PHASE 2 large-file benchmarks",
+        "run PHASE 1 — test framework + fixes (F11, F2, F10 first)",
+        "agree which fixes the maintainers want upstream",
+        "run PHASE 1.5 — the net in GitHub Actions",
         "run PHASE 2 — benchmarks, baselines, freeze",
         "run PHASE 3 — the autoresearch loop",
-        "review upstreamable commits with the maintainers",
     ]
     box, tf = txbox(s, 7.1, 2.35, 5.6, 3.6)
     for i, t in enumerate(nxt):
@@ -751,13 +826,16 @@ def s15_status(prs):
     box, tf = txbox(s, 0.7, 5.4, 12.0, 0.6)
     set_run(tf.paragraphs[0].add_run(),
             "The runs are autonomous; between them a human reviews the reports and "
-            "answers the parked questions.", Pt(14.5), INK, bold=True)
+            "answers the questions each run wrote.", Pt(14.5), INK, bold=True)
     add_notes(s, "All prompt files at the repo root; survey artifacts in "
                  "space-evio-lib/notes/. Each phase ends with a report and (usually) parked "
-                 "questions; answering them is the human checkpoint between autonomous runs.")
+                 "questions; answering them is the human checkpoint between autonomous runs. The "
+                 "prompts were revised after PHASE 0: questions are now written for anything the "
+                 "user should decide, with blocking ones marked, because PHASE 0 ended with "
+                 "open questions its protocol gave it no place to write.")
 
 
-def s16_backup(prs):
+def s17_backup(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
     add_title(s, "Backup — measured numbers", TEAL, txt=INK, size=Pt(24))
@@ -804,7 +882,7 @@ def s16_backup(prs):
                  "space-evio-lib/notes/library-survey.md (library facts).")
 
 
-SLIDES = [s01_title, s02_jana, s03_problem, s04_data, s05_today, s06_plan, s07_phase0, s08_tree_method, s09_tree_use, s10_findings, s11_phase1, s12_phase2, s13_phase3, s14_guardrails, s15_status, s16_backup]
+SLIDES = [s01_title, s02_jana, s03_problem, s04_data, s05_today, s06_plan, s07_phase0, s08_tree_method, s09_tree_use, s10_findings, s11_replan, s12_phase1, s13_phase2, s14_phase3, s15_guardrails, s16_status, s17_backup]
 
 
 def main():

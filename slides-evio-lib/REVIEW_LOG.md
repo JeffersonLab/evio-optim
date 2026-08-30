@@ -149,3 +149,34 @@ Severity buckets were corrected mid-pass: F14 is featured as a headline
 finding, so counting it "low" (its ledger line is conditional-high) would
 have contradicted the slide above it. Now 5 high / 5 medium / 4 low, with
 the bucket mapping recorded in the speaker notes. Deck now 16 slides.
+
+## v7 → v8 (plan revised after PHASE 0; questions protocol reworked)
+
+PHASE 0 finished with open questions and no place to write them: the
+FIX / PARK / STOP protocol only produced a QUESTIONS.md entry when
+something was blocked, and its completion row said "write NO question".
+The prompts now carry a fourth response, ASK — a plain question that
+freezes nothing — and blocking questions open with `BLOCKING(!)`. Every
+phase ends with a question sweep. The workspace is addressed as `{space}`,
+anchored once per prompt file, so a renamed folder changes one line.
+
+Two plan changes came out of the same review, and the deck shows both
+without rewriting history:
+
+- Slide 6 keeps the plan as it was written before any run.
+- NEW slide 11 "The plan after PHASE 0 — PHASE 1 also fixes, PHASE 1.5
+  adds CI": five cards with PHASE 1 and PHASE 1.5 visually distinct
+  (purple, heavier border) against the done-green PHASE 0 and the
+  planned-amber PHASE 2/3, the fix protocol as a strip (failing test →
+  predicted flips → smallest fix → exactly those flips), and the reason
+  for each change. Legend: done / changed after PHASE 0 / planned as
+  written.
+- s12 (PHASE 1 detail) retitled "PHASE 1 — test framework, then fix the
+  14 findings" with the fix bullets and the ordering note in the speaker
+  notes (negative controls before the first fix).
+- s10 findings: the forward-looking box now says PHASE 0's rule was
+  report-never-fix and that PHASE 1 changed because of it.
+- s16 status: PHASE 1.5 in the Next list; the fixes ahead of the
+  benchmarks.
+
+Deck now 17 slides.

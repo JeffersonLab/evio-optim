@@ -36,8 +36,9 @@ canon tools and the frozen CANON_FORMAT.md, capabilities.yaml, the
 converted SRO corpus, the frozen feature tree
 ({space}/notes/feature_tree.md — cite leaf numbers from it,
 never from the draft), and the PHASE0 findings ledger
-({space}/reports/phase0_findings.md) — the work list for item 6, with a
-root cause and a reproducer already recorded per finding. Verify
+({space}/reports/phase0_findings.md) and its index
+({space}/reports/FINDINGS.md) — the work list for item 6, with a root
+cause and a reproducer already recorded per finding. Verify
 corpus files against their manifests (hashes) before trusting them; a
 missing /data artifact with committed generators + manifests is the
 regeneration row of the common table, a present-but-mismatching one is
@@ -107,7 +108,8 @@ Systematize the PHASE0 spot checks into
   thereafter.
 - Every mismatch becomes a numbered finding in
   {space}/reports/phase1_findings.md with a minimal reproducer
-  and a severity call. The spec (feature_tree.md + doc/) arbitrates;
+  and a severity call, plus its FINDINGS.md line — new findings continue
+  the global numbering, they do not restart at F1. The spec (feature_tree.md + doc/) arbitrates;
   Java is the working default for v6 where the spec is silent, the C
   library for v1—4 legacy behaviors.
 
@@ -305,9 +307,10 @@ any C++ commit so a maintainer can take one without the other.
    a side effect: revert it, record the surprise as a finding, and either
    narrow the fix or defer it.
 5. **Record and commit.** Flip the entry to PASS in gate_expected.yaml,
-   set the finding's Status line to `FIXED in <commit>`, update the
+   set the finding's Status line to `FIXED in <commit>`, move its
+   FINDINGS.md line to FIXED with the commit id, update the
    capabilities.yaml cell to the post-fix truth, and commit the fix, its
-   test and its ledger update together. One finding per commit: a
+   test and both ledger updates together. One finding per commit: a
    maintainer must be able to cherry-pick a single fix.
 
 Rules for the whole item:
@@ -414,7 +417,9 @@ run_gate.sh --quick, --full and --selftest all behave as specified
 planted fault), and --tsan-mt runs to completion
 with its signatures matching tsan_baseline.txt; the coverage map written with
 every reachable leaf covered or explicitly waived; the findings report
-written (numbered, reproducible, severity-called); MT smoke + sanitizer
+written (numbered, reproducible, severity-called) and FINDINGS.md
+reconciled — every finding from every phase indexed, every status
+current, counts line true; MT smoke + sanitizer
 results recorded with the TSAN signature baseline; net_freeze.manifest
 written and enforced; every PHASE0 finding of medium severity or above
 carrying a verdict in {space}/reports/phase1_fixes.md, each FIXED one
