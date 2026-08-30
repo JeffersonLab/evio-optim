@@ -190,6 +190,9 @@ Libraries are never fixed in this phase.
 
 ## F13 — C++: hasFirstEvent/getFirstEvent crash on v1-3 files
 
+- Status: FIXED in PHASE1 (missing return in the v<4 branch; see
+  space-evio-lib/reports/phase1_fixes.md).
+
 - Library: C++ (src/libsrc++/EvioReaderV4.cpp:429).
 - Severity: medium — segfault, not an exception, on a legal API call.
 - Reproducer: open a spec-conformant v1-3 file (golden v13_legacy.evio),

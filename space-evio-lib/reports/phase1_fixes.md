@@ -109,3 +109,20 @@ re-run must show exactly the predicted flips.
 - Risk note: the multithreaded-compression path still releases the
   ring item exactly as before; only the no-ring path changes, and its
   old behavior was a guaranteed segfault.
+
+## F13 — hasFirstEvent/getFirstEvent crash on v1-3 files
+
+- Verdict: FIXED
+- Root cause: EvioReaderV4::hasFirstEvent's v<4 branch calls
+  `firstBlockHeader2->hasFirstEvent()` and DISCARDS the result (missing
+  return), falling through to dereference firstBlockHeader4 — null on
+  the v1-3 path (EvioReaderV4.cpp:427).
+- Fix: return the v2 branch's value (always false — v1-3 has no
+  first-event concept, BlockHeaderV2::hasFirstEvent() returns false).
+- Predicted flips:
+  - ctest "v1-3 metadata calls do not crash": XFAIL -> PASS
+  - no other transitions.
+- Observed flips: exactly the one predicted XPASS.
+- Commit: recorded below at commit time.
+- Risk note: v4+ behavior untouched; the v1-3 answer (false) matches
+  Java on the same file.

@@ -612,9 +612,7 @@ entries:
     finding: F3
     signature: 5f7e152fe575b86b
   - id: "ctest/v1-3 metadata calls do not crash"
-    verdict: XFAIL
-    finding: F13
-    signature: 1c5476d941802771
+    verdict: PASS
   - id: "ctest/getNumEventsRemaining matches the event count"
     verdict: XFAIL
     finding: F20
