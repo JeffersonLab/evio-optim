@@ -1,4 +1,4 @@
-PHASE2 DONE — report at space-evio-lib-23/reports/phase2_report.md
+PHASE3 ACTIVE — optimization loop (PHASE2 DONE: reports/phase2_report.md)
 
 This space (/work/space-evio-lib-23) carries forward from
 /work/space-evio-lib (the frozen PHASE0/PHASE1 record). User directive
@@ -46,3 +46,11 @@ FREEZE.manifest enforced; baseline matrix in history.csv with
 per-class noise bands (perf/noise_bands.md); D22 iteration loop
 measured at ~3 min. F30 found by the baselines and fixed (D23).
 Next: adjust /work/evio-lib-phase3.md to PHASE2 reality, run PHASE3.
+
+PHASE3 Step 0 (2026-08-30, branch ai/phase3-optimize both repos, /work
+from 8101a4e, evio from the PHASE2 tip): selftest 7/7 red; same-session
+baseline adoption per the Step 0 exception (PHASE2 matrix + ceilings +
+--full are minutes old at this sha); cross-check series p3step0 within
+band on all 13 cells vs loopcheck (max 3.6%). Profile + backlog:
+notes/PHASE3_PROFILE.md, notes/PHASE3_EXPERIMENTS.md. Iteration = D22
+loop (~3 min).
