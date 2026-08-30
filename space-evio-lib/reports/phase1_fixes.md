@@ -81,3 +81,31 @@ re-run must show exactly the predicted flips.
 - Risk note: same-order behavior is bit-identical to the F18-fixed
   code (no swap branch taken); the only behavior change is on
   opposite-order files, where the old output was garbage.
+
+## F10 — file splitting segfaults in the async FileCloser
+
+- Verdict: FIXED
+- Root cause: EventWriter::splitFile hands `supply` and `ringItem1` to
+  the CloseAsyncFChan thread; with single-threaded compression no ring
+  exists and both are null. The thread's run() dereferences them
+  unconditionally — first in a leftover debug std::cout
+  (`item->getSequence()`), then in
+  `supply->releaseWriterSequential(item)` (FileWritingSupport.h).
+- Fix: null-guard the ring release and drop the debug print (it
+  dereferences the null item and prints on every split close).
+- Predicted flips:
+  - ctest "file splitting completes without crashing the process":
+    XFAIL -> PASS
+  - no other transitions.
+- Second crash found during the fix (same finding, same split path):
+  after splitFile hands future1 to the closer thread under
+  single-threaded compression, writeToFile's next call sees a consumed
+  future, leaves its double-buffer swap variable null and clears a null
+  ByteBuffer on the MAIN thread. Fixed by reusing the finished write's
+  buffer unconditionally once the wait (wherever it happened) is over.
+- Observed flips: exactly the one predicted XPASS. Split outputs
+  verified: 200 events across 2 files, read clean by the Java canon.
+- Commit: recorded below at commit time.
+- Risk note: the multithreaded-compression path still releases the
+  ring item exactly as before; only the no-ring path changes, and its
+  old behavior was a guaranteed segfault.

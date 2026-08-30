@@ -141,6 +141,9 @@ Libraries are never fixed in this phase.
 
 ## F10 — C++: EventWriter file splitting segfaults in the async FileCloser
 
+- Status: FIXED in PHASE1 (two null-deref sites on the no-ring split
+  path; see space-evio-lib/reports/phase1_fixes.md).
+
 - Library: C++ (src/libsrc++/FileWritingSupport.h:171,
   RecordRingItem.cpp:162).
 - Severity: high — any file-splitting EventWriter run crashes the whole

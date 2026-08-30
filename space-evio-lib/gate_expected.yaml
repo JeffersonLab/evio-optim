@@ -584,9 +584,7 @@ entries:
   - id: "ctest/append mode extends a v6 file without touching prior events"
     verdict: PASS
   - id: "ctest/file splitting completes without crashing the process"
-    verdict: XFAIL
-    finding: F10
-    signature: 5cb8326c035ccd76
+    verdict: PASS
   - id: "ctest/zero-event EventWriter leaves a readable empty file"
     verdict: XFAIL
     finding: F17
