@@ -52,3 +52,16 @@ live on evio branch `ai/phase1-tests`, one finding per commit.
   the fix. Observed: exactly that flip; gate GREEN (269 entries);
   Java golden regeneration 23/23; probes: basic_le 1/1 (was C++ 1,
   Java 2), manyrec_le 9/9, v4_le 1/1.
+
+## F22 + F27 — misaligned loads/stores in composite swap and ByteBuffer
+
+- F22: CompositeData::swapData swapped packed items through
+  reinterpret-cast typed pointers (UB off 4/2-byte alignment). All
+  seven sites (three element loops, four N-from-data reads) now use
+  fixed-size memcpy helpers. Commit 2accb24d.
+- F27 (new): ByteBuffer's absolute read template did a typed load;
+  now memcpy like its write templates. Commit b2819b99.
+- Evidence: UBSAN misaligned-address reports 16 before (14 composite,
+  2 ByteBuffer), 0 after; suite verdicts unchanged (the 2 raw fails
+  are the pinned F12/F19 XFAILs); quick gate GREEN. No ledger flips
+  predicted or observed.

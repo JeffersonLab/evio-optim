@@ -1,4 +1,4 @@
-# Findings index — F1–F26
+# Findings index — F1–F27
 
 One line per finding, status first. Full entries with reproducers:
 F1–F14 in reports/phase0_findings.md, F15–F26 in
@@ -36,7 +36,8 @@ Status legend:
 | OPEN, BLOCKING(PHASE3 compact-path work) | F19 | file-backed EvioCompactReader::getEvent always throws | C++ | Q6 (mmap design choice) |
 | FIXED | F20 | getNumEventsRemaining off by one before the first read — fixed in both libraries | both | 35e61380 |
 | FIXED | F21 | unsupported-codec read overreads the heap (ASAN; extends F12) | C++ | 7bf3e5ac (with F12) |
-| OPEN | F22 | composite swap does misaligned 64/32-bit loads (UB; x86-benign) | C++ | defer; PHASE3 touches that path |
+| FIXED | F22 | composite swap does misaligned 64/32-bit loads (UB; x86-benign) | C++ | 2accb24d |
+| FIXED | F27 | ByteBuffer absolute read template does misaligned typed loads (UB) | C++ | b2819b99 |
 | FIXED | F23 | Util::toIntArray underflows for inputs < 4 bytes (reader crash on empty trailer index) | C++ | 98a4b844 |
 | OPEN, BLOCKING(PHASE3 MT track) | F24 | "synced" EvioReader not synchronized on v6 — wrong event counts under contention | C++ | Q9 (races baselined in tsan_baseline.txt) |
 | OPEN, BLOCKING(PHASE3 MT track) | F25 | writer shutdown race in RecordSupply::errorAlert | C++ | Q9 |

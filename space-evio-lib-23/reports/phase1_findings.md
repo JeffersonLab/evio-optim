@@ -200,3 +200,14 @@ Each entry: what was observed, a minimal reproducer, severity, status.
 - Reproducer: ASAN build, run "buffer-backed compact reader agrees
   with the file readers".
 - Status: FIXED in PHASE1 (both overloads return by value).
+
+## F27 — ByteBuffer absolute read template does misaligned typed loads
+
+- Observed (UBSAN, during the F22 fix): ByteBuffer.h:227 —
+  `return *((T *) &buf[index + off])` loads double and int at offsets
+  with no alignment guarantee for T. The write templates already use
+  memcpy; only the read side was a typed load.
+- Severity: low on x86 (works), real breakage on strict-alignment
+  platforms; the read template is on the hot path of every getter.
+- Status: FIXED in the campaign (memcpy read, commit b2819b99);
+  verdicts unchanged, quick gate GREEN.
