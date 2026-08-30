@@ -5,6 +5,9 @@ Libraries are never fixed in this phase.
 
 ## F1 — Java: CompositeData write path crashes on single-element parenthesized formats
 
+- Status: FIXED in PHASE1 (sentinel bounded by the item list; see
+  space-evio-lib/reports/phase1_fixes.md).
+
 - Library: Java (jevio 6.2.0 jar AND current main source).
 - Severity: medium — any composite built through `CompositeData.Data`
   with a format like `n(S)` or `m(C)` cannot be written.
@@ -137,6 +140,9 @@ Libraries are never fixed in this phase.
 
 ## F9 — Java: EventWriter.close() NPEs when no event was ever written to a file
 
+- Status: FIXED in PHASE1 (deferred file creation performed in
+  close(); see space-evio-lib/reports/phase1_fixes.md).
+
 - Library: Java (EventWriterUnsync.writeTrailerToFile:4694 via close:2334).
 - Severity: medium — a zero-event file cannot be produced through the
   file-target EventWriter; close() throws
@@ -218,6 +224,9 @@ Libraries are never fixed in this phase.
   version ≥ 4 (v1-3 has no first-event concept).
 
 ## F14 — Java: Evio6Converter is not a faithful container converter
+
+- Status: FIXED in PHASE1 (loop bounds + full-event serialization via
+  parseNextEvent; see space-evio-lib/reports/phase1_fixes.md).
 
 - Library: Java (src/main/java/org/jlab/coda/hipo/Evio6Converter.java).
 - Severity: high for anyone using it as a converter.

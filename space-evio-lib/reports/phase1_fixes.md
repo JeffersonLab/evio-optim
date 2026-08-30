@@ -288,3 +288,56 @@ re-run must show exactly the predicted flips.
   suite commit — without it the branch could not build the suite).
 - Risk note: eviocopy the TOOL still builds and installs; only its
   accidental presence inside the library changes.
+
+## F1 — Java composite write crash on single-element parenthesized formats
+
+- Verdict: FIXED (commit 774a2b77)
+- Root cause / fix: dataToRawBytes' end-of-format sentinel (999999999)
+  fed unbounded write loops that walk the item list; the sentinel now
+  resolves to the remaining item count ("repeat until data exhausted",
+  as the read path already behaves).
+- Predicted flips: none in the ledger (the golden set carries the
+  PHASE0 workaround formats); observed: none — Java golden cases
+  regenerate byte-identically (23/23), full quick gate GREEN with the
+  rebuilt jar as the ruler.
+- Risk note: multi-element groups never took the branch; only formerly
+  crashing formats change behavior.
+
+## F9 — Java EventWriter.close() NPE on zero-event files
+
+- Verdict: FIXED (commit 2c4a2ace)
+- Root cause / fix: mirror of C++ F17 — lazy file creation never ran,
+  the trailer write dereferenced a null channel. close() performs the
+  deferred creation; artifact verified (112-byte file, 0 events read
+  back).
+- Predicted flips: none (golden zeroev stays the hipo-Writer artifact,
+  append-only rule); observed: none.
+- Risk note: only the never-written path changes.
+
+## F14 — Evio6Converter drops the last event and strips bank headers
+
+- Verdict: FIXED
+- Justification (last on the list by design): nothing downstream
+  depends on it — PHASE0 wrote its own converter — but anyone using
+  the class gets structurally different files.
+- Root cause / fix: both convert() variants loop `i = 1; i < nevents`
+  — off by one against the 1-based compact reader (drops the LAST
+  event) and against the 0-based sequential count (drops one event);
+  the CLI variant additionally writes event.getRawBytes(), the data
+  region WITHOUT the bank header. Fixed bounds; the CLI variant
+  serializes the full event (header + data) via BaseStructure.write.
+- Predicted flips: none in the ledger (no cell uses Evio6Converter —
+  the cross-conversion validation uses JavaCrossConvert for exactly
+  this reason); verification: a conversion of the golden basic_le
+  yields the source CONTENT digest.
+- Verification: CLI conversion of golden basic_le now yields 18/18
+  events and the exact source CONTENT digest; Java golden set still
+  regenerates byte-identically; quick gate GREEN with the rebuilt jar.
+  Serialization follows the proven allocate/write/flip/addEvent(
+  ByteBuffer) pattern — a first attempt via addEvent(byte[]) produced
+  zeroed container payloads (unverified WriterMT observation, noted
+  for upstream). The 3-arg convert() variant's off-by-one fix (compact
+  reader is 1-based) is mechanical and untested — no caller exists.
+- Commit: recorded below at commit time.
+- Risk note: output files change for every user of this class — that
+  is the point; the old output lost data.
