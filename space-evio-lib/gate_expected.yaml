@@ -561,3 +561,27 @@ entries:
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00003.v6.lz4"
     verdict: PASS
     tier: full
+  - id: "ctest/v6 LE file round-trips every leaf type through EventWriter/EvioReader"
+    verdict: PASS
+  - id: "ctest/v6 LE double bank getter returns the written bit patterns"
+    verdict: XFAIL
+    finding: F18
+    signature: b3963d76a2d69185
+  - id: "ctest/v6 BE file round-trips integer/string/composite types"
+    verdict: PASS
+  - id: "ctest/v6 BE file round-trips float/double bit patterns"
+    verdict: XFAIL
+    finding: F2
+    signature: 1f6e00c516e70402
+  - id: "ctest/v4 file round-trips every leaf type through EventWriterV4/EvioReader"
+    verdict: PASS
+  - id: "ctest/v4 double bank getter returns the written bit patterns"
+    verdict: XFAIL
+    finding: F18
+    signature: ed43f5038d185c06
+  - id: "ctest/buffer-target EventWriter round-trips through EvioReader(buffer)"
+    verdict: PASS
+  - id: "ctest/buffer-target double bank getter returns the written bit patterns"
+    verdict: XFAIL
+    finding: F18
+    signature: 323260b87676c3a2

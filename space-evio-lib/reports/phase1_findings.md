@@ -61,3 +61,27 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   EventWriter open/close pair with no events.
 - Status: OPEN (item 6 candidate alongside F9 — the zero-event contract
   should be pinned by one test per writer).
+
+## F18 — getDoubleData decodes double banks as float arrays (every byte order)
+
+- Observed: EvioReader on a little-endian file written by the same
+  process — raw bytes verified correct on disk — returns corrupted
+  values from getDoubleData: the getter reads the raw bytes through a
+  `float*` and widens each 4-byte float to double
+  (BaseStructure.cpp:1926 `auto pFlt = reinterpret_cast<float *>(...)`,
+  then `double dat = *(pFlt++)` — advances 4 bytes per element, covers
+  only the first half of the bank). Example: written bits
+  {0, 0x8000000000000000, 0x7ff8000000000000, ...} read back as
+  {0, 0, 0, 0x8000000000000000, ...}.
+- Distinct from F2 (the SWAP_32/SWAP_64 value-conversion on opposite-
+  order files, which also afflicts these getters): F18 corrupts
+  SAME-order reads. PHASE0 missed it because the canon tool decoded
+  floats and doubles from getRawBytes to work around F2 and never
+  exercised the getter on a same-order file.
+- Severity: high — silent data corruption through a public getter on
+  the common path (LE file, LE host).
+- Reproducer: write a DOUBLE64 bank with EventWriter, read with
+  EvioReader, compare getDoubleData bit patterns
+  (test "double bank getter returns the written bit patterns").
+- Status: OPEN (item 6: fix alongside F2 — the two getters need a
+  double*/bit-pattern-swap rewrite; predicted flips recorded per fix).

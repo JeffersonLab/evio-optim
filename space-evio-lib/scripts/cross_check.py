@@ -50,6 +50,7 @@ def signature(text):
     normalized before hashing so a moved file or new pointer value does
     not read as a behavior change."""
     norm = re.sub(r"0x[0-9a-fA-F]+", "0xADDR", text)
+    norm = re.sub(r":\d+", ":LINE", norm)
     norm = re.sub(r"(/[\w.+-]+)+", "/PATH", norm)
     norm = re.sub(r"\s+", " ", norm).strip()
     return hashlib.sha256(norm.encode()).hexdigest()[:16]
