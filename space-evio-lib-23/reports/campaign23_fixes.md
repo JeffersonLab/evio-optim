@@ -21,3 +21,16 @@ live on evio branch `ai/phase1-tests`, one finding per commit.
   Java golden cases byte-identical 23/23 with the rebuilt jar, JVM
   check on golden basic_le: remaining 18 before the first read (was
   19), 17 after one read. Fix commit 35e61380, jar rebuild e8be4004.
+
+## F3 — v4 sequential getBlockCount returns 0
+
+- Root cause: the C++ port declared blockCount uint32_t (Java: int,
+  sentinel -1) and reset it to 0 — the `blockCount < 0` estimation
+  branch for sequential reads was dead code, so every sequential v4
+  file read reported 0 blocks.
+- Fix: int32_t with the -1 sentinel, faithful to Java; the estimation
+  branch (fileBytes/firstBlockSize) now runs; the event-position table
+  clears the sentinel before counting. Commit 3926960b.
+- Predicted flips: exactly one — `ctest/v4 getBlockCount reports the
+  physical block count` XFAIL→PASS. Observed: exactly that; quick gate
+  GREEN. golden v4_le: C++ now 1 (was 0), Java 1 — agreement restored.

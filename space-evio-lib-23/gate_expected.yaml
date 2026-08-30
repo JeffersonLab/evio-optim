@@ -592,9 +592,7 @@ entries:
   - id: "ctest/v4 metadata: version and event count"
     verdict: PASS
   - id: "ctest/v4 getBlockCount reports the physical block count"
-    verdict: XFAIL
-    finding: F3
-    signature: 5f7e152fe575b86b
+    verdict: PASS
   - id: "ctest/v1-3 metadata calls do not crash"
     verdict: PASS
   - id: "ctest/getNumEventsRemaining matches the event count"
