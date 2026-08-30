@@ -633,3 +633,59 @@ date,label,bench,workload,threads,cache_state,wall_s,spread,MBps,events_s,bytes_
 2026-08-30T21:05:36,p4v1ctl,read_view,w-sro-full,1,cold,10.2732,0.0091,1513.6,8448.6,15549210152,15550062464,true,99f2e14b,,RelWithDebInfo,p4v1 control|-
 2026-08-30T21:05:43,p4v1ctl,read_view,w-sro-full,1,hot,1.1698,0.1183,13291.7,74192.6,15549210152,15550062464,true,99f2e14b,,RelWithDebInfo,p4v1 control|-
 2026-08-30T21:06:26,p4v1ctl,read_raw,w-sro-full,1,cold,10.2630,0.0115,1515.1,8457.0,15549210152,15550062464,true,99f2e14b,,RelWithDebInfo,p4v1 control|-
+2026-08-30T21:18:03,p4v2x,read_raw,w-sro-quick,1,hot,0.0715,0.2445,7503.4,41942.8,536689408,536702672,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:05,p4v2x,read_parse,w-sro-quick,1,hot,0.3991,0.0182,1344.6,7516.0,536689408,536702672,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:06,p4v2x,read_compact,w-sro-quick,1,hot,0.0066,0.2628,81464.7,455373.4,536689408,536702672,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:06,p4v2x,read_raw,w-small-quick,1,hot,0.0737,0.1612,5428.8,3116025.6,400003816,400923956,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:08,p4v2x,read_parse,w-small-quick,1,hot,0.3221,0.0230,1241.7,712709.2,400003816,400923956,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:09,p4v2x,read_compact,w-small-quick,1,hot,0.1009,0.0516,3964.4,2275493.3,400003816,400923956,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:10,p4v2x,read_raw,w-sro-quick-lz4,1,hot,0.2061,0.1185,2604.4,14557.9,536689408,412800216,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:13,p4v2x,read_parse,w-sro-quick-lz4,1,hot,0.4425,0.0459,1213.0,6780.2,536689408,412800216,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:14,p4v2x,read_raw,w-small-quick-lz4,1,hot,0.1542,0.1100,2594.9,1489416.2,400003816,371351272,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:17,p4v2x,read_parse,w-small-quick-lz4,1,hot,0.3619,0.0248,1105.3,634398.1,400003816,371351272,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:17,p4v2x,read_view,w-sro-quick,1,hot,0.0566,0.1435,9480.8,52996.0,536689408,536702672,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:18,p4v2x,read_view,w-small-quick,1,hot,0.0387,0.2321,10328.3,5928245.0,400003816,400923956,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:19,p4v2x,read_view,w-sro-quick-lz4,1,hot,0.1884,0.0466,2848.3,15921.7,536689408,412800216,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:20,p4v2x,read_view,w-small-quick-lz4,1,hot,0.1441,0.0234,2775.9,1593314.3,400003816,371351272,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:18:36,p4v2x,scan_select,w-sro-quick,1,hot,2.5249,0.0073,233.9,1188.2,590441524,536702672,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|select_every=10
+2026-08-30T21:18:40,p4v2x,scan_select,w-small-quick,1,hot,0.5536,0.0299,798.3,414703.1,441964052,400923956,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|select_every=10
+2026-08-30T21:18:44,p4v2x,write,w-sro-quick,0,hot,0.2279,0.3949,2355.2,13165.1,536689408,536702672,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=2733.1;later_cycle_MBps=0.0
+2026-08-30T21:18:49,p4v2x,write,w-sro-quick,2,hot,0.5503,0.0291,975.3,5451.6,536689408,412811164,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1279.9;later_cycle_MBps=0.0
+2026-08-30T21:18:53,p4v2x,copy,w-sro-quick,1,hot,0.6098,0.0661,880.0,4919.3,536689408,536702672,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|codec=none
+2026-08-30T21:18:57,p4v2x,write,w-small-quick,0,hot,0.2185,0.2231,1830.8,1050874.2,400003816,400923780,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2574.4;later_cycle_MBps=0.0
+2026-08-30T21:19:01,p4v2x,write,w-small-quick,2,hot,0.3010,0.1754,1329.1,762885.6,400003816,371376104,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=1643.6;later_cycle_MBps=0.0
+2026-08-30T21:19:04,p4v2x,copy,w-small-quick,1,hot,0.4765,0.0182,839.5,481853.5,400003816,400923956,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|codec=none
+2026-08-30T21:19:20,p4v2x,read_view,w-sro-full,1,cold,3.6670,0.0241,4240.3,23668.8,15549210152,15550062464,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:19:36,p4v2x,read_view,w-sro-full,1,hot,1.2610,0.1005,12330.9,68829.7,15549210152,15550062464,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:19:53,p4v2x,read_view,w-sro-full-lz4,1,cold,4.0354,0.1005,3853.2,21508.0,15549210152,11962785708,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:20:16,p4v2x,read_raw,w-sro-full,1,cold,5.6689,0.1228,2742.9,15310.4,15549210152,15550062464,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:20:34,p4v2x,read_raw,w-sro-full,1,hot,1.2452,0.0594,12487.4,69703.5,15549210152,15550062464,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:21:20,p4v2x,read_parse,w-sro-full,1,cold,10.7412,0.0692,1447.6,8080.5,15549210152,15550062464,true,5c6791a7,7b8590c38c3e,RelWithDebInfo,p4v2 record pipeline|-
+2026-08-30T21:21:34,p4v2ctl,read_raw,w-sro-quick,1,hot,0.0836,0.2316,6419.6,35884.3,536689408,536702672,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:36,p4v2ctl,read_parse,w-sro-quick,1,hot,0.4179,0.0740,1284.1,7177.9,536689408,536702672,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:37,p4v2ctl,read_compact,w-sro-quick,1,hot,0.0078,0.2680,68368.1,382165.6,536689408,536702672,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:37,p4v2ctl,read_raw,w-small-quick,1,hot,0.0718,0.0880,5570.1,3197123.1,400003816,400923956,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:39,p4v2ctl,read_parse,w-small-quick,1,hot,0.3292,0.0521,1215.1,697428.9,400003816,400923956,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:40,p4v2ctl,read_compact,w-small-quick,1,hot,0.0996,0.0481,4016.2,2305240.1,400003816,400923956,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:42,p4v2ctl,read_raw,w-sro-quick-lz4,1,hot,0.2282,0.0570,2352.1,13147.6,536689408,412800216,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:44,p4v2ctl,read_parse,w-sro-quick-lz4,1,hot,0.4193,0.0346,1280.1,7155.3,536689408,412800216,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:45,p4v2ctl,read_raw,w-small-quick-lz4,1,hot,0.1408,0.0657,2840.5,1630380.0,400003816,371351272,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:48,p4v2ctl,read_parse,w-small-quick-lz4,1,hot,0.3402,0.0330,1175.8,674860.6,400003816,371351272,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:48,p4v2ctl,read_view,w-sro-quick,1,hot,0.0691,0.1662,7770.7,43436.7,536689408,536702672,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:49,p4v2ctl,read_view,w-small-quick,1,hot,0.0434,0.0306,9210.9,5286918.3,400003816,400923956,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:50,p4v2ctl,read_view,w-sro-quick-lz4,1,hot,0.2267,0.0387,2367.3,13232.6,536689408,412800216,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:21:51,p4v2ctl,read_view,w-small-quick-lz4,1,hot,0.1525,0.1503,2622.6,1505343.6,400003816,371351272,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:22:07,p4v2ctl,scan_select,w-sro-quick,1,hot,2.4811,0.0139,238.0,1209.1,590441524,536702672,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|select_every=10
+2026-08-30T21:22:11,p4v2ctl,scan_select,w-small-quick,1,hot,0.5473,0.0361,807.6,419517.1,441964052,400923956,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|select_every=10
+2026-08-30T21:22:16,p4v2ctl,write,w-sro-quick,0,hot,0.2295,0.2364,2338.3,13070.8,536689408,536702672,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=3425.8;later_cycle_MBps=0.0
+2026-08-30T21:22:22,p4v2ctl,write,w-sro-quick,2,hot,0.5449,0.0322,985.0,5506.1,536689408,412811164,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1284.3;later_cycle_MBps=0.0
+2026-08-30T21:22:26,p4v2ctl,copy,w-sro-quick,1,hot,0.6036,0.0753,889.2,4970.6,536689408,536702672,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|codec=none
+2026-08-30T21:22:29,p4v2ctl,write,w-small-quick,0,hot,0.1945,0.1712,2056.9,1180607.0,400003816,400923780,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2379.3;later_cycle_MBps=0.0
+2026-08-30T21:22:34,p4v2ctl,write,w-small-quick,2,hot,0.2954,0.1542,1354.0,777176.4,400003816,371376104,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=1772.9;later_cycle_MBps=0.0
+2026-08-30T21:22:37,p4v2ctl,copy,w-small-quick,1,hot,0.5118,0.0933,781.6,448633.7,400003816,400923956,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|codec=none
+2026-08-30T21:23:22,p4v2ctl,read_view,w-sro-full,1,cold,10.7018,0.0068,1453.0,8110.2,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:23:29,p4v2ctl,read_view,w-sro-full,1,hot,1.3778,0.0275,11285.7,62995.4,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:24:11,p4v2ctl,read_view,w-sro-full-lz4,1,cold,10.1352,0.0010,1534.2,8563.6,15549210152,11962785708,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:24:56,p4v2ctl,read_raw,w-sro-full,1,cold,10.8416,0.0132,1434.2,8005.7,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:25:04,p4v2ctl,read_raw,w-sro-full,1,hot,1.6556,0.0118,9392.0,52425.3,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:26:29,p4v2ctl,read_parse,w-sro-full,1,cold,20.7563,0.0248,749.1,4181.6,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-

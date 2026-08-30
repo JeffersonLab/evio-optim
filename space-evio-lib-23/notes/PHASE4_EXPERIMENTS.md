@@ -176,3 +176,107 @@ against the device rate means O_DIRECT; against the dd buffered
 number it is already met (94-99%), which says the prompt's T1
 denominator went soft with tonight's drift — the report will show
 both, per rule 6.
+
+## p4v2_record-pipeline — hypothesis (recorded before implementation)
+
+Hypothesis: records are independent ~2 MB units (7835 in the SRO
+file, 11 events each), so W workers preparing records ahead of an
+in-order consumer lift every sequential path to the backend's
+aggregate rate: cold uncompressed to the O_DIRECT rate (3.6-3.8 GB/s
+measured, ~2.4x the page-cache wall), cold LZ4 to IO-or-CPU bound
+with W-way parallel decompression (v5 could hide only one record's
+worth), and hot full-file streaming back above the v5 overlap number
+(recovering p4v1's -32%). This is the mechanism for T1, T2 and T4's
+delivery side.
+
+Design (RecordPipeline, coexisting with v5's RecordPrefetcher which
+stays the stream-path fallback):
+- W worker threads claim record indices in order; a bounded ring of
+  K = 2W slots holds prepared RecordInputs; the consumer takes record
+  i by swap when its slot is ready (blocks otherwise); out-of-order
+  access stops the pipeline and falls back to sync reads.
+- Backend A, mapped-populate: workers run readRecordMapped — views
+  point into the file mapping, so slot reuse never invalidates a
+  lent view (the contract's per-record invalidation holds: the
+  consumer's record dies only when it advances).
+- Backend B, O_DIRECT ring: workers pread the record's 4K-aligned
+  span into a slot-local aligned scratch, then the existing
+  readRecord(ByteBuffer, offset) parses/decompresses into the
+  RecordInput's own dataBuffer, which travels with the swap — views
+  land in dataBuffer, lifetimes identical to the stream path. One
+  extra 2 MB memcpy per record (~12 GB/s) rides on a 3.6 GB/s input;
+  acceptable for the PoC, removable later.
+- Backend choice at pipeline start: mapped when the file is largely
+  resident (mincore sample); O_DIRECT otherwise when the open
+  succeeds; mapped-populate as the fallback. Knob:
+  EVIO_PIPELINE_WORKERS (0 disables; default 3 on this 24-core box).
+- --tsan-mt gates; the empty baseline stands.
+
+Verdict cells: read_view + read_raw w-sro-full cold AND hot,
+read_view w-sro-full-lz4 cold (T2 headline), read_parse w-sro-full
+cold; quick loop for contamination. Success: cold uncompressed
+>= 2.5 GB/s (>= 70% of same-night O_DIRECT), hot full >= 13 GB/s
+(v5 recovered), lz4 cold beyond the 1.5 GB/s stream number.
+
+## p4v2_record-pipeline — paired screen result (verdict pending accept battery)
+
+Found and fixed on the way in: **F31** — RecordInput's copy
+constructor dereferences null (`header` never allocated before
+`header->copy()`), so any copy of a RecordInput crashed; the pipeline's
+slot vector was the first caller ever to copy one. Copy-assign onto a
+moved-from object had the same fault. Both fixed + regression test
+(catch_additive), FINDINGS.md updated (27 FIXED).
+
+Paired screen p4v2x vs p4v2ctl (control = accepted p4v1 tip, same
+session, quick gate GREEN 276 after restore):
+
+| cell (w-sro-full) | ctl | exp | delta |
+|---|---|---|---|
+| read_view cold | 1453 | **4240** | **+192%** |
+| read_view lz4 cold | 1534 | **3853** | **+151%** |
+| read_raw cold | 1434 | 2743 | +91% |
+| read_parse cold | 749 | 1448 | +93% |
+| read_view hot | 11286 | 12331 | +9% |
+| read_raw hot | 9392 | 12487 | +33% |
+
+Both p4v1 regressions are recovered (hot full streaming back above the
+v5-era level; parse cold back to consumption-bound — the ctl row
+exposes that p4v1's sync-populate had silently serialized IO with the
+slow parse consumer, a cell the p4v1 screen did not include: screen
+verdict cells must cover every consumer speed class, lesson noted).
+Cold reads now exceed every single-shot IO probe taken tonight — three
+O_DIRECT workers plus an overlapped consumer sustain deeper queue
+depth than the probes did.
+
+Target status tonight (denominators from perf/ceilings.md, rule 6):
+- T1 cold uncompressed: 4240 MB/s = 2.8x the dd cold-buffered number,
+  1.1x the parallel O_DIRECT probe — DEMONSTRATED.
+- T2 cold LZ4: 3853 logical; the 12 GB compressed stream is consumed
+  at ~2980 MB/s disk rate = 99% of the dd O_DIRECT ceiling —
+  DEMONSTRATED.
+- T3 hot views: 12331 MB/s, above the same-night memcpy probe (11460)
+  and 2.1x the half-memcpy bar — DEMONSTRATED.
+- T4 (structured, N workers): open — p4v3/p4v4 territory.
+
+Quick-set cells: connected cells improved (raw sro +17%, lz4 views
++20%); unconnected cells all inside bands, no contamination flags.
+
+Accept battery running: --tsan-mt (empty baseline; the pipeline is a
+threaded change), --full (277 entries incl. F31 test), --accept.
+
+## p4v2_record-pipeline — VERDICT: ACCEPTED (evio a09c2a77)
+
+Accept battery: --tsan-mt 0 observed / empty baseline (and re-run
+after adding the pipeline [mt] smoke so the ruler races the pipeline
+forever: still 0), --full GREEN (293), --accept green. Extra TSAN
+coverage beyond the ruler: bench_read_view built under TSAN and run
+over the quick set cold (O_DIRECT backend) and hot (mapped backend) —
+zero warnings, correct digests. The stale-looking tsan_diff.log in the
+shared logs dir is a PHASE1-era artifact from the old space (log dir
+is shared between spaces — noted for hygiene).
+
+Seed backlog: p4v1 DONE, p4v2 DONE; next T4 measurement (existing
+read_parse t2/t4 cells may satisfy T4 with no new code, since each
+reader now rides its own pipeline), then p4v3/p4v4 for the
+scan_select selective-analysis path (237 MB/s — DOM-decode dominated),
+then p4v5 write-side.

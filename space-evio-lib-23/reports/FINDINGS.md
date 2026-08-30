@@ -45,8 +45,14 @@ Status legend:
 | FIXED | F24 | "synced" EvioReader not synchronized (no-op lock guards, v4 and v6) | C++ | 1658b608 |
 | FIXED | F25 | writer shutdown race in RecordSupply::errorAlert (disruptor alert flag) | C++ | e23c0968 |
 | FIXED | F26 | extractEventNode returns a reference to a local (stack-use-after-return on the buffer-scan path) | C++ | 6b0237fc |
+| FIXED | F31 | RecordInput copy ctor dereferences null header (crash on any copy); copy-assign onto a moved-from object same | C++ | p4v2 commit (PHASE4) |
 
-Counts: 26 FIXED, 2 RESOLVED (F8, F16), 2 WON'T FIX (F6/F7 —
+Counts: 27 FIXED, 2 RESOLVED (F8, F16), 2 WON'T FIX (F6/F7 —
 off-branch tools), 0 OPEN. The 2026-08-30 campaign (D19) fixed F3,
 F4, F19, F20, F22, F24, F25 and the newly found F27, F28, F29; F16 is
 RESOLVED by the pinned lint L39. Nothing blocks PHASE2 or PHASE3.
+F31 was found (by crashing on it) and fixed during PHASE4's p4v2:
+RecordInput's copy constructor never allocates `header` before calling
+header->copy() — any copy of a RecordInput faulted; the copy-assign
+operator has the same hazard when the target was moved from. Both now
+allocate the header first; regression test in catch_additive.

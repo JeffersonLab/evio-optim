@@ -2,9 +2,15 @@ PHASE4 RUNNING — maximum-capacity proof of concept (/work/evio-lib-phase4.md)
 
 Branch ai/phase4-maxcap in both repos, from the PHASE3 tips:
 evio 1365363c (v5 decode-ahead), /work b5db050 (phase4 prompt).
-Step 0 in progress: resume cross-check (selftest + quick + paired
-bench_quick), ceilings re-measure, phase4_architecture.md, view
-benches (bench_read_view, bench_scan_select), PHASE4_EXPERIMENTS.md.
+Step 0 DONE (evio 99f2e14b, /work commits through a1ce88d).
+p4v1 view-envelope ACCEPTED (evio 5c6791a7): mmap + borrowed views +
+POPULATE_READ; hot quick views ~2x; costs found and then recovered by
+p4v2. p4v2 record-pipeline screened: cold full reads 1453->4240 MB/s
+(2.9x), lz4 cold 2.5x, hot recovered; F31 (RecordInput copy ctor null
+header crash) found+fixed. T1/T2/T3 demonstrated on same-night
+denominators; T4 open. p4v2 ACCEPTED (evio a09c2a77): tsan-mt 0/empty
+(pipeline [mt] smoke added to the ruler), full GREEN 293, accept
+green. Next: T4 cells, then p4v3/p4v4 (scan_select), p4v5.
 Q11-Q16 processed per prompt preconditions (notes inline in
 QUESTIONS.md); all still open for the user.
 

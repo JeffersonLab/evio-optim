@@ -12,3 +12,9 @@ entries:
     verdict: PASS
   - id: "ctest/borrowed views within one record coexist until the reader advances"
     verdict: PASS
+  # PHASE4 p4v2 — F31 regression (RecordInput copy ctor null header).
+  - id: "ctest/RecordInput copies never dereference a null header (F31)"
+    verdict: PASS
+  # PHASE4 p4v2 — pipeline MT smoke, races the pipeline in --tsan-mt.
+  - id: "ctest/record pipeline delivers identical bytes to concurrent readers"
+    verdict: PASS
