@@ -115,6 +115,11 @@ Libraries are never fixed in this phase.
 
 ## F8 — C++: EventWriter::writeEvent(shared_ptr<ByteBuffer>) retains the buffer after returning
 
+- Status: RESOLVED in PHASE1 — retention refuted (writeEvent copies
+  synchronously; contract pinned by two tests). The underlying trap is
+  the ByteBuffer wrap constructor's silent delete[] ownership, now
+  documented; see space-evio-lib/reports/phase1_fixes.md.
+
 - Library: C++ (src/libsrc++/EventWriter.cpp).
 - Severity: medium — an API-contract trap, silent memory corruption.
 - Observed: the SRO converter wrapped each event's bytes in a

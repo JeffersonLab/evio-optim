@@ -126,3 +126,25 @@ re-run must show exactly the predicted flips.
 - Commit: recorded below at commit time.
 - Risk note: v4+ behavior untouched; the v1-3 answer (false) matches
   Java on the same file.
+
+## F8 — writeEvent(shared_ptr<ByteBuffer>) "retains the caller's buffer"
+
+- Verdict: RESOLVED — contract pinned, retention theory refuted.
+- Call-site investigation (the user delegated the
+  remove-vs-document choice to the call sites): RecordOutput::addEvent
+  copies the event bytes into the record buffer synchronously inside
+  writeEvent; two tests now PIN the no-retention contract — plain
+  buffer reuse, and the SRO converter's exact pattern (non-owning
+  wraps into a block buffer reused across 200 record flushes, 1000
+  events verified value-exact).
+- The real trap behind PHASE0's converter crash: the
+  ByteBuffer(ptr, len, isMappedMem=false) constructor takes OWNERSHIP
+  and delete[]s the pointer despite its "wrap" doc — an invalid free
+  for stack/interior pointers (reproduced: the first version of the
+  pin test used the default and died SIGABRT in the allocator).
+  Documented in ByteBuffer.cpp; behavior unchanged (a default flip
+  would break callers that rely on the ownership).
+- Predicted flips: the F8 test (redesigned to the correct non-owning
+  pattern) XFAIL -> PASS; no other transitions.
+- Risk note: doc-only library change; the pinned tests hold the
+  contract against regression.

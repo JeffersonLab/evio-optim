@@ -572,9 +572,7 @@ entries:
   - id: "ctest/writeEvent does not retain the caller's ByteBuffer"
     verdict: PASS
   - id: "ctest/writeEvent finishes with non-owning wrapped memory before returning"
-    verdict: XFAIL
-    finding: F8
-    signature: 15edba764da5f3f5
+    verdict: PASS
   - id: "ctest/dictionary content survives a v6 write-read cycle"
     verdict: PASS
   - id: "ctest/dictionary content survives a v4 write-read cycle"
