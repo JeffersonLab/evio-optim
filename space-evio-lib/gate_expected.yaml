@@ -585,3 +585,73 @@ entries:
     verdict: XFAIL
     finding: F18
     signature: 323260b87676c3a2
+  - id: "ctest/LZ4 round-trips the trap set"
+    verdict: PASS
+  - id: "ctest/LZ4-best round-trips the trap set"
+    verdict: PASS
+  - id: "ctest/gzip-compressed v6 file reads back"
+    verdict: XFAIL
+    finding: F12
+    signature: 8122fb5fcd5ae137
+  - id: "ctest/writeEvent does not retain the caller's ByteBuffer"
+    verdict: PASS
+  - id: "ctest/writeEvent finishes with non-owning wrapped memory before returning"
+    verdict: XFAIL
+    finding: F8
+    signature: c77ebca72060fa09
+  - id: "ctest/dictionary content survives a v6 write-read cycle"
+    verdict: PASS
+  - id: "ctest/dictionary content survives a v4 write-read cycle"
+    verdict: PASS
+  - id: "ctest/first event is reported and carries its content"
+    verdict: PASS
+  - id: "ctest/append mode extends a v6 file without touching prior events"
+    verdict: PASS
+  - id: "ctest/file splitting completes without crashing the process"
+    verdict: XFAIL
+    finding: F10
+    signature: 6a0aad789e62ab26
+  - id: "ctest/zero-event EventWriter leaves a readable empty file"
+    verdict: XFAIL
+    finding: F17
+    signature: 78e50ed888d0acc1
+  - id: "ctest/empty file raises a documented error"
+    verdict: PASS
+  - id: "ctest/bad magic word raises a documented error"
+    verdict: PASS
+  - id: "ctest/file truncated mid-header raises a documented error"
+    verdict: PASS
+  - id: "ctest/file truncated mid-record is reported, not crashed on"
+    verdict: PASS
+  - id: "ctest/file truncated mid-event is reported, not crashed on"
+    verdict: PASS
+  - id: "ctest/absurd record length is rejected without crash"
+    verdict: PASS
+  - id: "ctest/absurd event length inside a record is rejected without crash"
+    verdict: PASS
+  - id: "ctest/v6 metadata: version, counts, flags"
+    verdict: PASS
+  - id: "ctest/v4 metadata: version and event count"
+    verdict: PASS
+  - id: "ctest/v4 getBlockCount reports the physical block count"
+    verdict: XFAIL
+    finding: F3
+    signature: 5f7e152fe575b86b
+  - id: "ctest/v1-3 metadata calls do not crash"
+    verdict: XFAIL
+    finding: F13
+    signature: 01bf142bd8d607da
+  - id: "ctest/getNumEventsRemaining matches the event count"
+    verdict: XFAIL
+    finding: F20
+    signature: 5bd0baa6994ff4a7
+  - id: "ctest/three readers agree on event counts for a v6 file"
+    verdict: PASS
+  - id: "ctest/file-backed compact reader serves events"
+    verdict: XFAIL
+    finding: F19
+    signature: 7ad3d4e62f9eb32b
+  - id: "ctest/buffer-backed compact reader agrees with the file readers"
+    verdict: PASS
+  - id: "ctest/sequential and forced-scan record discovery agree"
+    verdict: PASS

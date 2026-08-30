@@ -85,3 +85,27 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   (test "double bank getter returns the written bit patterns").
 - Status: OPEN (item 6: fix alongside F2 — the two getters need a
   double*/bit-pattern-swap rewrite; predicted flips recorded per fix).
+
+## F19 — EvioCompactReader::getEvent unusable on file-backed v6 readers
+
+- Observed: EvioCompactReader opened on a FILE reports getEventCount
+  correctly but every getEvent(n) — any index — throws "index too large
+  or reading from file". The v6 path delegates to Reader::getEventNode,
+  which hard-throws when `fromFile` is set (Reader.cpp:685); its own doc
+  says it should return null when reading a file, so doc and behavior
+  disagree too. The Java EvioCompactReader memory-maps files and serves
+  getEvent — an API parity gap.
+- Severity: medium — a documented public read path is dead for files.
+- Reproducer: write any v6 file; EvioCompactReader(path).getEvent(1) →
+  throw (test "file-backed compact reader serves events").
+- Status: OPEN (item 6 candidate; buffer-backed compact reading works
+  and is tested separately).
+
+## F20 — getNumEventsRemaining over-counts by one on v6 files
+
+- Observed: EvioReader on a fresh 18-event v6 file:
+  getEventCount() == 18, getNumEventsRemaining() == 19.
+- Severity: low — wrong metadata; likely counts the trailer record's
+  slot. Root cause not yet located.
+- Reproducer: test "getNumEventsRemaining matches the event count".
+- Status: OPEN.
