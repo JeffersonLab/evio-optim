@@ -58,3 +58,33 @@ trailer index. See feature_tree.md.
 ## D12 — trailer last-record bit (spec discrepancy 4, found in item 1)
 Record headers use bit 9 for last-record (the UG trailer prose saying
 bit 10 is wrong); file-header bit 10 means trailer-with-index.
+
+## D13 — failure signatures normalize volatile text
+Hashes of failure output drop hex constants, line numbers, paths, the
+Catch2 seed line and signal numbers (crash modes vary between runs —
+observed signal 6 vs 11 for the same heap corruption). Change the
+normalization only with a re-pin of every affected ledger entry in the
+same commit.
+
+## D14 — ledger tiers
+Entries default to the quick tier; `tier: full` marks cells only the
+--full gate runs (the 16 corpus cells). gate_compare.py --tier quick
+skips them; phase1_report.md lists exactly what --quick omits.
+
+## D15 — TSAN comparison is subset-based
+TSAN reports a scheduling-dependent subset of races per run, so
+--tsan-mt fails only on signatures NOT in tsan_baseline.txt (the
+baseline is a union over 6 runs). "No new signatures" is the PHASE3
+contract; a quiet run is green.
+
+## D16 — scheduling-dependent tests are hidden, not ledgered
+A test whose verdict depends on thread scheduling (the shared
+synced-reader case, F24) carries the Catch2 hidden tag: the
+deterministic ledger never gambles, and --tsan-mt still runs it via
+the explicit [mt] tag match.
+
+## D17 — Java-ruler changes need regeneration proof
+Any change to the Java library (the reference) ships only with: a
+pristine-rebuild behavior check, byte-identical regeneration of the
+Java golden cases, and a green quick gate using the rebuilt jar as the
+ruler (applied for F1/F9/F14).

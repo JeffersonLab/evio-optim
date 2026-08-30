@@ -72,3 +72,9 @@ complete; they steer PHASE1/PHASE2 scope.
 - Why it matters: PHASE3's MT track must not ADD signatures; whether these get fixed decides its starting baseline. The synced-reader contract is publicly advertised and broken.
 - Options: A) baseline as-is, fix upstream via the issue drafts (current state); B) attempt the F24 mutex fix in a PHASE1 follow-up run under the test-first protocol; C) declare synced mode unsupported in docs. Recommendation: A — root cause for F24 needs a locking design review, exactly the "least reviewable change" the phase rules warn about.
 - ANSWER:
+
+## Q10 2026-08-30 — Long-tail coverage deferrals: veto any you want tested next run
+- Found: the coverage map (reports/phase1_coverage.md) waives a set of leaves with reason "deferred (Q10)": split-name substitution matrix (leaves 50-54), compressed-region byte-level checks (38), dictionary description/embedding corners (64-67 partially), socket transport (92), error-code taxonomy (96). Every reachable leaf has at least a harness cell or a waiver; these waivers are depth, not absence.
+- Why it matters: the phase rule gives you the veto between runs — anything you name gets a test in a follow-up run before PHASE1.5 moves the net into CI.
+- Options: A) accept the waivers (they carry to PHASE1.5 as-is); B) name specific leaves for a follow-up test batch. Recommendation: A, with leaves 50-54 (split naming) first in line if the splitting feature matters to your DAQ users — its crash fix (F10) makes them testable now.
+- ANSWER:

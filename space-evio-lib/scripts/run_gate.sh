@@ -26,6 +26,16 @@ mkdir -p "$LOGS" "$RESULTS"
 MODE=${1:---quick}
 UV_RUN="uv run --with omegaconf python"
 
+# The frozen net: refuse to run if any ruler file changed outside a
+# recorded decision (item 7). Absent manifest = the net is not frozen
+# yet (PHASE1 in progress) — noted, not fatal.
+if [ -f "$SPACE/net_freeze.manifest" ]; then
+    python3 "$SCRIPTS/net_freeze.py" verify > "$LOGS/net_freeze.log" 2>&1 \
+        || { echo "GATE: NET FREEZE MISMATCH — $LOGS/net_freeze.log"; exit 1; }
+else
+    echo "note: net_freeze.manifest absent — net not frozen yet"
+fi
+
 build() {
     # The exact configure line every phase's gate runs share (ENVIRONMENT.md).
     cmake -S /work/evio -B "$BUILD" -DMAKE_EXAMPLES=1 -DCMAKE_BUILD_TYPE=RelWithDebInfo > "$LOGS/configure.log" 2>&1 \

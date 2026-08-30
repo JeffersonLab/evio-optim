@@ -1,42 +1,25 @@
-PHASE1 IN PROGRESS — the correctness net and the PHASE0 fixes
+PHASE1 DONE — report at space-evio-lib/reports/phase1_report.md
 
-Branches `ai/phase1-tests`: /work from ai/phase0-gold-set @ 2d026ef
-(spec pinned at 27e142f); /work/evio from ai/phase0-gold-set @ f484103c.
+Completed 2026-08-30 on branch `ai/phase1-tests` (/work from
+ai/phase0-gold-set @ 2d026ef; /work/evio tip carries 15 per-finding
+fix commits — cherry-pick table in the report).
 
-User decisions (2026-08-29, recorded in QUESTIONS.md): Q1/Q2 superseded
-by the PHASE1 prompt; Q4 = draft upstream issue texts after fixes; F8
-resolution decided from call sites.
+Done criteria, all met:
+- run_gate.sh --quick / --full GREEN against the frozen ledger
+  (284 entries), --selftest red on all 7 planted faults, --tsan-mt
+  clean against tsan_baseline.txt (8 signatures, no new).
+- Coverage map: 96 leaves, 0 gaps (31 test / 44 harness / 21 waived
+  with finding-or-question numbers; Q10 invites waiver vetoes).
+- Fix ledger reports/phase1_fixes.md: 15 FIXED/RESOLVED, 2 DEFERRED
+  (Q6/Q7), 2 WON'T FIX (Q8 + branch tools), races baselined (Q9).
+- net_freeze.manifest written (34 ruler files) and verified by every
+  gate run; tamper detection proven both directions.
+- Upstream issue drafts: reports/phase1_issue_drafts.md (Q4 answer).
 
-Step 0 DONE (2026-08-29):
-- [x] Phase branches created, starting commits recorded
-- [x] Build + Catch2 v3.7.1 scaffold (evio commit b663a9f5), ctest 2/2
-- [x] Legacy CI programs: builder/compact/simple all run, exit 0,
-      print-only (logs /data/evio-lib/logs/phase1/legacy_*.log)
-- [x] run_gate.sh --quick GREEN end-to-end; two-way diff proven red in
-      both directions; --selftest payload-flip fault caught red
-- [x] Manifests verified: 52/52 files sha256 PASS
-- New finding F15: libevio.so exports main() (eviocopy.c in lib glob)
-
-Gate files: gate_expected.yaml + gate_additive.yaml (ledgers),
-scripts/{run_gate.sh, cross_check.py+yaml, gate_compare.py,
-ctest_collect.py, verify_manifests.py, lint_framing.py,
-gate_selftest/run_selftest.sh}.
-
-Progress (2026-08-30): items 1, 4, 5 DONE — harness (read/write equiv,
-lint, roundtrips, corpus tier: 259 ledger entries, quick GREEN, full
-recorded), 7 negative controls ALL RED. Item 2 core: 37 ctest cases
-(roundtrips per leaf type, dict/first/append/split, metadata, reader
-equivalence, malformed-input child isolation, compression, F8).
-New findings F15-F20 in reports/phase1_findings.md (F18 = getDoubleData
-corrupts on EVERY byte order — float* cast).
-Next: item 6 fixes (F11, F2+F18, F10 first), item 3 MT+sanitizers,
-item 2 long tail, item 7 freeze.
-
-Then: gate skeleton (item 4) → harness (item 1) → core round-trips
-(item 2.1) → negative controls (item 5) → fixes F11/F2/F10 (item 6) →
-MT smoke + sanitizers (item 3) → medium fixes → item 2 long tail →
-freeze (item 7).
-
-Environment: notes/ENVIRONMENT.md (no sudo; JDK tarball in
-/data/evio-lib/tools; builds in /data/evio-lib/build). 24 cores, network
-reachable (Catch2 FetchContent OK), 1.4 TB free on /data.
+Resume pointers for PHASE1.5: branch from this tip; move the ctest
+tier + ledger into CI; Q10 waivers are the depth boundary.
+For PHASE2: F11 fixed — large-file C++ reads benchmarkable; copy the
+freeze mechanism for the perf ruler.
+QUESTIONS.md: Q3, Q5-Q10 open (all plain, none blocking).
+Environment: notes/ENVIRONMENT.md; sanitizer trees in
+/data/evio-lib/build/{asan,tsan}; gradle wrapper builds the jar.

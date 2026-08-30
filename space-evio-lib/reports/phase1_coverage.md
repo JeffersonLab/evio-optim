@@ -42,36 +42,36 @@ question number.
 - **35.** LZ4 fast (1) [v6] — UG p. 79. — tests: LZ4 round-trips the trap set + harness
 - **36.** LZ4 best (2) [v6] — UG p. 79. — tests: LZ4-best round-trips the trap set + harness
 - **37.** gzip (3) [v6] — UG p. 79. — tests: gzip-compressed v6 file reads back + harness
-- **38.** Compressed region = index + user header + events (+pad3); header uncompressed [v — WAIVED — compressed-region layout is validated indirectly (LZ4 round trips + lint arithmetic); direct byte-level check deferred (Q6)
+- **38.** Compressed region = index + user header + events (+pad3); header uncompressed [v — WAIVED — compressed-region layout is validated indirectly (LZ4 round trips + lint arithmetic); direct byte-level check deferred (Q10)
 - **39.** Word 9 uncompressed length vs word 10 CT|compressed length [v6] — discrepancy 1, — harness: lint (framing fields)
 - **40.** Mixed compression across records [v6] — implied by per-record CT field (FG 12);  — WAIVED — mixed compression across records: no writer API emits it; readers covered per-codec
 - **41.** Record length arithmetic when compressed (header + compressed payload incl. pad3 — harness: lint (framing fields)
-- **42.** Multithreaded compression (WriterMT ring); output format-identical [v6] — UG p.  — harness: write-equiv WriterMT
+- **42.** Multithreaded compression (WriterMT ring); output format-identical [v6] — UG p.  — tests: EventWriter with multithreaded compression tells one content story; WriterMT with 1/2/4 compression threads tells one content story + harness
 - **43.** Trailer with index: header type 3, last-record bit, (record length, event count) — harness: read-full golden set; lint (framing fields)
 - **44.** Trailer without index (zeros after magic; example word 6 = 0x30000206) [v6] — UG — harness: read-full golden set
 - **45.** File may end in a plain record instead of a trailer [v6] — UG p. 81 ("can, but d — harness: read-full golden set
-- **46.** Three-tier record discovery: file index → trailer position → sequential scan [v6 — tests: sequential and forced-scan record discovery agree; three readers agree on event counts for a v6 file; v6 file larger than 4 GiB reads to the end + harness
-- **47.** Random access via indexes; sequential fallback [sh] — UG pp. 7, 40. — tests: buffer-backed compact reader agrees with the file readers; file-backed compact reader serves events; three readers agree on event counts for a v6 file + harness
+- **46.** Three-tier record discovery: file index → trailer position → sequential scan [v6 — tests: concurrent readers over separate files agree; sequential and forced-scan record discovery agree; three readers agree on event counts for a v6 file + harness
+- **47.** Random access via indexes; sequential fallback [sh] — UG pp. 7, 40. — tests: buffer-backed compact reader agrees with the file readers; concurrent readers share one synced EvioReader; file-backed compact reader serves events + harness
 - **48.** Append mode to file/buffer [sh] — UG pp. 7 §1.3.10, 36. — tests: append mode extends a v6 file without touching prior events + harness
 - **49.** Splitting at byte threshold split > 0 [sh] — UG pp. 6, 38. — tests: file splitting completes without crashing the process
-- **50.** `$(ENV)` substitution, blank if unset [sh] — UG p. 38. — WAIVED — $(ENV) substitution in split names — deferred to the long tail (Q6)
-- **51.** `%s` → runType [sh] — UG p. 38. — WAIVED — %s runType substitution — deferred (Q6)
+- **50.** `$(ENV)` substitution, blank if unset [sh] — UG p. 38. — WAIVED — $(ENV) substitution in split names — deferred to the long tail (Q10)
+- **51.** `%s` → runType [sh] — UG p. 38. — WAIVED — %s runType substitution — deferred (Q10)
 - **52.** Up to 3 `%d`/`%x` specifiers, auto zero-padding; extra specifiers untouched [sh] — tests: file splitting completes without crashing the process
-- **53.** 8-case substitution algorithm (split × specifier count) [sh] — UG pp. 39–40. — WAIVED — 8-case substitution algorithm — deferred (Q6)
-- **54.** splitNumber + splitIncrement stepping; streamId/streamCount [sh] — UG pp. 38–40. — WAIVED — splitNumber/splitIncrement stepping — deferred (Q6)
+- **53.** 8-case substitution algorithm (split × specifier count) [sh] — UG pp. 39–40. — WAIVED — 8-case substitution algorithm — deferred (Q10)
+- **54.** splitNumber + splitIncrement stepping; streamId/streamCount [sh] — UG pp. 38–40. — WAIVED — splitNumber/splitIncrement stepping — deferred (Q10)
 - **55.** Split number recorded in file header word 2 [v6] — UG p. 74; FG 16. — WAIVED — split number in file header word 2 — checked implicitly when the F10 fix lands
 - **56.** Dictionary + first event replicated into every split [sh] — UG pp. 47, 73 (v4 bi — harness: roundtrip cells (v13->v6, v4->v6, dict, first)
 - **57.** v4 bit 15 streaming-data flag [v4] — UG p. 73; FG 7. — harness: corpus cells (SRO realistic payloads)
 - **58.** Buffer/network output = same container format [sh] — UG p. 6 §1.3.2; FG 18. Note — tests: buffer-backed compact reader agrees with the file readers; buffer-target EventWriter round-trips through EvioReader(buffer); buffer-target double bank getter returns the written bit patterns + harness
 - **59.** dictEntry name/tag/num [sh] — UG p. 92. — tests: dictionary content survives a v4 write-read cycle; dictionary content survives a v6 write-read cycle
-- **60.** Hierarchical bank/leaf → dotted-name flattening; leaf childless [sh] — UG pp. 93 — GAP — no coverage and no waiver
-- **61.** `type` attribute, 16 case-insensitive values [sh] — UG p. 91 (list contains the  — GAP — no coverage and no waiver
-- **62.** Tag ranges (num forbidden); num ranges (require %n) [sh] — UG p. 92. — GAP — no coverage and no waiver
-- **63.** %t/%n substitution; range multiplication [sh] — UG pp. 91–92. — GAP — no coverage and no waiver
+- **60.** Hierarchical bank/leaf → dotted-name flattening; leaf childless [sh] — UG pp. 93 — tests: hierarchical banks flatten to dotted names
+- **61.** `type` attribute, 16 case-insensitive values [sh] — UG p. 91 (list contains the  — tests: type attribute parses case-insensitively
+- **62.** Tag ranges (num forbidden); num ranges (require %n) [sh] — UG p. 92. — tests: tag ranges match any tag inside the range
+- **63.** %t/%n substitution; range multiplication [sh] — UG pp. 91–92. — tests: num ranges substitute %n in the entry name
 - **64.** Duplicates ignored; unique mappings enforced [sh] — UG pp. 92–93. — WAIVED — dictionary duplicate handling — Java-defined behavior; C++ parse covered by dict round trip (Q6)
-- **65.** `<description format=...>` sub-element [sh] — UG p. 94. — WAIVED — <description> sub-element — deferred (Q6)
-- **66.** Matching priority exact → tag-only → tag-range; segments/tagsegments num=0 [sh]  — WAIVED — matching priority exact->tag-only->range — EvioXMLDictionary unit coverage deferred (Q6)
-- **67.** Dictionary embeddable in larger XML; first one wins [sh] — UG p. 95. — WAIVED — dictionary embedded in larger XML — deferred (Q6)
+- **65.** `<description format=...>` sub-element [sh] — UG p. 94. — WAIVED — <description> sub-element — deferred (Q10)
+- **66.** Matching priority exact → tag-only → tag-range; segments/tagsegments num=0 [sh]  — tests: matching priority: exact beats range
+- **67.** Dictionary embeddable in larger XML; first one wins [sh] — UG p. 95. — WAIVED — dictionary embedded in larger XML — deferred (Q10)
 - **68.** Legacy v2/3 xmldumpDictEntry dotted format [legacy] — UG pp. 89–90. — harness: roundtrip cells (v13->v6, v4->v6, dict, first)
 - **69.** BANK 2-word header: length(exclusive) + tag16/pad2/type6/num8 [sh] — UG p. 83; F — tests: EventBuilder round-trips tag/num/type and uint32 values in memory; v6 LE file round-trips every leaf type through EventWriter/EvioReader + harness
 - **70.** SEGMENT 1-word header tag8/pad2/type6/len16 [sh] — UG p. 83; FG 2. — harness: read-full golden set
@@ -96,10 +96,10 @@ question number.
 - **89.** Composite swap driven by parsed format [sh] — UG pp. 86–87. — harness: read-full golden set
 - **90.** 8-word block header incl. Reserved1 = CODA id for ROC Raw [v4] — UG pp. 72–73; F — harness: read-full golden set
 - **91.** Integral events per block; variable sizes; nominal limits; oversized single even — WAIVED — composite swap round trip covered for same-order; opposite-order write blocked by F5 scope in C
-- **92.** v4 bit 8 dictionary-in-first-block, excluded from event count [v4] — UG pp. 72–7 — WAIVED — network/socket transport: no test harness socket peer this phase (Q6)
+- **92.** v4 bit 8 dictionary-in-first-block, excluded from event count [v4] — UG pp. 72–7 — WAIVED — network/socket transport: no test harness socket peer this phase (Q10)
 - **93.** v4 bit 9 last-block flag [v4] — UG p. 73; FG 7. — WAIVED — random access via memory map — EvioCompactReader file path dead (F19); revisit after fix
 - **94.** v4 bits 10–13 event type; bit 14 first event [v4] — UG p. 73; FG 7. — WAIVED — v4 first-event write path — EventWriterV4 has no firstEvent argument (capabilities hole)
 - **95.** v1–3 blocks: fixed 8192-word size, spanning events, Start/End words [legacy] — U — WAIVED — v1-3 write: era closed, no library writes it (matrix hole by design)
-- **96.** EventWriterV4 writes v4 from the v6 library; no compression in v4 [v4] — UG pp.  — WAIVED — documented-error taxonomy: the malformed-input tests pin behavior; full error-code table deferred (Q6)
+- **96.** EventWriterV4 writes v4 from the v6 library; no compression in v4 [v4] — UG pp.  — WAIVED — documented-error taxonomy: the malformed-input tests pin behavior; full error-code table deferred (Q10)
 
-Totals: 96 leaves — 25 test-covered, 45 harness-covered, 22 waived, 4 GAPS.
+Totals: 96 leaves — 31 test-covered, 44 harness-covered, 21 waived, 0 GAPS.
