@@ -18,7 +18,7 @@ Status legend:
 | FIXED | F1 | composite write crashes on single-element parenthesized formats (`n(S)`) | Java | 774a2b77 |
 | FIXED | F2 | getFloatData/getDoubleData corrupt byte-swapped values (value-converting swap) | C++ | 4427a8d7 |
 | FIXED | F3 | getBlockCount returns 0 on v4 reads (sequential path) | C++ | 3926960b |
-| WON'T FIX | F4 | record/block counts disagree across libraries and with the file | all | Q8 |
+| FIXED | F4 | record/block counts disagree across libraries and with the file | all | 91e28490 |
 | FIXED | F5 | in-place composite swap segfaults on multi-element arrays | C | 0b62563c |
 | WON'T FIX | F6 | `evio_check_hallb_sro -o` writes EVIO6, claims EVIO-4 | branch tool | heads-up in issue drafts |
 | WON'T FIX | F7 | Evio6Converter usage text unreachable | branch tool | heads-up in issue drafts |

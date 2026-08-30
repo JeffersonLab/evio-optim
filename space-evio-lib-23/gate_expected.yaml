@@ -608,9 +608,7 @@ entries:
   - id: "ctest/sequential and forced-scan record discovery agree"
     verdict: PASS
   - id: "ctest/record count agrees across scan paths"
-    verdict: XFAIL
-    finding: F4
-    signature: 54f1593d919616f1
+    verdict: PASS
   - id: "ctest/v6 file larger than 4 GiB reads to the end"
     verdict: PASS
   - id: "ctest/hierarchical banks flatten to dotted names"

@@ -34,3 +34,21 @@ live on evio branch `ai/phase1-tests`, one finding per commit.
 - Predicted flips: exactly one — `ctest/v4 getBlockCount reports the
   physical block count` XFAIL→PASS. Observed: exactly that; quick gate
   GREEN. golden v4_le: C++ now 1 (was 0), Java 1 — agreement restored.
+
+## F4 — v6 record counts disagree across scan paths and libraries
+
+- Root causes: (a) forceScanFile stored the trailer in recordPositions
+  while the indexed scan stored data records only, so the same file
+  reported 1 or 2 records by path — and Java always force-scans, so
+  the libraries disagreed; (b) C++ EvioReader's v6 file constructor
+  passed synced into the forceScan parameter, dropping the
+  thread-safety request and tying scan mode to it.
+- Fix: both forceScanFile implementations skip a zero-entry
+  last-record header (the trailer); the ctor wires synced correctly
+  and keeps the indexed scan. Semantic pinned by the Q8 answer:
+  data-bearing records/blocks only. Commit 91e28490, jar c7766428.
+- Test-first: new pin `ctest/record count agrees across scan paths`
+  committed XFAIL (381991d3, signature 54f1593d919616f1), flipped by
+  the fix. Observed: exactly that flip; gate GREEN (269 entries);
+  Java golden regeneration 23/23; probes: basic_le 1/1 (was C++ 1,
+  Java 2), manyrec_le 9/9, v4_le 1/1.
