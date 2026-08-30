@@ -1,4 +1,4 @@
-PHASE3 ACTIVE — optimization loop (PHASE2 DONE: reports/phase2_report.md)
+PHASE3 DONE — report at space-evio-lib-23/reports/phase3_report.md
 
 This space (/work/space-evio-lib-23) carries forward from
 /work/space-evio-lib (the frozen PHASE0/PHASE1 record). User directive
@@ -66,3 +66,11 @@ v5_decode-ahead ACCEPTED: parse lz4 full +39% hot / +81% cold, raw
 uncompressed full hot +47%; -9% pooled on one fast-consumer quick
 cell (in band). v2/v3/v4 REJECTED with recorded ceilings (constants,
 copy elimination, WILLNEED). TSAN empty-baseline clean throughout.
+
+PHASE3 closed 2026-08-30: v1 + v5 ACCEPTED (compressed SRO parse +51%
+hot / +81% cold, hot full raw +84%; every verdict paired per D24/D25),
+v2/v3/v4 REJECTED with recorded ceilings, final matrix + re-measured
+ceilings + final profile recorded, ASK sweep Q14-Q16 written. Program
+state: campaign F1-F30 all closed, PHASE2 instrument frozen, PHASE3
+loop complete. Remaining for the user: answer Q11-Q16, file the
+upstream drafts, cherry-pick per the phase3 report's upstreaming list.

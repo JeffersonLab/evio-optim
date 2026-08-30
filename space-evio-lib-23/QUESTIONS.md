@@ -133,3 +133,21 @@ complete; they steer PHASE1/PHASE2 scope.
 - Why it matters: only for framing claims like "C++ is Nx Java" in the final writeup; PHASE3's loop does not use it.
 - Options: A) skip (current state); B) record one Java read + one write point on the quick sets (~15 min work). Recommendation: A unless the final report should carry the comparison.
 - ANSWER:
+
+## Q14 2026-08-30 — Should decode-ahead (v5) be default-on upstream, and with what knobs?
+- Found: the accepted decode-ahead prefetcher gains +39-81% on compressed sequential parse and +47% on hot uncompressed full reads, but costs fast consumers of small hot compressed files ~9% (t1) and parallel same-host readers ~14-18% at t2/t4 (each reader spawns a prefetch thread; memory bandwidth contention) — all inside the recorded noise bands, all measured paired.
+- Why it matters: as committed it is always-on for sequential file reading. Upstream may prefer a knob (enable/disable, or auto-off when consumption outpaces the worker).
+- Options: A) keep always-on (current, simplest; costs are band-inside); B) add a setter defaulting on; C) default off, opt-in. Recommendation: A for this program's branch, B for the upstream PR.
+- ANSWER:
+
+## Q15 2026-08-30 — Raise the LZ4 acceleration default, make it configurable, or leave it?
+- Found: Compressor.h hardcodes lz4Acceleration = 1; single-threaded LZ4 writes are compression-bound at ~605 MB/s. Higher acceleration trades file size for speed (not measured — a default change alters every user's output ratio).
+- Why it matters: the biggest remaining ST write lever, but it is a user-visible default.
+- Options: A) leave it, note in the PR; B) additive setter, default unchanged; C) raise the default after measuring the ratio cost on real data. Recommendation: B.
+- ANSWER:
+
+## Q16 2026-08-30 — Cold-read gap diagnostic (raw 1.5 GB/s vs 2.9 disk): pursue?
+- Found: cold sequential raw reads reach ~52% of the contemporaneous disk ceiling; WILLNEED prefetch made it WORSE both ways (v4, negative result); v5's worker overlap did not move cold uncompressed raw (+1.8%). The remaining gap is unexplained (candidates: seekg get-area resets, btrfs readahead interaction, allocation on the cold path).
+- Why it matters: ~2x potential on cold uncompressed reads if explained; but two experiments already bounced.
+- Options: A) leave as a documented open item with the evidence; B) fund a dedicated diagnostic session (blktrace-style IO tracing, if the container permits). Recommendation: A now, B if cold throughput matters to production DAQ replay.
+- ANSWER:
