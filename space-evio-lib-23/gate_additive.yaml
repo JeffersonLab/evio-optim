@@ -18,3 +18,6 @@ entries:
   # PHASE4 p4v2 — pipeline MT smoke, races the pipeline in --tsan-mt.
   - id: "ctest/record pipeline delivers identical bytes to concurrent readers"
     verdict: PASS
+  # PHASE4 p4v5 — LZ4 acceleration knob (additive; default bytes unchanged).
+  - id: "ctest/LZ4 acceleration knob trades ratio for speed, content exact"
+    verdict: PASS

@@ -308,3 +308,109 @@ default is Q17 for the user.
 cold / T3 12331 hot views / T4 5037-5655 hot + 5061 cold aggregate).
 Remaining seeds address the realistic selective-analysis pattern
 (scan_select at 237 MB/s) and the write side.
+
+## p4v3_scan-lightweight — hypothesis (recorded before implementation)
+
+Profile (callgrind, bench_scan_select on w-sro-quick, digest off):
+>50% of ALL instructions are vector<shared_ptr<EvioNode>> copying
+(operator= 31%, realloc_insert 21%) plus 13% malloc family. Cause,
+read from the source: EvioNode::scanStructure creates every child via
+createEvioNode(parent) — a FULL node copy including the parent's
+allNodes vector, which at that moment holds every node scanned so far
+in the event. An N-node event therefore does O(N^2) shared_ptr copies
+with atomic refcounts. The copy is dead weight: addChild immediately
+rewires eventNode and every getAllNodes() routes to the event's own
+list (verified on real data: allNodes membership == full recursive
+walk, 13200/13200 nodes, depth 4, on w-sro-quick).
+
+Hypothesis: a lightweight kid factory that inherits only the scan
+context (buffer, recordPos, recordNode, place, scanned, obsolete)
+removes the O(N^2) without changing membership, order, or any digest.
+Expected: scan_select several-fold faster (band 5%); read_compact
+unchanged (its scan is event-shallow... note: getScannedEvent IS the
+scan — w-small-quick read_compact cell should move too); every pinned
+digest byte-identical.
+
+## p4v3_scan-lightweight — paired screen (verdict pending full battery)
+
+| cell (hot) | ctl | exp | delta |
+|---|---|---|---|
+| scan_select w-sro-quick | 236 | **1784** | **7.6x** |
+| scan_select w-sro-full | 106 | **1899** | **17.9x** (161 s -> 9.0 s) |
+| scan_select w-small-quick | 807 | 937 | +16% |
+| read_compact w-small-quick | 3992 | 3804 | -4.7% (unconnected, in band) |
+| read_parse w-sro-quick | 1397 | 1280 | -8.4%, see below |
+
+Every digest byte-identical (scansel + compact pins). The read_parse
+delta slightly exceeds the 6% band but has no causal path (the parse
+tier never calls EvioNode::scanStructure); tonight's readings for
+that cell across all labels span 1280-1397 — both pair members sit at
+the extremes of the evening's ambient scatter. Recorded per rules 3/4:
+watched, not attributed. The O(N^2) grows with event node count, so
+the full-file cell (264 nodes/event avg, depth 4) hurts far more than
+quick — the control's 161 s for one full-file scan pass is the
+number that shows why the compact tier was "fast" only on toy events.
+
+## p4v4_node-alloc — hypothesis (recorded before implementation)
+
+Post-p4v3 profile (callgrind, scan_select w-sro-quick, digest off):
+total Ir fell 4.88G -> 1.45G; the remaining mix is malloc family ~47%,
+memcpy 7%, node construction ~10%. The scan allocates ~800K EvioNodes
+per pass, each costing two heap allocations (shared_ptr(new EvioNode)
+— the private-constructor pattern blocks make_shared) plus vector
+growth in childNodes/allNodes.
+
+Hypothesis: (a) a make_shared enabler inside createEvioNode halves
+the per-node allocation count; (b) reserving the event's allNodes and
+each parent's childNodes to their previous-scan sizes removes the
+realloc churn. Both are internal-only; membership, order and every
+digest stay identical. Expected: scan_select hot +20-40% (band 5%);
+read_compact unchanged-to-better; nothing else connected. The deeper
+"DOM built on the index" redesign stays parked: T-targets are met,
+the profile no longer names the DOM walk as the scan_select wall, and
+its API surface would be the phase's riskiest change for the least
+remaining evidence — revival condition: a consumer workload where
+selected-fraction decode dominates (select_every below ~3).
+
+## p4v4_node-alloc — VERDICT: ACCEPTED (evio 9f8a5b71)
+
+make_shared enabler only (the reserve idea was not needed to clear
+the band): scan_select +7.8%/+6.2% paired, digests identical. Full
+battery deferred to the shared end-of-phase battery (single-factory
+change, digest-proven; noted per D22's spirit — if that battery
+reds, this commit is first suspect after p4v5).
+
+## p4v5_lz4-knob — hypothesis (recorded before implementation)
+
+Single-thread LZ4 writing is compression-bound (~600-1000 MB/s while
+the disk does 3.6 GB/s); Compressor.h hardcodes lz4Acceleration = 1.
+Hypothesis: an additive acceleration knob (setter + env override,
+default 1 — emitted bytes unchanged unless the caller opts in) lets
+single-thread writers trade file size for speed; LZ4's documented ~3%
+speed per level predicts ~1.5-2x at acceleration 8-32 for a
+measurable ratio cost on real SRO payloads. Verdict cells: write
+w-sro-quick t0 lz4 at acceleration {1,4,16} + output bytes_disk for
+the ratio; default-1 digests and --accept must stay untouched. Write
+verdicts use a contemporaneous bandcheck (D24).
+
+## p4v5_lz4-knob — VERDICT: ACCEPTED as additive API (default unchanged)
+
+Sweep on w-sro-quick, write t0 lz4, 5 reps each, contemporaneous
+repeat control (a=1 twice: 525/547 MB/s, outputs byte-count identical
+— the default emits the bytes it always has):
+
+| acceleration | MB/s | output | ratio |
+|---|---|---|---|
+| 1 (default) | 525-547 | 412.8 MB | 1.30 |
+| 4 | 701 (+31%) | 467.4 MB | 1.15 |
+| 16 | 1307 (2.4x) | 531.4 MB | 1.01 |
+
+Real SRO payloads are high-entropy: at a=16 LZ4 stops compressing
+(output 99% of raw) while uncompressed writing runs 2.3+ GB/s — so
+the honest guidance for Q15 is "acceleration 2-4 buys ~30% for ~13%
+size on this data; beyond that, write uncompressed instead." Knob:
+Compressor::setLz4Acceleration / getLz4Acceleration + the
+EVIO_LZ4_ACCELERATION seed, additive test [lz4accel] proves content
+round-trip at a=16 and byte-exact default restoration. Write-side
+worker scaling already exists (WriterMT, t2/t4 cells); the secondary
+write target rests there.

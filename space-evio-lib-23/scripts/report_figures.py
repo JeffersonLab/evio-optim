@@ -155,3 +155,48 @@ fig.savefig(os.path.join(PLOTS, "end_to_end.png"), dpi=140)
 plt.close(fig)
 
 print("wrote optimization_gains.png, optimization_waterfall.png, baseline_overview.png, end_to_end.png")
+
+# --- PHASE4: the maximum-capacity targets, before vs after ------------
+P4 = [
+    # label, PHASE3 machinery MB/s, PHASE4 tip MB/s
+    ("Cold read, 15.5 GB SRO file (T1)",                 1515,  4233),
+    ("Cold read, same file LZ4-compressed (T2)",         1523,  4182),
+    ("Cold read, owned-copy API (unchanged callers)",    1510,  4224),
+    ("In-memory view streaming (T3)",                    1765, 11994),
+    ("Full parse, 4 parallel workers (T4)",              4890,  5453),
+    ("Scan all events, decode every 10th",                106,  2001),
+]
+CEILINGS_P4 = [("disk O_DIRECT", 4474), ("memcpy", 11158)]
+
+fig, ax = plt.subplots(figsize=(13, 6.5))
+ypos = range(len(P4))[::-1]
+for y, (label, before, after) in zip(ypos, P4):
+    ax.plot([before, after], [y, y], color=GREY, lw=3, zorder=1)
+    ax.scatter([before], [y], s=130, color=GREY, zorder=2,
+               label="PHASE3 machinery" if y == ypos[0] else "")
+    ax.scatter([after], [y], s=130, color=ORANGE, zorder=2,
+               label="PHASE4" if y == ypos[0] else "")
+    ratio = after / before
+    ax.annotate(f"x{ratio:.1f}", (after, y), textcoords="offset points",
+                xytext=(12, -4), fontsize=14, fontweight="bold", color=ORANGE)
+    ax.annotate(f"{before:,}", (before, y), textcoords="offset points",
+                xytext=(-8, 10), fontsize=10, color=GREY, ha="right")
+    ax.annotate(f"{after:,}", (after, y), textcoords="offset points",
+                xytext=(10, 10), fontsize=10, color=ORANGE)
+for name, val in CEILINGS_P4:
+    ax.axvline(val, color=BLUE, ls="--", lw=1.2, alpha=0.6)
+    ax.annotate(f" {name}", (val, 0.55), rotation=90, fontsize=10,
+                color=BLUE, ha="left", va="bottom")
+ax.set_yticks(list(ypos))
+ax.set_yticklabels([p[0] for p in P4])
+ax.set_xscale("log")
+ax.set_xlim(80, 20000)
+ax.set_xlabel("throughput, MB/s (log scale) — paired same-hour runs, real 15.5 GB SRO data")
+ax.set_title("PHASE4: reading at device speed with zero API breaks")
+ax.legend(loc="lower right", fontsize=12)
+ax.grid(axis="x", alpha=0.3)
+fig.tight_layout()
+fig.savefig(os.path.join(PLOTS, "phase4_targets.png"), dpi=140)
+plt.close(fig)
+
+print("wrote phase4_targets.png")

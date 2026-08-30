@@ -1,4 +1,4 @@
-PHASE4 RUNNING — maximum-capacity proof of concept (/work/evio-lib-phase4.md)
+PHASE4 DONE — report at space-evio-lib-23/reports/phase4_report.md
 
 Branch ai/phase4-maxcap in both repos, from the PHASE3 tips:
 evio 1365363c (v5 decode-ahead), /work b5db050 (phase4 prompt).

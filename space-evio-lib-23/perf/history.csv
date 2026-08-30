@@ -702,3 +702,35 @@ date,label,bench,workload,threads,cache_state,wall_s,spread,MBps,events_s,bytes_
 2026-08-30T21:57:46,p4t4nd,read_parse,w-sro-full,1,cold,10.8994,0.0140,1426.6,7963.2,15549210152,15550062464,true,a09c2a77,5960890a7628,RelWithDebInfo,direct off; mapped-populate cold|-
 2026-08-30T21:58:37,p4t4nd,read_parse,w-sro-full,4,cold,12.2900,0.0490,5060.8,7062.2,62196840608,15550062464,true,a09c2a77,5960890a7628,RelWithDebInfo,direct off|-
 2026-08-30T21:59:19,p4t4nd,read_view,w-sro-full,1,cold,9.4803,0.0030,1640.2,9155.2,15549210152,15550062464,true,a09c2a77,5960890a7628,RelWithDebInfo,direct off|-
+2026-08-30T22:05:24,p4v3x,scan_select,w-sro-quick,1,hot,0.3309,0.0080,1784.4,9066.5,590441524,536702672,true,e6781142,42803ce84804,RelWithDebInfo,p4v3 lightweight scan children|select_every=10
+2026-08-30T22:05:27,p4v3x,scan_select,w-small-quick,1,hot,0.4717,0.0132,937.0,486779.7,441964052,400923956,true,e6781142,42803ce84804,RelWithDebInfo,p4v3 lightweight scan children|select_every=10
+2026-08-30T22:06:06,p4v3x,scan_select,w-sro-full,1,hot,9.0083,0.0284,1898.8,9634.8,17104933572,15550062464,true,e6781142,42803ce84804,RelWithDebInfo,p4v3 lightweight scan children|select_every=10
+2026-08-30T22:06:07,p4v3x,read_compact,w-small-quick,1,hot,0.1052,0.3100,3803.7,2183271.4,400003816,400923956,true,e6781142,42803ce84804,RelWithDebInfo,p4v3 lightweight scan children|-
+2026-08-30T22:06:10,p4v3x,read_parse,w-sro-quick,1,hot,0.4192,0.1361,1280.2,7155.8,536689408,536702672,true,e6781142,42803ce84804,RelWithDebInfo,p4v3 lightweight scan children|-
+2026-08-30T22:06:53,p4v3ctl,scan_select,w-sro-quick,1,hot,2.5037,0.0613,235.8,1198.2,590441524,536702672,true,e6781142,,RelWithDebInfo,p4v3 control|select_every=10
+2026-08-30T22:06:57,p4v3ctl,scan_select,w-small-quick,1,hot,0.5475,0.0252,807.2,419315.6,441964052,400923956,true,e6781142,,RelWithDebInfo,p4v3 control|select_every=10
+2026-08-30T22:19:41,p4v3ctl,scan_select,w-sro-full,1,hot,160.9956,0.0631,106.2,539.1,17104933572,15550062464,true,e6781142,,RelWithDebInfo,p4v3 control|select_every=10
+2026-08-30T22:19:42,p4v3ctl,read_compact,w-small-quick,1,hot,0.1002,0.0733,3991.7,2291184.3,400003816,400923956,true,e6781142,,RelWithDebInfo,p4v3 control|-
+2026-08-30T22:19:45,p4v3ctl,read_parse,w-sro-quick,1,hot,0.3841,0.0608,1397.2,7810.2,536689408,536702672,true,e6781142,,RelWithDebInfo,p4v3 control|-
+2026-08-30T22:38:09,p4v4x,scan_select,w-sro-quick,1,hot,0.3181,0.1024,1855.9,9429.5,590441524,536702672,true,bcf0896d,ccf4363dafe5,RelWithDebInfo,make_shared nodes|select_every=10
+2026-08-30T22:38:12,p4v4x,scan_select,w-small-quick,1,hot,0.4664,0.0482,947.6,492280.1,441964052,400923956,true,bcf0896d,ccf4363dafe5,RelWithDebInfo,make_shared nodes|select_every=10
+2026-08-30T22:38:42,p4v4ctl,scan_select,w-sro-quick,1,hot,0.3431,0.0675,1721.0,8744.4,590441524,536702672,true,bcf0896d,,RelWithDebInfo,control|select_every=10
+2026-08-30T22:38:45,p4v4ctl,scan_select,w-small-quick,1,hot,0.4947,0.0260,893.3,464065.5,441964052,400923956,true,bcf0896d,,RelWithDebInfo,control|select_every=10
+2026-08-30T22:41:25,p4v5a1,write,w-sro-quick,0,hot,1.0215,0.1536,525.4,2937.0,536689408,412800216,true,9f8a5b71,3817340ff49d,RelWithDebInfo,lz4 acceleration sweep a=1|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=574.8;later_cycle_MBps=0.0
+2026-08-30T22:41:32,p4v5a4,write,w-sro-quick,0,hot,0.7656,0.0593,701.0,3918.3,536689408,467390808,true,9f8a5b71,3817340ff49d,RelWithDebInfo,lz4 acceleration sweep a=4|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=743.6;later_cycle_MBps=0.0
+2026-08-30T22:41:37,p4v5a16,write,w-sro-quick,0,hot,0.4108,0.0920,1306.6,7303.6,536689408,531427480,true,9f8a5b71,3817340ff49d,RelWithDebInfo,lz4 acceleration sweep a=16|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1446.6;later_cycle_MBps=0.0
+2026-08-30T22:41:45,p4v5a1,write,w-sro-quick,0,hot,0.9817,0.0154,546.7,3056.0,536689408,412800216,true,9f8a5b71,3817340ff49d,RelWithDebInfo,lz4 acceleration sweep a=1|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=585.3;later_cycle_MBps=0.0
+2026-08-30T23:00:39,p4-final-x,read_view,w-sro-full,1,cold,3.6737,0.0013,4232.5,23625.5,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,phase4 tip; all accepted changes|-
+2026-08-30T23:00:58,p4-final-x,read_view,w-sro-full,1,partial,1.2965,0.0336,11993.5,66946.6,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,phase4 tip; all accepted changes|-
+2026-08-30T23:01:14,p4-final-x,read_view,w-sro-full-lz4,1,cold,3.7182,0.0910,4181.9,23342.9,15549210152,11962785708,true,ed5c675d,,RelWithDebInfo,phase4 tip; all accepted changes|-
+2026-08-30T23:01:31,p4-final-x,read_raw,w-sro-full,1,cold,3.6809,0.2458,4224.3,23579.8,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,phase4 tip; all accepted changes|-
+2026-08-30T23:02:16,p4-final-x,read_parse,w-sro-full,1,cold,10.7228,0.0149,1450.1,8094.3,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,phase4 tip; all accepted changes|-
+2026-08-30T23:03:13,p4-final-x,read_parse,w-sro-full,4,partial,11.4062,0.0577,5452.9,7609.4,62196840608,15550062464,true,ed5c675d,,RelWithDebInfo,phase4 tip; all accepted changes|-
+2026-08-30T23:03:51,p4-final-x,scan_select,w-sro-full,1,hot,8.5498,0.0082,2000.6,10151.6,17104933572,15550062464,true,ed5c675d,,RelWithDebInfo,phase4 tip; all accepted changes|select_every=10
+2026-08-30T23:04:34,p4-final-ctl,read_view,w-sro-full,1,cold,10.2655,0.0038,1514.7,8454.9,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
+2026-08-30T23:05:19,p4-final-ctl,read_view,w-sro-full,1,partial,8.8105,0.0039,1764.9,9851.2,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
+2026-08-30T23:06:01,p4-final-ctl,read_view,w-sro-full-lz4,1,cold,10.2102,0.0083,1522.9,8500.7,15549210152,11962785708,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
+2026-08-30T23:06:44,p4-final-ctl,read_raw,w-sro-full,1,cold,10.2973,0.0037,1510.0,8428.8,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
+2026-08-30T23:07:30,p4-final-ctl,read_parse,w-sro-full,1,cold,11.0647,0.0075,1405.3,7844.2,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
+2026-08-30T23:08:29,p4-final-ctl,read_parse,w-sro-full,4,partial,12.7191,0.0675,4890.0,6823.9,62196840608,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
+2026-08-30T23:09:08,p4-final-ctl,scan_select,w-sro-full,1,hot,8.7010,0.0195,1965.9,9975.2,17104933572,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|select_every=10

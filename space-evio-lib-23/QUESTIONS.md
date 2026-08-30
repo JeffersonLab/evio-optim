@@ -164,3 +164,10 @@ complete; they steer PHASE1/PHASE2 scope.
 - Options: A) default direct (max single-pass; document the knob); B) default cache-shared (safe for farms; direct opt-in); C) auto-heuristic (e.g. direct only above a size threshold) — more magic, harder to reason about.
 - Recommendation: B for upstream (a farm quietly regressing 2x is worse than a replay job the operator can tune), A for this PoC branch (already so).
 - ANSWER:
+
+## Q18 2026-08-31 — PHASE4 upstreaming: which track for the envelope machinery?
+- Found: PHASE4 delivered zero breaking API changes — the 2.9x cold / 7.6-17.9x scan / knob gains are additions plus internal machinery (register: reports/phase4_api_changes.md). Track A (mergeable as-is): F31 fix, p4v3 scan fix, p4v4 make_shared, p4v5 acceleration knob, the borrowed-view accessors with their tests. Track B (PoC evidence for a design conversation): p4v1 mapping + p4v2 pipeline — they change default IO behavior (mmap, O_DIRECT, worker threads) and carry policy defaults (Q14/Q17) upstream maintainers should own.
+- Why it matters: a JeffersonLab/evio PR containing worker threads and O_DIRECT by default is a much bigger review than the same code default-off.
+- Options: A) one PR, everything default-on (as this branch runs); B) two PRs — track A default-on, track B default-OFF behind the knobs with the measurement report attached; C) track A only, keep the pipeline on our fork.
+- Recommendation: B — the numbers make the case better than defaults imposed on maintainers.
+- ANSWER:
