@@ -1,0 +1,142 @@
+# Converted SRO corpus manifest — validated per phase0 item 6
+# (counts, prefix equivalence, salvage checks, Java cross-conversion).
+# Digests per the frozen CANON_FORMAT.md; striping: the four source
+# files carry one run striped round-robin at frame granularity
+# (frame number = file index mod 4); conversion is per stripe.
+lib_git_sha: d7fd59ec  # library sources at conversion time (utils-only commits followed)
+files:
+  - path: /data/evio-lib/corpus/sro_000791.evio.00000.v6
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00000
+    compression: none
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86792
+    salvaged_events: 2
+    dropped_bytes: 169784
+    declared_tail_bytes: 1967368
+    event_count: 86794
+    records: 7891
+    sha256: d2c65cdef515760eb4050b4b65a72051303d312a579a3b9763e34a1b8c511cd5
+    digest_content: 5053656472597a83a324ca2fbfc70df1401922882ec038727bd4fd79f8df5a5f
+    digest_full: 39213156369e053bd574da55ad2d8d32ae7c2b52eac995379d13f87619a05e98
+    salvaged_digests:
+      - event 86792 sha256=69fc4f3237a98ae3c045dc6131424c16e5ec89caf9b2d8979c2a34abbf0972d4
+      - event 86793 sha256=5b8a1ce307aa6012449776447ba4c20a6ea8098176a01f959ffbb44b5114eed1
+  - path: /data/evio-lib/corpus/sro_000791.evio.00000.v6.lz4
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00000
+    compression: lz4
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86792
+    salvaged_events: 2
+    dropped_bytes: 169784
+    declared_tail_bytes: 1967368
+    event_count: 86794
+    records: 7891
+    sha256: 4fbe51903fc1110d66fedbfe1a190b135e638d6c68717e2a954bf9b628502ff3
+    digest_content: 5053656472597a83a324ca2fbfc70df1401922882ec038727bd4fd79f8df5a5f
+    digest_full: 39213156369e053bd574da55ad2d8d32ae7c2b52eac995379d13f87619a05e98
+  - path: /data/evio-lib/corpus/sro_000791.evio.00001.v6
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00001
+    compression: none
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86795
+    salvaged_events: 10
+    dropped_bytes: 159240
+    declared_tail_bytes: 1960104
+    event_count: 86805
+    records: 7892
+    sha256: c4b2c8bfa164af4c0e98a31569712dfbd10b20afe16d7578fed2de3b2a093793
+    digest_content: e4f742ca7fee98661537028443ce82bbbbbc6c3f08db68f1e218c0ad5e37c5af
+    digest_full: 555a1fd7a5b30b1d742bc0d32955bd0d21ff9de7da64a6c6964d572ec7bf0b15
+    salvaged_digests:
+      - event 86795 sha256=f9aa8e5c455dc8cb5c694b912609b90be30862ff327d9c765bcac1a810b46111
+      - event 86796 sha256=26e8b6bcf71e8df1c2b1f76bd96002a5f913c455831ecb2b23fca8de4f0f2111
+      - event 86797 sha256=02e47061c7e6455fdc65649f6962273076168f62518d717d7c399ba664fc541c
+      - event 86798 sha256=5452896fac8b062577fb50c87787c765f3fe7d4bf98fc3c543a4187641bcfa85
+      - event 86799 sha256=a6f1e75c81486ea0c5ab713938dd4bef3e3d8cb9b10f9183b870aea194279d65
+      - event 86800 sha256=de3cf47b99082ff04b6abf8f3276d24419c264f54c484f55bda34a934afb8777
+      - event 86801 sha256=f2008eaf968367de5b17c0cdf8b706f536334347b06988e15eef0025b27d5158
+      - event 86802 sha256=17dcb0517353aba204e33187a352d0fbc559aea07038ee364b3bde3f6a032a8a
+      - event 86803 sha256=2113ea6b91916c35cef60d66a630b60435c47150a09f6f773d71fd54b2e7483d
+      - event 86804 sha256=1442492eee3f6a65052f93c76635ef9c23717a24954395089f6d1223f689f261
+  - path: /data/evio-lib/corpus/sro_000791.evio.00001.v6.lz4
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00001
+    compression: lz4
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86795
+    salvaged_events: 10
+    dropped_bytes: 159240
+    declared_tail_bytes: 1960104
+    event_count: 86805
+    records: 7892
+    sha256: bf981e5c746fb347c7f8a16ae07be23e69a6fa510c9e76fb224226b286aa9da1
+    digest_content: e4f742ca7fee98661537028443ce82bbbbbc6c3f08db68f1e218c0ad5e37c5af
+    digest_full: 555a1fd7a5b30b1d742bc0d32955bd0d21ff9de7da64a6c6964d572ec7bf0b15
+  - path: /data/evio-lib/corpus/sro_000791.evio.00002.v6
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00002
+    compression: none
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86782
+    salvaged_events: 8
+    dropped_bytes: 80000
+    declared_tail_bytes: 1973128
+    event_count: 86790
+    records: 7890
+    sha256: 1e40f977d1e189102e78a9c36cc0eba652edcd2ed809298b8808272a9162c4db
+    digest_content: 83f79467401141df9c2f9d737cf5e28e0af83dddb7b6788fd408352962a77a7b
+    digest_full: e03718652243e294629ce7a1dda6b48fb9e673c56f54d7bd81f28f498c7454bf
+    salvaged_digests:
+      - event 86782 sha256=6c7e7a560296e40c90678599182555cc53325d783a2a6bc7d3d9d5536229b363
+      - event 86783 sha256=044bb859abc5d1087c71959d9f12b0425e62aec0256d18b07ae95c69305bafe5
+      - event 86784 sha256=ea66c1b8cef64fc2af082dde2fc52711746f738e649cee3e8ef9543122793a4f
+      - event 86785 sha256=32674845000a13c719751bf8385b269bb81dce7ed2c30365a58c3cffc4aaa6bd
+      - event 86786 sha256=202b2ca60feba42502b6a55af3342ef2aafdd3e713fbe499268f3f391a5ecc75
+      - event 86787 sha256=da2fd1589a1bc8c4ea2cdfc2400087f7896678a19b17a02f2744182f5137bad7
+      - event 86788 sha256=a0916000d9dc9716f9c2ffa48085a228f18ea29548ae1f7bd54377b2ed1faa11
+      - event 86789 sha256=31fe66cbefb214e55c049089bdb7f3d1169801f0cb9d954df771243ef3380250
+  - path: /data/evio-lib/corpus/sro_000791.evio.00002.v6.lz4
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00002
+    compression: lz4
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86782
+    salvaged_events: 8
+    dropped_bytes: 80000
+    declared_tail_bytes: 1973128
+    event_count: 86790
+    records: 7890
+    sha256: db6b271d55fc0674d841c0e6eb424d45153070e6080f440d1e891455473218d3
+    digest_content: 83f79467401141df9c2f9d737cf5e28e0af83dddb7b6788fd408352962a77a7b
+    digest_full: e03718652243e294629ce7a1dda6b48fb9e673c56f54d7bd81f28f498c7454bf
+  - path: /data/evio-lib/corpus/sro_000791.evio.00003.v6
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00003
+    compression: none
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86801
+    salvaged_events: 0
+    dropped_bytes: 0
+    declared_tail_bytes: 0
+    event_count: 86801
+    records: 7891
+    sha256: 202d8b2b8bad7d53bef4c2466e956c9cf6efa78e28847ac99276768fbda43508
+    digest_content: f05743af925e3e90bd436df6f1f62d0b73cbaa277420ae881311ab1b09f5e631
+    digest_full: b43c054ad910ce487f234d5d2d1f8cbc0b33f56a308d413d499b44a2ad2d22b9
+  - path: /data/evio-lib/corpus/sro_000791.evio.00003.v6.lz4
+    source: /data/sro_boyarinov_data_2026/sro_000791.evio.00003
+    compression: lz4
+    tool: evio_convert_format @ evio commit d7fd59ec (phase branch)
+    lib_git_sha: d7fd59ec
+    complete_block_events: 86801
+    salvaged_events: 0
+    dropped_bytes: 0
+    declared_tail_bytes: 0
+    event_count: 86801
+    records: 7891
+    sha256: 5a14e5d9a5b1527245fd7273cc1f18d09c9cb42716cc137f64552d3b8efc480e
+    digest_content: f05743af925e3e90bd436df6f1f62d0b73cbaa277420ae881311ab1b09f5e631
+    digest_full: b43c054ad910ce487f234d5d2d1f8cbc0b33f56a308d413d499b44a2ad2d22b9

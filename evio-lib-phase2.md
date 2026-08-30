@@ -3,7 +3,8 @@
 Read /work/evio-lib-common.md first: the environment, work protocol,
 FIX / ASK / PARK / STOP, documentation, coding and git rules there stay in
 force — including `{space}`, the workspace it anchors at
-/work/space-evio-lib.
+/work/space-evio-lib-23 (a carried-forward copy of /work/space-evio-lib,
+which stays as the frozen PHASE0/PHASE1 record).
 This file defines only the PHASE2 task.
 
 ## Goal
@@ -29,8 +30,8 @@ No library changes in this phase.
   fixed library, and {space}/reports/phase1_fixes.md names which
   benchmarks those fixes unblocked (F11 in particular — large-file v6
   reads were unmeasurable before it).
-- PHASE1.5 artifacts: the CI workflows and run_ci_local.sh. Benchmarks
-  never run in CI; leave those workflows alone.
+- PHASE1.5 was skipped for this run (user decision 2026-08-30): there
+  are no CI workflows. Ignore CI-related preconditions.
 
 A missing /data artifact with committed generators + manifests is the
 regeneration row of the common table; present-but-mismatching is the
@@ -38,7 +39,8 @@ broken ruler.
 
 ## Step 0 — build type, ceilings, tools (first milestone)
 
-1. Create the phase branch `ai/phase2-benchmarks` from the PHASE1.5 tip in
+1. Create the phase branch `ai/phase2-benchmarks` from the PHASE1 tip
+   (PHASE1.5 skipped; the tip includes the post-PHASE1 bug-fix campaign) in
    both repositories, and record the starting commit in STATUS.md.
    **Pin the build**: all perf builds configure with an explicit
    `-DCMAKE_BUILD_TYPE=RelWithDebInfo` (optimized with symbols — the

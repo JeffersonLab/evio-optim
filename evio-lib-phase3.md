@@ -3,7 +3,8 @@
 Read /work/evio-lib-common.md first: the environment, work protocol,
 FIX / ASK / PARK / STOP, documentation, coding and git rules there stay in
 force — including `{space}`, the workspace it anchors at
-/work/space-evio-lib.
+/work/space-evio-lib-23 (a carried-forward copy of /work/space-evio-lib,
+which stays as the frozen PHASE0/PHASE1 record).
 This file defines only the PHASE3 task.
 
 ## Goal

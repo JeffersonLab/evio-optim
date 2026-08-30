@@ -1,0 +1,37 @@
+# Frozen correctness net — verified by run_gate.sh before every run.
+# Regenerate ONLY as its own recorded decision (a question number or
+# the PHASE3 additive-append rule in the commit message).
+773b3320921c889d4ad4ec462d51ab224521419aa79aad2c008663ed32cee5e9  /work/space-evio-lib-23/scripts/cross_check.py
+2e96faa55edef477ed4e23e96ea208bc36ad9874fde9469af7be063aa75c0892  /work/space-evio-lib-23/scripts/cross_check.yaml
+465bd169a17bc3edff44b5e7fc15725771052c1422c61e6cf97c2da75c6dc415  /work/space-evio-lib-23/scripts/lint_framing.py
+7199d40e50ae38efdd1ccd08f52484433cdb3c82f8fb232c8eb737dfa2705022  /work/space-evio-lib-23/scripts/gate_compare.py
+e2ebdcc4f7f015f435ffe5a00a01a8a6a761ba3eb2345c9402387afca85d7646  /work/space-evio-lib-23/scripts/ctest_collect.py
+fe3207c695ae59c63d64f6003140f7f2e83e44fa693705fadc41b0ca02143080  /work/space-evio-lib-23/scripts/verify_manifests.py
+cea7d4fbbce31bf3f6e6dbb6c1b246cbb4882e304a5d30bc121b1de96dbed21a  /work/space-evio-lib-23/scripts/tsan_signatures.py
+96cbf0a3cf5ad4ebf510acb0ef7680060af332d1e93e5685dc251b3b5edec2ac  /work/space-evio-lib-23/scripts/net_freeze.py
+5884bd60bff0cb630ee3385c185697b427515e4dadbc671ea7444eb315737e77  /work/space-evio-lib-23/scripts/run_gate.sh
+4c43e0664b971c16a5a9c085b73ce1756d9543624e010f5820572c53600b8113  /work/space-evio-lib-23/scripts/gate_selftest/run_selftest.sh
+4894556b0e49066eefe381a5d228d2c968ef12717cbfb04a90975dfd2a2428a6  /work/space-evio-lib-23/scripts/evio_canon_c.c
+65a14cdc993398689297f90e608410c7e23e8d981285a890c6ca871eed0c2778  /work/space-evio-lib-23/scripts/java/EvioCanon.java
+2105e411d995cbcd1d6dbe6fdf43832540632d157c224d3b902b82e6c550c21d  /work/space-evio-lib-23/gate_expected.yaml
+648039d446c47a248f298262868c26cd1100b05714282fb582c9e862449aa216  /work/space-evio-lib-23/gate_additive.yaml
+27faadcdfdd0c4b19922d02480171157291163f51e16fce3a26f33105573cd2e  /work/space-evio-lib-23/notes/capabilities.yaml
+8747f623ed7ad5b93eb07535e7b5cb835641d511113a012e99a3dbe4174ddc63  /work/space-evio-lib-23/tsan_baseline.txt
+e2cd679cae29637fdecd8c3e165398527d40ab7a7236d31554ab1ac740b14981  /work/space-evio-lib-23/golden_manifest/manifest.yaml
+d0e16947a72777799c16479bb3307766368b8265ecae2346f7dabfb6595c3b42  /work/space-evio-lib-23/golden_manifest/corpus.yaml
+f624c00d66863e942230dfbfee8e6e9bcb8b6ddec70fcb8b0e7395f66bd77913  /work/evio/src/test/catch/test_compression_retention.cpp
+d81b43f6da31def12a6ce2e55b95768f8f2c8796e4c57ea3f3031e159c6f81b8  /work/evio/src/test/catch/test_dict_first_append.cpp
+420ecd91273fea8011b50346d01f774f78d90c27d9e213fe79669854250259db  /work/evio/src/test/catch/test_dictionary_semantics.cpp
+3422a66447ff627fea1822f963a0d178cc18fae3bdf8271a037f4e474e9b8640  /work/evio/src/test/catch/test_errors_malformed.cpp
+c1d820225582127cfc95a474745ab0e06645b86510962126c025f18ea88b8bc0  /work/evio/src/test/catch/test_large_file.cpp
+5870a3f4428abcc8842f0911b34b7fde973650ac566509bde4e1365250fba73d  /work/evio/src/test/catch/test_metadata_readers.cpp
+4200ff45dfb3d55171a5cfbc1908b57b5a0ab4f542d9fd3233f8665fd7e2afb7  /work/evio/src/test/catch/test_mt_smoke.cpp
+0ee69c874413739e433823f3aaa826168a67ba8a9bdac275928b6e0b24557ad1  /work/evio/src/test/catch/test_roundtrip_core.cpp
+9635f661215949bcd2004937f6ef9ae68719b18887828504af84616633d8308b  /work/evio/src/test/catch/test_scaffold.cpp
+681abb1c6e3be6dffcf8fff0502d995688bf1be910883c3c69aa959497cb23ac  /work/evio/src/test/catch/catch_helpers.h
+61e54b190ca93cde3bcea8fdbaf8b92f9251176ed479f7bbf03da809b22d7bb6  /work/evio/src/test/catch/CMakeLists.txt
+4a50ac9f37aee59ec205e374922fd4d2ac9179a9ddb6e8bb515b336c3739d263  /work/evio/src/utils/cpp/evio_canon_cpp.cpp
+6683a0f6fa9c22a4bb9ca79c525f8908d718a8e6d4d73c74eb4a59c712e6569b  /work/evio/src/utils/cpp/canon_sha256.h
+1dd75fa5d930131613c01d36b6e3ed606b8834bad70712dcac65cf98ac042a47  /work/evio/src/utils/cpp/golden_trap_set.h
+f74c9ac1901844c597de725c6f23edf84a1fd72fc71b7d3c15cb0624c8b80c54  /work/evio/src/utils/cpp/write_matrix.cpp
+b60d7c4c9f207dab599a198dc96e8163ba135a9e18b57c49605727684a18b7a5  /work/evio/src/utils/cpp/evio_rewrite.cpp

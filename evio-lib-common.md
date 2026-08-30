@@ -26,7 +26,7 @@ through the checks written down here.
   - This repository is mounted at /work.
   - The evio library: /work/evio (git submodule of JeffersonLab/evio;
     C++ in src/libsrc++, C in src/libsrc, Java in java/, specs in doc/).
-  - `{space}` = **/work/space-evio-lib** — your workspace: STATUS.md,
+  - `{space}` = **/work/space-evio-lib-23** — your workspace: STATUS.md,
     QUESTIONS.md, notes/, scripts/, reports/, plots/, perf/. Create it on
     first run. Every `{space}/...` path in this file and in the phase
     files means that directory; renaming the workspace changes this line

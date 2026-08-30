@@ -1,0 +1,5 @@
+# Append-only ledger for PHASE3 additive-API tests (src/test/catch_additive).
+# Entries here may only ever be PASS; run_gate.sh validates that on every
+# run. Empty until PHASE3 adds its first experiment.
+
+entries: []
