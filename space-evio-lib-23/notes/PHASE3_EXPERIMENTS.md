@@ -184,3 +184,48 @@ process finding, not the numbers.
   remains an open item — candidate explanations (seekg resetting the
   get area between records, per-event alloc+copy on a cold stream,
   digest interleave) belong to a future diagnostic, not this loop.
+
+Side note for the report/upstream (not an experiment): LZ4 writes are
+compression-bound at acceleration=1 (Compressor.h hardcodes it).
+Raising the default trades file size for speed — a user-visible
+default change that belongs to upstream; making it configurable is
+additive API with no measured cell moving. Recorded, not run.
+
+### v5_decode-ahead — threading/concurrency (MT track) — hypothesis BEFORE implementation
+
+- Hypothesis: compressed sequential reads are decompression-bound
+  (raw lz4 hot 2.4-3.2 GB/s vs 7.9 uncompressed; the record is
+  decompressed synchronously inside readRecord). v6 records are
+  independently compressed units, so a single worker thread can read
+  and decompress record N+1 into a spare RecordInput while record N is
+  consumed. Scope: Reader-owned prefetcher (own ifstream fd, own spare
+  RecordInput, one mutex/cv), engaged only for file inputs when
+  readRecord follows the sequential pattern (index ==
+  currentRecordLoaded + 1); any other pattern falls back to the
+  synchronous path. Swap via RecordInput move assignment.
+- Targets: read_raw + read_parse on w-sro-full-lz4, hot (band 6%) and
+  cold (band 12%), paired per D25. Quick lz4 cells screen.
+- Expected: raw lz4 hot up to +100% (decode fully hidden), parse lz4
+  +20-30% (parse becomes the bound); cold lz4 gains read/decode
+  overlap.
+- Gate: --quick + --tsan-mt (EMPTY baseline — any race is a fail);
+  --full + --accept at accept time.
+- Paired verdict (p3ctrl6/p3ctrl6q vs v5a/v5aq, D25): TARGETS
+  read_parse w-sro-full-lz4 cold +81.4% (band 12%), hot +39.2% (band
+  6%) — far beyond band; free riders read_raw w-sro-full hot +47.5%
+  (read/consume overlap works uncompressed too), parse lz4 quick
+  +15.7/+30.3, raw small-full-lz4 cold +10.9. Costs: read_raw
+  w-small-quick-lz4 hot pooled -9.0% (n=4 both sides, consistent —
+  the pipeline handoff costs fast consumers up to ~9%; INSIDE the 10%
+  band), other negatives pooled away or within band; write deltas are
+  D24-class noise. TSAN 0 warnings x3 [mt] + [largefile]; readers and
+  large-file tests green; lz4 digest byte-identical to the manifest.
+  Confirmation used the D25 paired subset (targets + cold series +
+  quick screens, 23 cells) — a whole-matrix run compared against
+  hours-old baseline labels would reintroduce the drift that
+  contaminated v1's first confirmation.
+- Acceptance battery: --accept green, --full GREEN (289), --tsan-mt
+  0 observed on the empty baseline. VERDICT: ACCEPTED (evio commit on
+  ai/phase3-optimize). The -9% fast-consumer caveat and the decision
+  whether decode-ahead should be default-on upstream go to the ASK
+  sweep.

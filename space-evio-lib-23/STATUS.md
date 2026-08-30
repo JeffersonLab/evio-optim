@@ -61,3 +61,8 @@ once instead of three times per tree level. Paired full targets
 Measurement rules D24 adopted (paired controls; contemporaneous write
 bands). Note: the evio commit message carries one stray CJK character
 (typo, cosmetic — history is not rewritten). Next: v2_parse-alloc-churn.
+
+v5_decode-ahead ACCEPTED: parse lz4 full +39% hot / +81% cold, raw
+uncompressed full hot +47%; -9% pooled on one fast-consumer quick
+cell (in band). v2/v3/v4 REJECTED with recorded ceilings (constants,
+copy elimination, WILLNEED). TSAN empty-baseline clean throughout.
