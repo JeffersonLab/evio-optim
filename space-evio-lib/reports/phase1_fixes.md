@@ -148,3 +148,31 @@ re-run must show exactly the predicted flips.
   pattern) XFAIL -> PASS; no other transitions.
 - Risk note: doc-only library change; the pinned tests hold the
   contract against regression.
+
+## F12 + F21 — gzip-less builds parse compressed records as garbage
+
+- Verdict: FIXED (the error path; the codec stays unsupported by design)
+- Root cause: RecordInput's three codec dispatches guard the gzip
+  branch with `#ifdef USE_GZIP` and compile to an EMPTY case without
+  it: the record's data buffer is never filled, parsing proceeds over
+  uninitialized memory (F21's ASAN heap overflow, F12's misleading
+  late "arg null" error). cmake builds never define USE_GZIP.
+- Fix: `#else` in each of the three sites throws an EvioException
+  naming the real reason ("gzip-compressed record, build has no gzip
+  support"). The codec stays unsupported by design.
+- Predicted flips:
+  - ctest "gzip-compressed v6 file reads back": stays XFAIL, SIGNATURE
+    CHANGES (child now exits 42 — documented throw — instead of
+    parsing garbage; re-pinned in this commit with this prediction).
+  - no other transitions (the harness gzip cells compare reader
+    failure text that already normalizes, and their cpp side failed
+    before — verify no signature change there; predicted: the
+    read-full gzip cell signature DOES change since the error text
+    changes. Re-pinned likewise.)
+- Observed flips: the two gzip harness cells' signatures changed to
+  the honest error text (re-pinned); the ctest gzip signature was
+  already pinned on the child's exit-42 shape and did not move. No
+  verdict transitions.
+- Commit: recorded below at commit time.
+- Risk note: builds WITH USE_GZIP are untouched; without it, every
+  path that previously produced garbage now throws.

@@ -183,6 +183,10 @@ Libraries are never fixed in this phase.
 
 ## F12 — C++ (cmake build): gzip-compressed v6 files fail with an unrelated error message
 
+- Status: FIXED in PHASE1 (unsupported codec now throws a naming error
+  before any parsing — also closes F21's heap overread; the codec
+  itself stays unsupported in cmake builds).
+
 - Library: C++ built via cmake (USE_GZIP is set only by the scons build).
 - Severity: low-medium — expected lack of support, but the failure mode
   is a misleading exception, not a "compression type unsupported" error.

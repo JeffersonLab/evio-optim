@@ -198,7 +198,7 @@ entries:
   - id: "harness/read-full/cpp-vs-java/java/gzip_le.evio"
     verdict: XFAIL
     finding: F12
-    signature: a1773d1319c3b1fd
+    signature: 838378e9facd2828
   - id: "harness/read-shared/c-reject/java/gzip_le.evio"
     verdict: SKIP
     finding: HOLE-c-compress
@@ -464,7 +464,7 @@ entries:
   - id: "harness/roundtrip/java/gzip_le.evio"
     verdict: XFAIL
     finding: F12
-    signature: 7d485530e77d18ca
+    signature: e44b396f435e71c6
   - id: "harness/roundtrip/java/hipo_le.evio"
     verdict: XFAIL
     finding: HOLE-hipo

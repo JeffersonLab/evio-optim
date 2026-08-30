@@ -126,8 +126,8 @@ Each entry: what was observed, a minimal reproducer, severity, status.
 - Reproducer: ASAN build, EvioReader over cases/java/gzip_le.evio →
   heap-buffer-overflow report; plain build reaches the F12 error only
   by luck of heap layout.
-- Status: OPEN — the F12 fix (item 6) must therefore reject unsupported
-  codecs BEFORE parsing the record body, not just reword an error.
+- Status: FIXED in PHASE1 with F12 (all three RecordInput codec
+  dispatches throw before parsing when the codec is unavailable).
 
 ## F22 — composite swap performs misaligned 64/32-bit loads and stores (UB)
 
