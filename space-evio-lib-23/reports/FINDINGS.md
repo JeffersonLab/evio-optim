@@ -1,4 +1,4 @@
-# Findings index — F1–F29
+# Findings index — F1–F30
 
 One line per finding, status first. Full entries with reproducers:
 F1–F14 in reports/phase0_findings.md, F15–F26 in
@@ -40,12 +40,13 @@ Status legend:
 | FIXED | F27 | ByteBuffer absolute read template does misaligned typed loads (UB) | C++ | b2819b99 |
 | FIXED | F28 | buffer scans wrap at the 4 GiB offset (lenIndex/recordEndPos uint32) | C++ | fbc20bdc |
 | FIXED | F29 | split files carry an empty trailer index — indexed readers see 0 events | C++ | 1bc8f8f2 |
+| FIXED | F30 | MT-compression writes double-release ring items — crash after ~100 MB | C++ | bbe1742d |
 | FIXED | F23 | Util::toIntArray underflows for inputs < 4 bytes (reader crash on empty trailer index) | C++ | 98a4b844 |
 | FIXED | F24 | "synced" EvioReader not synchronized (no-op lock guards, v4 and v6) | C++ | 1658b608 |
 | FIXED | F25 | writer shutdown race in RecordSupply::errorAlert (disruptor alert flag) | C++ | e23c0968 |
 | FIXED | F26 | extractEventNode returns a reference to a local (stack-use-after-return on the buffer-scan path) | C++ | 6b0237fc |
 
-Counts: 25 FIXED, 2 RESOLVED (F8, F16), 2 WON'T FIX (F6/F7 —
+Counts: 26 FIXED, 2 RESOLVED (F8, F16), 2 WON'T FIX (F6/F7 —
 off-branch tools), 0 OPEN. The 2026-08-30 campaign (D19) fixed F3,
 F4, F19, F20, F22, F24, F25 and the newly found F27, F28, F29; F16 is
 RESOLVED by the pinned lint L39. Nothing blocks PHASE2 or PHASE3.

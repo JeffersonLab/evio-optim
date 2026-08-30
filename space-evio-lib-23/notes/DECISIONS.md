@@ -130,3 +130,23 @@ signature PHASE3 produces is a new signature and fails --tsan-mt.
   prompt predates the fix); compressed compact cells stay N-SUPPORTED
   (the buffer machinery would decompress wholesale into RAM).
 - Single-thread write baseline: EventWriter with compressionThreads=0.
+
+## D22 — the 10-minute experiment loop (user directive 2026-08-30)
+A PHASE3 experiment iteration may not exceed 10 minutes. The loop is
+run_gate.sh --quick (~2 min, correctness) + scripts/bench_quick.sh
+(quick-set perf cells, ~4 min measured) — the full baseline matrix
+(~50 min), run_gate.sh --full and run_bench.sh --accept run only when
+an experiment is recorded ACCEPTED. Quick cells run 5 repeats (their
+sub-second walls are the noisiest); a quick-set win within its noise
+band is a screen, not a verdict — the accept-time full matrix is the
+arbiter, and quick-vs-full tracking is re-verified on the first
+accepted experiment.
+
+## D23 — campaign-class fixes during PHASE2
+PHASE2 records and never fixes — except a defect that invalidates the
+instrument itself. F30 (MT-write crash) made every MT write baseline
+unmeasurable, so it was fixed under the PHASE1 test-first protocol
+(user delegation D19 covers it: a production writer that crashes at
+2 compression threads). Any such fix lands as its own
+evio-lib/phase1_fix-* commit with the full evidence chain; ordinary
+findings stay record-only.
