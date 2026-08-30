@@ -689,3 +689,16 @@ date,label,bench,workload,threads,cache_state,wall_s,spread,MBps,events_s,bytes_
 2026-08-30T21:24:56,p4v2ctl,read_raw,w-sro-full,1,cold,10.8416,0.0132,1434.2,8005.7,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
 2026-08-30T21:25:04,p4v2ctl,read_raw,w-sro-full,1,hot,1.6556,0.0118,9392.0,52425.3,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
 2026-08-30T21:26:29,p4v2ctl,read_parse,w-sro-full,1,cold,20.7563,0.0248,749.1,4181.6,15549210152,15550062464,true,5c6791a7,,RelWithDebInfo,p4v2 control at p4v1 tip|-
+2026-08-30T21:47:55,p4t4x,read_parse,w-sro-full,1,hot,10.3300,0.0188,1505.2,8402.1,15549210152,15550062464,true,a09c2a77,,RelWithDebInfo,T4 cells; pipeline on|-
+2026-08-30T21:48:39,p4t4x,read_parse,w-sro-full,2,hot,10.5774,0.0417,2940.1,8205.6,31098420304,15550062464,true,a09c2a77,,RelWithDebInfo,T4 cells; pipeline on|-
+2026-08-30T21:49:30,p4t4x,read_parse,w-sro-full,4,hot,12.3488,0.0377,5036.7,7028.5,62196840608,15550062464,true,a09c2a77,,RelWithDebInfo,T4 cells; pipeline on|-
+2026-08-30T21:50:14,p4t4x,read_parse,w-sro-full,1,cold,10.7329,0.0102,1448.7,8086.8,15549210152,15550062464,true,a09c2a77,,RelWithDebInfo,T4 cells; pipeline on|-
+2026-08-30T21:52:00,p4t4x,read_parse,w-sro-full,4,cold,26.0484,0.0118,2387.7,3332.0,62196840608,15550062464,true,a09c2a77,,RelWithDebInfo,T4 cells; pipeline on|-
+2026-08-30T21:52:52,p4t4ctl,read_parse,w-sro-full,1,hot,10.2243,0.0087,1520.8,8489.0,15549210152,15550062464,true,a09c2a77,,RelWithDebInfo,T4 control; EVIO_MMAP=0 PIPELINE=0|-
+2026-08-30T21:53:35,p4t4ctl,read_parse,w-sro-full,2,hot,10.4225,0.0143,2983.8,8327.5,31098420304,15550062464,true,a09c2a77,,RelWithDebInfo,T4 control; EVIO_MMAP=0 PIPELINE=0|-
+2026-08-30T21:54:23,p4t4ctl,read_parse,w-sro-full,4,hot,10.9979,0.0288,5655.3,7891.9,62196840608,15550062464,true,a09c2a77,,RelWithDebInfo,T4 control; EVIO_MMAP=0 PIPELINE=0|-
+2026-08-30T21:55:09,p4t4ctl,read_parse,w-sro-full,1,cold,10.7950,0.0645,1440.4,8040.2,15549210152,15550062464,true,a09c2a77,,RelWithDebInfo,T4 control; EVIO_MMAP=0 PIPELINE=0|-
+2026-08-30T21:55:57,p4t4ctl,read_parse,w-sro-full,4,cold,11.5057,0.0250,5405.7,7543.6,62196840608,15550062464,true,a09c2a77,,RelWithDebInfo,T4 control; EVIO_MMAP=0 PIPELINE=0|-
+2026-08-30T21:57:46,p4t4nd,read_parse,w-sro-full,1,cold,10.8994,0.0140,1426.6,7963.2,15549210152,15550062464,true,a09c2a77,5960890a7628,RelWithDebInfo,direct off; mapped-populate cold|-
+2026-08-30T21:58:37,p4t4nd,read_parse,w-sro-full,4,cold,12.2900,0.0490,5060.8,7062.2,62196840608,15550062464,true,a09c2a77,5960890a7628,RelWithDebInfo,direct off|-
+2026-08-30T21:59:19,p4t4nd,read_view,w-sro-full,1,cold,9.4803,0.0030,1640.2,9155.2,15549210152,15550062464,true,a09c2a77,5960890a7628,RelWithDebInfo,direct off|-

@@ -157,3 +157,10 @@ complete; they steer PHASE1/PHASE2 scope.
 - Options: A) leave as a documented open item with the evidence; B) fund a dedicated diagnostic session (blktrace-style IO tracing, if the container permits). Recommendation: A now, B if cold throughput matters to production DAQ replay.
 - ANSWER:
 - PHASE4 note (2026-08-30): PHASE4 itself is the funded diagnostic — p4v1 (mmap envelope) attacks exactly this gap; T1 is the success criterion.
+
+## Q17 2026-08-31 — Cold-read backend default: O_DIRECT or cache-shared?
+- Found: the p4v2 pipeline reads cold files via O_DIRECT at the device rate (4240 MB/s single reader, 2.9x) but bypasses the page cache, so N readers of the SAME cold file each pull it from disk (4 parses: 2388 MB/s aggregate vs 5061 cache-shared). EVIO_PIPELINE_DIRECT chooses; the PoC branch defaults to direct.
+- Why it matters: the shipping default decides which workload pays: single-pass DAQ replay (direct wins 2.6x) or shared-file analysis re-reads (cache wins 2.1x).
+- Options: A) default direct (max single-pass; document the knob); B) default cache-shared (safe for farms; direct opt-in); C) auto-heuristic (e.g. direct only above a size threshold) — more magic, harder to reason about.
+- Recommendation: B for upstream (a farm quietly regressing 2x is worse than a replay job the operator can tune), A for this PoC branch (already so).
+- ANSWER:

@@ -280,3 +280,31 @@ read_parse t2/t4 cells may satisfy T4 with no new code, since each
 reader now rides its own pipeline), then p4v3/p4v4 for the
 scan_select selective-analysis path (237 MB/s — DOM-decode dominated),
 then p4v5 write-side.
+
+## T4 measurement + p4v2.1 (evio e6781142) — T4 DEMONSTRATED
+
+Paired via knobs (same binary; control = EVIO_MMAP=0
+EVIO_PIPELINE_WORKERS=0, the PHASE3 stream machinery):
+
+| read_parse w-sro-full | control | pipeline (direct) | direct=0 |
+|---|---|---|---|
+| t1 hot | 1521 | 1505 | — |
+| t2 hot | 2984 | 2940 | — |
+| t4 hot | 5655 | 5037 | — |
+| t1 cold | 1440 | 1449 | 1427 |
+| t4 cold | 5406 | **2388** | **5061** |
+
+T4 bar = 2.5 x the single-thread tip (1521) = 3803 aggregate. Hot t4
+clears it in every configuration (parse is CPU-bound; independent
+readers scale to ~3.7x). Cold t4 exposed O_DIRECT's trade: no page
+cache means N readers of the same cold file each pull all 15.5 GB
+from disk. p4v2.1 adds EVIO_PIPELINE_DIRECT=0 to keep cold reads on
+the cache-shared mapped-populate backend (t4 cold 5061 restored;
+single-reader cold view drops 4240 -> 1640). Default on the PoC
+branch stays direct (maximum single-pass capacity); the shipping
+default is Q17 for the user.
+
+**All four T-targets are demonstrated** (T1 4240 cold / T2 3853 lz4
+cold / T3 12331 hot views / T4 5037-5655 hot + 5061 cold aggregate).
+Remaining seeds address the realistic selective-analysis pattern
+(scan_select at 237 MB/s) and the write side.
