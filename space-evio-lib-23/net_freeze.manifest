@@ -13,7 +13,7 @@ cea7d4fbbce31bf3f6e6dbb6c1b246cbb4882e304a5d30bc121b1de96dbed21a  /work/space-ev
 7ef7bae4f7d496bd64f8a87c7c812a52930aa53f2633b3252d96343320cc0811  /work/space-evio-lib-23/scripts/gate_selftest/run_selftest.sh
 4894556b0e49066eefe381a5d228d2c968ef12717cbfb04a90975dfd2a2428a6  /work/space-evio-lib-23/scripts/evio_canon_c.c
 65a14cdc993398689297f90e608410c7e23e8d981285a890c6ca871eed0c2778  /work/space-evio-lib-23/scripts/java/EvioCanon.java
-0865462dddc2ce230f083df527b2de9941db8721e4c8148c3c709d6c875fcfdb  /work/space-evio-lib-23/gate_expected.yaml
+fac76477e8b840f127b919bc2bc25f692688c83f5798c5ebd5bacd12bf9a4bb7  /work/space-evio-lib-23/gate_expected.yaml
 648039d446c47a248f298262868c26cd1100b05714282fb582c9e862449aa216  /work/space-evio-lib-23/gate_additive.yaml
 27faadcdfdd0c4b19922d02480171157291163f51e16fce3a26f33105573cd2e  /work/space-evio-lib-23/notes/capabilities.yaml
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /work/space-evio-lib-23/tsan_baseline.txt
@@ -28,6 +28,7 @@ dab1ec2ac50c54421c78da2621f49519ccb7557bfdd8ae691bcc4023de2a96cc  /work/evio/src
 4200ff45dfb3d55171a5cfbc1908b57b5a0ab4f542d9fd3233f8665fd7e2afb7  /work/evio/src/test/catch/test_mt_smoke.cpp
 0ee69c874413739e433823f3aaa826168a67ba8a9bdac275928b6e0b24557ad1  /work/evio/src/test/catch/test_roundtrip_core.cpp
 9635f661215949bcd2004937f6ef9ae68719b18887828504af84616633d8308b  /work/evio/src/test/catch/test_scaffold.cpp
+346e9117713e0ca99fce5b179349126b806516b351fb0c5bc3af6167ffdf5dd9  /work/evio/src/test/catch/test_split_naming.cpp
 681abb1c6e3be6dffcf8fff0502d995688bf1be910883c3c69aa959497cb23ac  /work/evio/src/test/catch/catch_helpers.h
 61e54b190ca93cde3bcea8fdbaf8b92f9251176ed479f7bbf03da809b22d7bb6  /work/evio/src/test/catch/CMakeLists.txt
 4a50ac9f37aee59ec205e374922fd4d2ac9179a9ddb6e8bb515b336c3739d263  /work/evio/src/utils/cpp/evio_canon_cpp.cpp

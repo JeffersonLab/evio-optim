@@ -619,6 +619,16 @@ entries:
     verdict: PASS
   - id: "ctest/num ranges substitute %n in the entry name"
     verdict: PASS
+  - id: "ctest/file-name specifiers substitute run, split and stream numbers"
+    verdict: PASS
+  - id: "ctest/file names without specifiers get dotted split and stream suffixes"
+    verdict: PASS
+  - id: "ctest/environment variables substitute into file names"
+    verdict: PASS
+  - id: "ctest/a splitting writer names its files by the substitution rules"
+    verdict: XFAIL
+    finding: F29
+    signature: 9a3f3d033adaf7e4
   - id: "ctest/WriterMT with 1/2/4 compression threads tells one content story"
     verdict: PASS
   - id: "ctest/EventWriter with multithreaded compression tells one content story"
