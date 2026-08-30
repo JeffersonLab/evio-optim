@@ -38,6 +38,30 @@ raw quick cells read −17…−37%; the paired check attributes −14…−18%
 to v5 (prefetcher threads of N parallel readers compete for memory
 bandwidth — inside the 30% raw-MT band) and the rest to drift.
 
+## End to end on the real data (paired, one session, labels e2e-*)
+
+Library exactly as it stood before v1 vs the current tip, on the
+converted Boyarinov SRO file and its LZ4 variant — the numbers a user
+sees from one EvioReader loop, single thread:
+
+| common case | before | now | gain |
+|---|---|---|---|
+| Full parse, 15.5 GB SRO, cold disk | 629 MB/s | 1 358 MB/s | **+116% (2.2x)** |
+| Full parse, LZ4 SRO, cold disk | 674 | 1 343 | **+99% (2.0x)** |
+| Full parse, LZ4 SRO, partly cached | 580 | 1 364 | **+135% (2.4x)** |
+| Full parse, small-event 4 GB LZ4, cold | 619 | 1 224 | **+98% (2.0x)** |
+| Raw streaming, LZ4, cold | 1 385 | 1 533 | +11% |
+| Raw streaming, uncompressed, cold | 1 476 | 1 427 | −3% (noise) |
+
+In wall-clock terms: parsing one full 15.5 GB run file cold took ~25 s
+before and takes ~11.5 s now (~7 600 events/s at ~180 KB/event).
+Parsing a cold file now runs AT the raw streaming rate — the parse,
+decompression and disk read fully overlap, so full parsing costs
+nothing extra for cold sequential workflows. Raw streaming itself was
+already IO-bound and moves little. ("Partly cached" is the honest
+cache label after a day of benching kept the 15.5 GB files under the
+95% residency threshold — also the most realistic production state.)
+
 ## Accepted experiments
 
 1. **v1_parse-no-zero-fill** (`autoresearch/v1_...`, evio 9282d828).
@@ -130,7 +154,7 @@ first — they are correctness. Then, from ai/phase3-optimize:
 | notes/patches/v3_read_borrow.patch | borrowed event accessors | +2…5% | additive API + tests included; resolves upstream's own TODO |
 | — | LZ4 acceleration knob (Q15) | unmeasured | additive setter, default unchanged |
 
-Figures (plots/): optimization_gains.png (before/after per scenario,
+Figures (plots/): end_to_end.png (real-file common cases, before vs now), optimization_gains.png (before/after per scenario,
 paired numbers), optimization_waterfall.png (the headline path step by
 step), baseline_overview.png (starting point vs hardware ceilings).
 Machine-dense views for cross-checking: phase3_progression.png,

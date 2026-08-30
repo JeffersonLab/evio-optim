@@ -120,4 +120,38 @@ fig.tight_layout()
 fig.savefig(os.path.join(PLOTS, "baseline_overview.png"), dpi=140)
 plt.close(fig)
 
-print("wrote optimization_gains.png, optimization_waterfall.png, baseline_overview.png")
+# --- end-to-end: the real files, before the program vs now ------------
+E2E = [
+    ("Full parse, real SRO file 15.5 GB, cold disk",          629, 1358),
+    ("Full parse, same file LZ4-compressed, cold disk",       674, 1343),
+    ("Full parse, LZ4, file partly cached",                   580, 1364),
+    ("Full parse, small-event file 4 GB LZ4, cold disk",      619, 1224),
+    ("Raw event streaming, LZ4, cold disk",                  1385, 1533),
+    ("Raw event streaming, uncompressed, cold disk",         1476, 1427),
+]
+fig, ax = plt.subplots(figsize=(13, 6.5))
+ypos = range(len(E2E))[::-1]
+for y, (label, before, after) in zip(ypos, E2E):
+    ax.plot([before, after], [y, y], color=GREY, lw=3, zorder=1)
+    ax.scatter([before], [y], s=130, color=GREY, zorder=2, label="before optimizations" if y == ypos[0] else "")
+    ax.scatter([after], [y], s=130, color=ORANGE, zorder=2, label="now" if y == ypos[0] else "")
+    pct = (after - before) / before * 100
+    ax.annotate(f"{pct:+.0f}%", (max(before, after), y), textcoords="offset points",
+                xytext=(12, -4), fontsize=14, fontweight="bold",
+                color=ORANGE if pct > 5 else GREY)
+    ax.annotate(f"{before:,}", (before, y), textcoords="offset points",
+                xytext=(-8, 10), fontsize=10, color=GREY, ha="right")
+    ax.annotate(f"{after:,}", (after, y), textcoords="offset points",
+                xytext=(10, 10), fontsize=10, color=ORANGE)
+ax.set_yticks(list(ypos))
+ax.set_yticklabels([e[0] for e in E2E])
+ax.set_xlim(0, 1900)
+ax.set_xlabel("throughput, MB/s — one library call sequence, single thread, paired same-session runs")
+ax.set_title("Real data files, end to end: parsing a cold file is now as fast as reading it")
+ax.legend(loc="lower right", fontsize=12)
+ax.grid(axis="x", alpha=0.3)
+fig.tight_layout()
+fig.savefig(os.path.join(PLOTS, "end_to_end.png"), dpi=140)
+plt.close(fig)
+
+print("wrote optimization_gains.png, optimization_waterfall.png, baseline_overview.png, end_to_end.png")
