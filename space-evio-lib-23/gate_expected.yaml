@@ -600,9 +600,7 @@ entries:
   - id: "ctest/three readers agree on event counts for a v6 file"
     verdict: PASS
   - id: "ctest/file-backed compact reader serves events"
-    verdict: XFAIL
-    finding: F19
-    signature: 7ad3d4e62f9eb32b
+    verdict: PASS
   - id: "ctest/buffer-backed compact reader agrees with the file readers"
     verdict: PASS
   - id: "ctest/sequential and forced-scan record discovery agree"

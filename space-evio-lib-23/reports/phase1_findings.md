@@ -211,3 +211,16 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   platforms; the read template is on the hot path of every getter.
 - Status: FIXED in the campaign (memcpy read, commit b2819b99);
   verdicts unchanged, quick gate GREEN.
+
+## F28 — buffer scans wrap at the 4 GiB buffer offset
+
+- Observed: with F19's memory map making >4 GiB buffers reachable, the
+  15.5 GB corpus file died mid-scan ('buffer not in evio/hipo format?
+  magic int = 0x48') after ~4 GiB. Reader's buffer scans kept
+  lenIndex and recordEndPos in uint32_t — the buffer-path sibling of
+  F11's file-path wrap.
+- Severity: high once buffers can exceed 4 GiB (they can, via F19's
+  map); invisible before.
+- Status: FIXED in the campaign (size_t, both scan variants; commit
+  fbc20bdc). Regression coverage: the 4.4 GB large-file test now also
+  compact-reads its artifact.

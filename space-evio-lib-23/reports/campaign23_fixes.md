@@ -91,3 +91,18 @@ live on evio branch `ai/phase1-tests`, one finding per commit.
   the one-line patch for disruptor-cpp.
 - Evidence: fresh configure fetches+patches; TSAN battery zero races.
 - Ruler change D20: tsan_baseline.txt regenerated to empty.
+
+## F19 — file-backed v6 compact reading (mmap) + F28 follow-on
+
+- F19 fix: EvioCompactReaderV6's file ctor memory-maps read-only and
+  hands the record region to the buffer machinery (Java parity; the
+  C++ v4 compact reader already mmaps). ByteBuffer's isMappedMem mode
+  munmaps in its destructor. Commit 84f0452f; ledger flip exactly as
+  pinned (F19 entry XFAIL->PASS), quick gate GREEN.
+- F28 (new, found by the 15.5 GB probe): buffer-scan positions
+  lenIndex/recordEndPos were uint32_t and wrapped at 4 GiB. Fixed
+  (size_t) in both scan variants; commit fbc20bdc. Large-file test
+  extended to compact-read its 4.4 GB artifact (ruler change, verdict
+  stays PASS).
+- Scale evidence: corpus file 00000 (15.5 GB) serves 86794 events;
+  first/middle/last byte-length-verified against the record reader.

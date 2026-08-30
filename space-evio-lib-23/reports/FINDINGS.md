@@ -1,4 +1,4 @@
-# Findings index — F1–F27
+# Findings index — F1–F28
 
 One line per finding, status first. Full entries with reproducers:
 F1–F14 in reports/phase0_findings.md, F15–F26 in
@@ -33,11 +33,12 @@ Status legend:
 | OPEN | F16 | writers set record word 9 to the event region only; spec text says more | spec | Q5 (lint stays tolerant) |
 | FIXED | F17 | zero-event EventWriter writes NO file, exits cleanly | C++ | c75ac97d |
 | FIXED | F18 | getDoubleData decodes double banks as float arrays — corrupt on EVERY byte order | C++ | 9cdd5085 |
-| OPEN, BLOCKING(PHASE3 compact-path work) | F19 | file-backed EvioCompactReader::getEvent always throws | C++ | Q6 (mmap design choice) |
+| FIXED | F19 | file-backed EvioCompactReader::getEvent always throws | C++ | 84f0452f |
 | FIXED | F20 | getNumEventsRemaining off by one before the first read — fixed in both libraries | both | 35e61380 |
 | FIXED | F21 | unsupported-codec read overreads the heap (ASAN; extends F12) | C++ | 7bf3e5ac (with F12) |
 | FIXED | F22 | composite swap does misaligned 64/32-bit loads (UB; x86-benign) | C++ | 2accb24d |
 | FIXED | F27 | ByteBuffer absolute read template does misaligned typed loads (UB) | C++ | b2819b99 |
+| FIXED | F28 | buffer scans wrap at the 4 GiB offset (lenIndex/recordEndPos uint32) | C++ | fbc20bdc |
 | FIXED | F23 | Util::toIntArray underflows for inputs < 4 bytes (reader crash on empty trailer index) | C++ | 98a4b844 |
 | FIXED | F24 | "synced" EvioReader not synchronized (no-op lock guards, v4 and v6) | C++ | 1658b608 |
 | FIXED | F25 | writer shutdown race in RecordSupply::errorAlert (disruptor alert flag) | C++ | e23c0968 |
