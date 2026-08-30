@@ -56,8 +56,8 @@ run_lint() {
         || { echo "GATE: write-matrix lint crashed — $LOGS/lint.log"; exit 1; }
 }
 
-compare() {
-    python3 "$SCRIPTS/gate_compare.py" "$RESULTS/ctest.tsv" "$RESULTS/harness.tsv" "$RESULTS/lint.tsv" "$RESULTS/lint_wm.tsv" | tee "$LOGS/compare.log"
+compare() { # $1 = tier
+    python3 "$SCRIPTS/gate_compare.py" --tier "$1" "$RESULTS/ctest.tsv" "$RESULTS/harness.tsv" "$RESULTS/lint.tsv" "$RESULTS/lint_wm.tsv" | tee "$LOGS/compare.log"
     return "${PIPESTATUS[0]}"
 }
 
@@ -69,7 +69,7 @@ case "$MODE" in
     run_ctest
     run_harness quick
     run_lint
-    if compare; then echo "GATE (--quick): GREEN"; else echo "GATE (--quick): RED"; exit 1; fi
+    if compare quick; then echo "GATE (--quick): GREEN"; else echo "GATE (--quick): RED"; exit 1; fi
     ;;
 --full)
     build
@@ -78,7 +78,7 @@ case "$MODE" in
     run_ctest
     run_harness full
     run_lint
-    if compare; then echo "GATE (--full): GREEN"; else echo "GATE (--full): RED"; exit 1; fi
+    if compare full; then echo "GATE (--full): GREEN"; else echo "GATE (--full): RED"; exit 1; fi
     ;;
 --selftest)
     build

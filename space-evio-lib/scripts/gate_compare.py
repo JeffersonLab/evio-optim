@@ -39,13 +39,15 @@ def load_ledger(path, additive=False):
         if stripped.startswith("- id: "):
             if cur.get("id"):
                 entries[cur["id"]] = cur
-            cur = {"id": stripped[6:].strip('"'), "verdict": None, "finding": None, "signature": None}
+            cur = {"id": stripped[6:].strip('"'), "verdict": None, "finding": None, "signature": None, "tier": "quick"}
         elif stripped.startswith("verdict: ") and cur:
             cur["verdict"] = stripped[9:]
         elif stripped.startswith("finding: ") and cur:
             cur["finding"] = stripped[9:]
         elif stripped.startswith("signature: ") and cur:
             cur["signature"] = stripped[11:]
+        elif stripped.startswith("tier: ") and cur:
+            cur["tier"] = stripped[6:]
     if cur.get("id"):
         entries[cur["id"]] = cur
     for e in entries.values():
@@ -80,8 +82,8 @@ def main():
     ap.add_argument("results", nargs="+", help="results files (id\\tverdict\\tsignature)")
     ap.add_argument("--expected", default=os.path.join(SPACE, "gate_expected.yaml"))
     ap.add_argument("--additive", default=os.path.join(SPACE, "gate_additive.yaml"))
-    ap.add_argument("--scope", help="only compare ledger entries whose id starts with this prefix "
-                                    "(quick tier runs a subset; unscoped ids in the run still fail)")
+    ap.add_argument("--tier", choices=["quick", "full"], default="full",
+                    help="quick runs omit the ledger entries marked tier: full")
     args = ap.parse_args()
 
     expected = load_ledger(args.expected)
@@ -93,7 +95,7 @@ def main():
 
     failures = []
     for rid, e in expected.items():
-        if args.scope and not rid.startswith(args.scope):
+        if args.tier == "quick" and e.get("tier") == "full":
             continue
         if rid not in results:
             failures.append(f"GATE missing: {rid} (expected {e['verdict']}, absent from run)")
@@ -119,7 +121,7 @@ def main():
 
     for f in failures:
         print(f)
-    n_scoped = sum(1 for rid in expected if not args.scope or rid.startswith(args.scope))
+    n_scoped = sum(1 for rid, e in expected.items() if args.tier == "full" or e.get("tier") != "full")
     print(f"GATE COMPARE: {len(failures)} failures over {n_scoped} ledger entries")
     return 0 if not failures else 1
 

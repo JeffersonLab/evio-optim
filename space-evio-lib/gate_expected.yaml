@@ -497,3 +497,67 @@ entries:
     signature: f43a7c4fb83ca9d1
   - id: "harness/roundtrip/v13_legacy.evio"
     verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00000.v6"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00000.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00000.v6.lz4"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00000.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00001.v6"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00001.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00001.v6.lz4"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00001.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00002.v6"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00002.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00002.v6.lz4"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00002.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00003.v6"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00003.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00003.v6.lz4"
+    verdict: XFAIL
+    finding: F11
+    signature: c088515a87220d12
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00003.v6.lz4"
+    verdict: PASS
+    tier: full
