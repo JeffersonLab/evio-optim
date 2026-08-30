@@ -25,3 +25,21 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   a comment).
 - Status: OPEN (fix candidate: exclude eviocopy.c from the library glob
   and build it as its own executable — item 6 opportunistic tier).
+
+## F16 — v6 writers set record word 9 to the event region only; spec text and D10 say more
+
+- Observed: every uncompressed record both reference writers produce
+  (C++ EventWriter/Writer and Java EventWriter across the whole golden
+  set) carries word 9 = padded event-region bytes. The Format Guide
+  text — and PHASE0 decision D10 following it — defines word 9 as
+  uncompressed index + user header + event bytes. Example
+  (basic_le.evio, record at offset 56): index 72, user header 0, events
+  624; word 9 = 624, the FG sum would be 696.
+- Readers ignore the field (verified: no read path consumes word 9 in
+  either library), so the discrepancy is latent until something trusts
+  the spec text.
+- Severity: low — documentation/spec consistency; no data corruption.
+- Workaround: scripts/lint_framing.py check L39 accepts either reading
+  (tolerant per the ambiguity rule); QUESTIONS.md asks which reading to
+  enforce strictly.
+- Status: OPEN (spec clarification, not a code fix candidate this phase).

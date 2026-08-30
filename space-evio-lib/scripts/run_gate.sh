@@ -42,8 +42,17 @@ run_harness() { # $1 = tier
         || { echo "GATE: harness crashed — $LOGS/harness.log"; exit 1; }
 }
 
+run_lint() {
+    # Framing lint over the golden evio files (buffer dumps have no file
+    # framing; v1-3 comes back as a scoped SKIP).
+    ( cd /data/evio-lib/golden/cases && \
+      python3 "$SCRIPTS/lint_framing.py" cpp/*.evio java/*.evio java/split_le_1.evio.* v13_legacy.evio \
+          --out "$RESULTS/lint.tsv" > /dev/null 2> "$LOGS/lint.log" ) \
+        || { echo "GATE: lint crashed — $LOGS/lint.log"; exit 1; }
+}
+
 compare() {
-    python3 "$SCRIPTS/gate_compare.py" "$RESULTS/ctest.tsv" "$RESULTS/harness.tsv" | tee "$LOGS/compare.log"
+    python3 "$SCRIPTS/gate_compare.py" "$RESULTS/ctest.tsv" "$RESULTS/harness.tsv" "$RESULTS/lint.tsv" | tee "$LOGS/compare.log"
     return "${PIPESTATUS[0]}"
 }
 
@@ -54,6 +63,7 @@ case "$MODE" in
         || { echo "GATE: manifest check failed — $LOGS/manifests.log"; exit 1; }
     run_ctest
     run_harness quick
+    run_lint
     if compare; then echo "GATE (--quick): GREEN"; else echo "GATE (--quick): RED"; exit 1; fi
     ;;
 --full)
@@ -62,6 +72,7 @@ case "$MODE" in
         || { echo "GATE: manifest hash check failed — $LOGS/manifests.log"; exit 1; }
     run_ctest
     run_harness full
+    run_lint
     if compare; then echo "GATE (--full): GREEN"; else echo "GATE (--full): RED"; exit 1; fi
     ;;
 --selftest)

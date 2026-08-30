@@ -297,3 +297,85 @@ entries:
     verdict: PASS
   - id: "harness/manifest-digest/v13_legacy.evio"
     verdict: PASS
+  - id: "lint/cpp/append_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/basic_be.evio"
+    verdict: PASS
+  - id: "lint/cpp/basic_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/deepnest_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/dictfirst_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/dict_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/first_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/hipo_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/hugeev_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/lz4best_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/lz4_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/manyrec_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/v4_be.evio"
+    verdict: PASS
+  - id: "lint/cpp/v4dict_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/v4_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/zeroev_le.evio"
+    verdict: PASS
+  - id: "lint/java/append_le.evio"
+    verdict: PASS
+  - id: "lint/java/basic_be.evio"
+    verdict: PASS
+  - id: "lint/java/basic_le.evio"
+    verdict: PASS
+  - id: "lint/java/deepnest_le.evio"
+    verdict: PASS
+  - id: "lint/java/dictfirst_le.evio"
+    verdict: PASS
+  - id: "lint/java/dict_le.evio"
+    verdict: PASS
+  - id: "lint/java/first_le.evio"
+    verdict: PASS
+  - id: "lint/java/gzip_le.evio"
+    verdict: PASS
+  - id: "lint/java/hipo_le.evio"
+    verdict: PASS
+  - id: "lint/java/hugeev_le.evio"
+    verdict: PASS
+  - id: "lint/java/lz4best_le.evio"
+    verdict: PASS
+  - id: "lint/java/lz4_le.evio"
+    verdict: PASS
+  - id: "lint/java/manyrec_le.evio"
+    verdict: PASS
+  - id: "lint/java/v4_be.evio"
+    verdict: PASS
+  - id: "lint/java/v4dict_le.evio"
+    verdict: PASS
+  - id: "lint/java/v4_le.evio"
+    verdict: PASS
+  - id: "lint/java/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "lint/java/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "lint/java/zeroev_le.evio"
+    verdict: PASS
+  - id: "lint/java/split_le_1.evio.0"
+    verdict: PASS
+  - id: "lint/java/split_le_1.evio.1"
+    verdict: PASS
+  - id: "lint/v13_legacy.evio"
+    verdict: SKIP
+    finding: SCOPE-v13
+    signature: 755e79f1fc69127b

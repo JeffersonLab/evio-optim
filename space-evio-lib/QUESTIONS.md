@@ -42,3 +42,9 @@ complete; they steer PHASE1/PHASE2 scope.
   draft per serious finding (F2, F5, F8, F10, F11, F14) under reports/, each
   citing its reproducer and its fix commit on ai/phase1-tests; the user files
   them. [closed 2026-08-29]
+
+## Q5 2026-08-30 — Which record word 9 reading should the framing lint enforce?
+- Found: both reference writers emit word 9 = event-region bytes only; the Format Guide text (and D10's summary of it) sums index + user header + events. Readers ignore the field. Finding F16.
+- Why it matters: PHASE3's optimized writer must emit something; a strict lint pins which convention counts as spec-clean. The tolerant lint accepts both, so a writer switching conventions would pass unnoticed.
+- Options: A) keep the tolerant check (both readings pass); B) pin the observed writer behavior (event bytes only) as canonical and flag the FG sum; C) pin the FG text and XFAIL every current writer output. Recommendation: A until the CODA group clarifies the spec; the field is dead in practice.
+- ANSWER:

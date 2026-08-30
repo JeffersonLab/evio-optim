@@ -24,7 +24,7 @@ expect_red() { # expect_red <fault-label> <check-command...>
         fails=1
     else
         local fired
-        fired=$(grep -m1 -oE "harness/[^ 	]+|ctest/[^ 	]+" "$SCRATCH/$label.log" || echo "?")
+        fired=$(grep -m1 -oE "harness/[^ 	]+|ctest/[^ 	]+|lint/[^ 	]+" "$SCRATCH/$label.log" || echo "?")
         echo "SELFTEST OK: fault '$label' caught by $fired"
         caught=$((caught+1))
     fi
@@ -58,6 +58,33 @@ open(path, "wb").write(bytes(data))
 print(f"flipped payload byte at offset {target}")
 EOF
 expect_red "payload-byte-flip" check_cell_fails manifest-digest "$SCRATCH/basic_le.evio"
+
+check_lint_fails() { # succeeds only if the lint FAILs on the file
+    python3 "$SCRIPTS/lint_framing.py" "$1" 2>/dev/null | tee /dev/stderr | grep -q "	FAIL	" \
+        && return 1 || return 0
+}
+
+# Fault 2 — framing violation the readers forgive: clear the last-record
+# bit on the trailer (readers ignore it; leaf 26 forbids a file without
+# it). The lint must catch what the digest comparison cannot.
+cp "$GOLDEN/cases/cpp/basic_le.evio" "$SCRATCH/basic_le_frame.evio"
+python3 - "$SCRATCH/basic_le_frame.evio" <<'EOF'
+import struct, sys
+path = sys.argv[1]
+data = bytearray(open(path, "rb").read())
+fh = struct.unpack_from("<14I", data, 0)
+offset = fh[2] * 4 + fh[4] + ((fh[6] + 3) & ~3)
+while True:
+    rh = struct.unpack_from("<8I", data, offset)
+    assert rh[7] == 0xC0DA0100
+    if (rh[5] >> 28) & 0xF in (3, 7):                       # the trailer
+        struct.pack_into("<I", data, offset + 20, rh[5] & ~(1 << 9))
+        break
+    offset += rh[0] * 4
+open(path, "wb").write(bytes(data))
+print(f"cleared last-record bit on trailer at {offset}")
+EOF
+expect_red "framing-last-record-bit" check_lint_fails "$SCRATCH/basic_le_frame.evio"
 
 echo "SELFTEST: $caught faults caught, verdict $([ $fails -eq 0 ] && echo 'ALL RED AS REQUIRED' || echo 'BROKEN GATE')"
 exit $fails
