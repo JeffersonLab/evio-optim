@@ -35,7 +35,7 @@ re-run must show exactly the predicted flips.
 
 ## F18 — getDoubleData decodes double banks as float arrays
 
-- Verdict: IN PROGRESS
+- Verdict: FIXED
 - Root cause: BaseStructure::getDoubleData walks rawBytes through a
   `float *` and widens each 4-byte read to double (copy-paste from
   getFloatData); every same-order double read is corrupted.
@@ -52,6 +52,11 @@ re-run must show exactly the predicted flips.
     signature is re-pinned in this commit with this prediction as the
     recorded reason.
   - no other transitions.
+- Observed flips: the 3 predicted XPASS, nothing else. The predicted
+  F2 signature change did NOT occur — the value-converted SWAP_64 of
+  the NaN/inf doubles happens to produce the same normalized assertion
+  text as the old float-widened garbage — so F2's pin stands unchanged.
+- Commit: recorded below at commit time.
 - Risk note: same-order reads return exactly the stored bit patterns
   (memcpy semantics via pointer dereference on x86); opposite-order
   behavior stays broken-as-pinned until F2.

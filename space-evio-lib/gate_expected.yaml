@@ -548,9 +548,7 @@ entries:
   - id: "ctest/v6 LE file round-trips every leaf type through EventWriter/EvioReader"
     verdict: PASS
   - id: "ctest/v6 LE double bank getter returns the written bit patterns"
-    verdict: XFAIL
-    finding: F18
-    signature: b3963d76a2d69185
+    verdict: PASS
   - id: "ctest/v6 BE file round-trips integer/string/composite types"
     verdict: PASS
   - id: "ctest/v6 BE file round-trips float/double bit patterns"
@@ -560,15 +558,11 @@ entries:
   - id: "ctest/v4 file round-trips every leaf type through EventWriterV4/EvioReader"
     verdict: PASS
   - id: "ctest/v4 double bank getter returns the written bit patterns"
-    verdict: XFAIL
-    finding: F18
-    signature: ed43f5038d185c06
+    verdict: PASS
   - id: "ctest/buffer-target EventWriter round-trips through EvioReader(buffer)"
     verdict: PASS
   - id: "ctest/buffer-target double bank getter returns the written bit patterns"
-    verdict: XFAIL
-    finding: F18
-    signature: 323260b87676c3a2
+    verdict: PASS
   - id: "ctest/LZ4 round-trips the trap set"
     verdict: PASS
   - id: "ctest/LZ4-best round-trips the trap set"
@@ -576,7 +570,7 @@ entries:
   - id: "ctest/gzip-compressed v6 file reads back"
     verdict: XFAIL
     finding: F12
-    signature: 8122fb5fcd5ae137
+    signature: b9dd483d77df84c9
   - id: "ctest/writeEvent does not retain the caller's ByteBuffer"
     verdict: PASS
   - id: "ctest/writeEvent finishes with non-owning wrapped memory before returning"
@@ -640,4 +634,14 @@ entries:
   - id: "ctest/sequential and forced-scan record discovery agree"
     verdict: PASS
   - id: "ctest/v6 file larger than 4 GiB reads to the end"
+    verdict: PASS
+  - id: "ctest/hierarchical banks flatten to dotted names"
+    verdict: PASS
+  - id: "ctest/type attribute parses case-insensitively"
+    verdict: PASS
+  - id: "ctest/tag ranges match any tag inside the range"
+    verdict: PASS
+  - id: "ctest/matching priority: exact beats range"
+    verdict: PASS
+  - id: "ctest/num ranges substitute %n in the entry name"
     verdict: PASS

@@ -83,8 +83,8 @@ Each entry: what was observed, a minimal reproducer, severity, status.
 - Reproducer: write a DOUBLE64 bank with EventWriter, read with
   EvioReader, compare getDoubleData bit patterns
   (test "double bank getter returns the written bit patterns").
-- Status: OPEN (item 6: fix alongside F2 — the two getters need a
-  double*/bit-pattern-swap rewrite; predicted flips recorded per fix).
+- Status: FIXED in PHASE1 (getDoubleData reads through double*; see
+  reports/phase1_fixes.md — the opposite-order swap stays F2's).
 
 ## F19 — EvioCompactReader::getEvent unusable on file-backed v6 readers
 
