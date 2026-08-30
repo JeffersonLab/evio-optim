@@ -209,3 +209,49 @@ re-run must show exactly the predicted flips.
   once both fixes are in the tree; they are attributed to F17's entry.
 - Risk note: inputs >= 4 bytes take the identical loop; shorter inputs
   previously crashed.
+
+## F19 — file-backed EvioCompactReader::getEvent dead path
+
+- Verdict: DEFERRED
+- Reason: Reader populates event nodes only when scanning a BUFFER;
+  the Java compact reader memory-maps files to get the same effect.
+  A faithful C++ fix is an mmap-backed (or load-whole-file) buffer
+  feature — two designs with different memory behavior for multi-GB
+  files, a user-visible choice and a large diff, not the smallest
+  thing that works. The XFAIL test pins the behavior; buffer-backed
+  compact reading is tested and green. Question Q6.
+
+## F20 — getNumEventsRemaining over-counts by one before the first read
+
+- Verdict: DEFERRED (WON'T FIX unilaterally)
+- Reason: the C++ line is a faithful port — the JAVA reference has the
+  identical expression (`eventIndex.getMaxEvents() - sequentialIndex`
+  with sequentialIndex initialized to -1, Reader.java:751/330). Fixing
+  C++ alone would break cross-library agreement; the defect belongs
+  upstream in both. The XFAIL test pins the doc-violating behavior.
+  Question Q7.
+
+## F5 — C library: in-place composite swap segfaults
+
+- Verdict: FIXED
+- Justification for touching the C library (a ruler): the defect
+  blocks the harness — four read-shared referee cells (basic_be,
+  v4_be x both generators) have no third opinion while evRead crashes.
+  The commit stands alone for cherry-picking.
+- Root cause: swap_composite_t supports in-place swapping via
+  dest == NULL, but the per-element advance at the loop bottom runs
+  `dest += wordLen` unconditionally — after the first composite array
+  element the NULL dest becomes a small bogus address (observed 0x28)
+  and the next element's header swap writes through it. Single-element
+  composites survived; arrays crashed.
+- Fix: advance dest only when copying (one line).
+- Predicted flips:
+  - harness/read-shared/c-vs-cpp/{cpp,java}/{basic_be,v4_be}.evio —
+    4 cells XFAIL(F5) -> PASS.
+  - no other transitions.
+- Observed flips: exactly the 4 predicted XPASS — and the cells PASS
+  outright: the C tool's swapped-composite output is now byte-identical
+  to the C++ canon's SHARED profile on all four files.
+- Commit: recorded below at commit time.
+- Risk note: the copy path (dest != NULL) is byte-identical; only the
+  in-place path changes, and it always crashed on arrays.

@@ -78,6 +78,9 @@ Libraries are never fixed in this phase.
 
 ## F5 — C: in-place composite swap segfaults (any composite bank from an opposite-endian file)
 
+- Status: FIXED in PHASE1 (dest no longer advanced on the in-place
+  path; see space-evio-lib/reports/phase1_fixes.md).
+
 - Library: C (src/libsrc/evioswap.c).
 - Severity: high — evRead/evReadAlloc crash (SIGSEGV) on any event
   containing a composite bank when the file's byte order differs from the

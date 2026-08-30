@@ -48,3 +48,15 @@ complete; they steer PHASE1/PHASE2 scope.
 - Why it matters: PHASE3's optimized writer must emit something; a strict lint pins which convention counts as spec-clean. The tolerant lint accepts both, so a writer switching conventions would pass unnoticed.
 - Options: A) keep the tolerant check (both readings pass); B) pin the observed writer behavior (event bytes only) as canonical and flag the FG sum; C) pin the FG text and XFAIL every current writer output. Recommendation: A until the CODA group clarifies the spec; the field is dead in practice.
 - ANSWER:
+
+## Q6 2026-08-30 — Should file-backed compact reading (F19) get a real implementation?
+- Found: EvioCompactReader on a FILE throws on every getEvent — Reader only builds event nodes for buffers; Java memory-maps files instead. Buffer-backed compact reading works and is tested.
+- Why it matters: a public read path is dead for files; PHASE3 might want the compact path for zero-copy benchmarks.
+- Options: A) implement mmap-backed file buffers (faithful to Java, lazy paging, larger diff); B) load-whole-file into a buffer in the compact reader (small diff, RAM = file size); C) leave the XFAIL pin and document the buffer-mode workaround. Recommendation: C for this phase, A if PHASE3 wants the compact path.
+- ANSWER:
+
+## Q7 2026-08-30 — getNumEventsRemaining is off by one in BOTH libraries (F20) — fix upstream or pin?
+- Found: before the first sequential read, C++ AND Java return maxEvents+1 (sequentialIndex sentinel -1 enters the subtraction). The C++ line is a faithful port of Reader.java:751.
+- Why it matters: fixing C++ alone breaks cross-library agreement; the doc contract ("number of events remaining") is violated by both.
+- Options: A) fix both libraries in this program (Java change needs your blessing — it is a ruler change); B) pin with XFAIL (current state) and file upstream with the issue drafts; C) fix C++ only and accept divergence. Recommendation: B; the drafts will carry it.
+- ANSWER:

@@ -26,9 +26,7 @@ entries:
   - id: "harness/read-full/cpp-vs-java/cpp/basic_be.evio"
     verdict: PASS
   - id: "harness/read-shared/c-vs-cpp/cpp/basic_be.evio"
-    verdict: XFAIL
-    finding: F5
-    signature: c65efd115b9d477e
+    verdict: PASS
   - id: "harness/manifest-digest/cpp/basic_be.evio"
     verdict: PASS
   - id: "harness/read-full/cpp-vs-java/cpp/basic_le.evio"
@@ -108,9 +106,7 @@ entries:
   - id: "harness/read-full/cpp-vs-java/cpp/v4_be.evio"
     verdict: PASS
   - id: "harness/read-shared/c-vs-cpp/cpp/v4_be.evio"
-    verdict: XFAIL
-    finding: F5
-    signature: c65efd115b9d477e
+    verdict: PASS
   - id: "harness/manifest-digest/cpp/v4_be.evio"
     verdict: PASS
   - id: "harness/read-full/cpp-vs-java/cpp/v4_le.evio"
@@ -152,9 +148,7 @@ entries:
   - id: "harness/read-full/cpp-vs-java/java/basic_be.evio"
     verdict: PASS
   - id: "harness/read-shared/c-vs-cpp/java/basic_be.evio"
-    verdict: XFAIL
-    finding: F5
-    signature: c65efd115b9d477e
+    verdict: PASS
   - id: "harness/manifest-digest/java/basic_be.evio"
     verdict: PASS
   - id: "harness/read-full/cpp-vs-java/java/basic_le.evio"
@@ -256,9 +250,7 @@ entries:
   - id: "harness/read-full/cpp-vs-java/java/v4_be.evio"
     verdict: PASS
   - id: "harness/read-shared/c-vs-cpp/java/v4_be.evio"
-    verdict: XFAIL
-    finding: F5
-    signature: c65efd115b9d477e
+    verdict: PASS
   - id: "harness/manifest-digest/java/v4_be.evio"
     verdict: PASS
   - id: "harness/read-full/cpp-vs-java/java/v4_le.evio"
