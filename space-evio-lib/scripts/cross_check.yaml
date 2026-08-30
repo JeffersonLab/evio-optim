@@ -11,6 +11,7 @@ paths:
   golden: /data/evio-lib/golden
   corpus: /data/evio-lib/corpus
   write_matrix_dir: /data/evio-lib/tmp/phase1/write_matrix
+  roundtrip_dir: /data/evio-lib/tmp/phase1/roundtrip
 
 # Scope map (by basename), from the PHASE0 capability matrix:
 scope:

@@ -407,3 +407,93 @@ entries:
     verdict: PASS
   - id: "lint/wm_writermt_u_t1.evio"
     verdict: PASS
+  - id: "harness/roundtrip/cpp/append_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/basic_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/basic_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/first_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/hipo_le.evio"
+    verdict: XFAIL
+    finding: HOLE-hipo
+    signature: b02ba394e27e7006
+  - id: "harness/roundtrip/cpp/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/v4_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/v4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/zeroev_le.evio"
+    verdict: XFAIL
+    finding: F17
+    signature: f43a7c4fb83ca9d1
+  - id: "harness/roundtrip/java/append_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/basic_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/basic_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/first_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/gzip_le.evio"
+    verdict: XFAIL
+    finding: F12
+    signature: 7d485530e77d18ca
+  - id: "harness/roundtrip/java/hipo_le.evio"
+    verdict: XFAIL
+    finding: HOLE-hipo
+    signature: b02ba394e27e7006
+  - id: "harness/roundtrip/java/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/split_le_1.evio.0"
+    verdict: PASS
+  - id: "harness/roundtrip/java/split_le_1.evio.1"
+    verdict: PASS
+  - id: "harness/roundtrip/java/v4_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/v4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/zeroev_le.evio"
+    verdict: XFAIL
+    finding: F17
+    signature: f43a7c4fb83ca9d1
+  - id: "harness/roundtrip/v13_legacy.evio"
+    verdict: PASS

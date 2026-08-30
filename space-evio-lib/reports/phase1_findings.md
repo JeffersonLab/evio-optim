@@ -43,3 +43,21 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   (tolerant per the ambiguity rule); QUESTIONS.md asks which reading to
   enforce strictly.
 - Status: OPEN (spec clarification, not a code fix candidate this phase).
+
+## F17 — C++ EventWriter writes no file at all for zero events, reporting success
+
+- Observed: EventWriter opened on a path, zero writeEvent calls, then
+  close() — the process exits cleanly and NO file exists afterward
+  (reproduced via evio_rewrite on the zeroev_le golden case: "rewrote 0
+  events", exit 0, no output file). The three libraries now have three
+  distinct zero-event behaviors: C++ EventWriter writes nothing
+  silently, Java EventWriter throws an NPE in close() (F9), and the
+  hipo Writer path writes a valid header-only file (the golden
+  zeroev_le case).
+- Why it matters: a DAQ run that happens to record zero events leaves
+  no file and no error — indistinguishable from a failed run.
+- Severity: medium — silent data-path inconsistency on a legal use.
+- Reproducer: evio_rewrite <any-zero-event-file> out.evio; or any
+  EventWriter open/close pair with no events.
+- Status: OPEN (item 6 candidate alongside F9 — the zero-event contract
+  should be pinned by one test per writer).

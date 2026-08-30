@@ -166,6 +166,28 @@ class Harness:
             return "FAIL", signature("write-equiv digest mismatch")
         return "PASS", ""
 
+    def cell_roundtrip(self, path):
+        """C++ reads the file and rewrites it (evio_rewrite); Java reads
+        the rewrite; CONTENT digests of source and rewrite must agree.
+        The source digest comes from the C++ canon except for the C++
+        holes (gzip/HIPO), where the rewrite itself already fails."""
+        out_path = os.path.join(self.cfg.paths.roundtrip_dir, "rt_" + os.path.basename(path))
+        rewriter = os.path.join(self.cfg.paths.build_bin, "evio_rewrite")
+        r = subprocess.run([rewriter, path, out_path], capture_output=True, text=True, timeout=7200)
+        if r.returncode != 0:
+            return "FAIL", signature(f"rewrite error rc={r.returncode}: {r.stderr.strip()[:400]}")
+        if not os.path.exists(out_path):
+            return "FAIL", signature("rewrite reported success but wrote no file")
+        rc_s, out_s, err_s = self.tools.canon("cpp", path, "content")
+        rc_r, out_r, err_r = self.tools.canon("java", out_path, "content")
+        if rc_s != 0 or rc_r != 0:
+            return "FAIL", signature(f"canon error src rc={rc_s} {err_s.strip()[:200]} rt rc={rc_r} {err_r.strip()[:200]}")
+        dig_s = re.search(r"^digest CONTENT sha256=(\w+)", out_s, re.M)
+        dig_r = re.search(r"^digest CONTENT sha256=(\w+)", out_r, re.M)
+        if not dig_s or not dig_r or dig_s.group(1) != dig_r.group(1):
+            return "FAIL", signature("roundtrip digest mismatch")
+        return "PASS", ""
+
     def cell_manifest_digest(self, path):
         base = os.path.basename(path)
         row = self.rows.get(base)
@@ -210,6 +232,7 @@ class Harness:
                 if base in self.c_reject:
                     ref = "c-reject"
                 out.append((f"harness/read-shared/{ref}/{rel}", lambda p=path: self.cell_read_shared(p)))
+                out.append((f"harness/roundtrip/{rel}", lambda p=path: self.cell_roundtrip(p)))
             out.append((f"harness/manifest-digest/{rel}", lambda p=path: self.cell_manifest_digest(p)))
         # Write equivalence: regenerate the WriterMT matrix (the writer
         # under test runs fresh each gate) and check every output's
