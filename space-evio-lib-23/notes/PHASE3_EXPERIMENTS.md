@@ -155,3 +155,32 @@ process finding, not the numbers.
   parse-ST cost is per-node tree construction (52% inclusive), bounded
   by the API-frozen shared_ptr tree design. The lazy/compact path
   (100x for navigation) is the real answer for consumers.
+
+### v4_cold-read-willneed — file I/O — hypothesis BEFORE implementation
+
+- Hypothesis: cold sequential reads run at 1.54 GB/s against a
+  3.0 GB/s disk because record processing and record reading never
+  overlap — the reader synchronously read()s record N, processes it
+  with the disk idle, then read()s N+1 (harmonic mean of disk 3.0 and
+  hot-CPU 7.9 predicts ~2.2; the measured 1.54 says readahead is not
+  even covering the 4 MB record reads). Change: Reader keeps an
+  advisory O_RDONLY fd for file inputs and posix_fadvise(WILLNEED)s
+  the NEXT record's byte range when loading each record — asynchronous
+  kernel readahead into the shared page cache, no threads, no
+  behavior change.
+- Targets: read_raw w-sro-full cold (band 12%); secondary
+  read_parse w-sro-full cold. Iteration uses the D22 one-full-cell
+  exception, paired per D25.
+- Expected: +30-60% cold raw (bounded by min(disk, CPU) ≈ +90% ideal).
+- Paired result: WILLNEED readahead of the next record HALVES cold
+  throughput on this btrfs/NVMe stack in BOTH orderings (hint before
+  the blocking read: raw -43%; hint after, the hypothesized overlap
+  form: raw -50%, parse -30%). The kernel's own sequential readahead
+  beats forced hints here — a forced-readahead request appears to
+  break the ramping heuristic or serialize the device queue. VERDICT:
+  REJECTED — reverted. Negative result recorded for the report: do
+  not add fadvise(WILLNEED) prefetch on this stack; the unexplained
+  cold gap (raw 1.5 GB/s vs 3.0 disk while hot CPU sustains 7.9)
+  remains an open item — candidate explanations (seekg resetting the
+  get area between records, per-event alloc+copy on a cold stream,
+  digest interleave) belong to a future diagnostic, not this loop.
