@@ -113,3 +113,20 @@ reader, commit 1658b608) and the F25 fix (1: disruptor alert flag,
 commit e23c0968). Six TSAN runs of the [mt] set — hidden shared-reader
 test included — report zero races. The baseline is now empty: any race
 signature PHASE3 produces is a new signature and fails --tsan-mt.
+
+## D21 — PHASE2 instrument choices
+- Digest: XXH3-64 (libxxhash 0.8.2 system package), chained
+  (index, length, payload) per event; sha256 stays for file freezing.
+- Harness: python3 + pyyaml (no uv at cell time — uv-lock hangs have
+  bitten this container, and the harness must never stall between
+  cache setup and a timed region).
+- Residency probe: mincore via ctypes on a private mapping; hot >= 95%
+  resident, cold < 2%.
+- W-SMALL: gen_small, seed 20260830, 12-bit ADC-like payloads so LZ4
+  has realistic work (~2x), composite admixture every 20th event from
+  the shared trap set, XML dictionary.
+- W-SRO quick: 3000-event prefix of corpus file 00000 (~0.5 GB).
+- bench_read_compact runs on FILES via the F19 memory map (the PHASE2
+  prompt predates the fix); compressed compact cells stay N-SUPPORTED
+  (the buffer machinery would decompress wholesale into RAM).
+- Single-thread write baseline: EventWriter with compressionThreads=0.
