@@ -106,3 +106,30 @@ live on evio branch `ai/phase1-tests`, one finding per commit.
   stays PASS).
 - Scale evidence: corpus file 00000 (15.5 GB) serves 86794 events;
   first/middle/last byte-length-verified against the record reader.
+
+## F16 — word-9 lint pinned (RESOLVED)
+
+- Q5 answer: word 9 = padded event-region bytes, the convention both
+  writers and every existing file follow. Lint L39 now enforces it
+  strictly (was tolerant of the Format Guide sum); verdicts unchanged,
+  gate GREEN. The FG text correction is in the upstream drafts.
+
+## F29 — split files unreadable through the indexed path (found and fixed)
+
+- Found by the Q10 split-naming test batch: a real splitting run lost
+  215/216 events on indexed read-back (2 KB split). Root cause:
+  CloseAsyncFChan shared splitFile()'s recordLengths vector, which is
+  cleared and refilled for the next file right after hand-off — every
+  intermediate split got an empty trailer index under a file header
+  advertising trailer-with-index. Java always force-scans, so only
+  index-trusting readers (the C++ default) saw the loss.
+- Fix: deep copy at hand-off (also removes the data race on the
+  vector). Commit 1bc8f8f2; pin commit 3ee10b5/381991d3-style two-step
+  (pin 9a3f3d033adaf7e4, then flip). Conservation: 216/216 at 2 KB
+  and 8 KB splits.
+
+## Campaign verdict
+
+Every fixable finding is FIXED (25), F8/F16 RESOLVED, F6/F7 stay
+off-branch heads-ups, 0 OPEN. TSAN baseline empty. Final battery:
+quick+full gates GREEN, selftest 7/7 red, --tsan-mt 0 observed.

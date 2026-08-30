@@ -43,6 +43,7 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   (tolerant per the ambiguity rule); QUESTIONS.md asks which reading to
   enforce strictly.
 - Status: OPEN (spec clarification, not a code fix candidate this phase).
+- Status update (campaign 2026-08-30): RESOLVED — lint L39 pins the writer convention (Q5 answer); FG text queued upstream.
 
 ## F17 — C++ EventWriter writes no file at all for zero events, reporting success
 
@@ -100,6 +101,7 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   throw (test "file-backed compact reader serves events").
 - Status: OPEN (item 6 candidate; buffer-backed compact reading works
   and is tested separately).
+- Status update (campaign 2026-08-30): FIXED — mmap-backed file reading (commit 84f0452f).
 
 ## F20 — getNumEventsRemaining over-counts by one on v6 files
 
@@ -109,6 +111,7 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   slot. Root cause not yet located.
 - Reproducer: test "getNumEventsRemaining matches the event count".
 - Status: OPEN.
+- Status update (campaign 2026-08-30): FIXED in both libraries (commit 35e61380); root cause was the -1 sequential-index sentinel entering the subtraction.
 
 ## F21 — reading a compressed record the build cannot decompress overreads the heap (extends F12)
 
@@ -140,6 +143,7 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   strict-alignment platforms.
 - Status: OPEN (recorded; a memcpy-based swap is the fix shape — PHASE3
   touches this hot path anyway, so defer unless the user insists).
+- Status update (campaign 2026-08-30): FIXED — memcpy helpers at all seven sites (commit 2accb24d).
 
 ## F23 — Util::toIntArray underflows for inputs shorter than 4 bytes
 
@@ -175,6 +179,11 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   The shared-reader smoke case is tagged hidden ([.]) so the
   deterministic ledger never depends on scheduling luck; --tsan-mt
   still runs it.
+- Status update (campaign 2026-08-30): FIXED — the lock guards were
+  scoped inside their if-blocks and protected nothing, in BOTH V4 and
+  V6; whole-method recursive-mutex locks now (commit 1658b608), plus
+  the ctor arg-order bug that dropped the synced flag (fixed with F4,
+  commit 91e28490). Shared synced reader now delivers 18/18.
 
 ## F25 — writer shutdown race in RecordSupply::errorAlert
 
@@ -184,6 +193,7 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   failure observed).
 - Severity: low-medium — shutdown-window race, output validated clean.
 - Status: OPEN — baselined; Q9.
+- Status update (campaign 2026-08-30): FIXED — disruptor fetch pinned + atomic alert-flag patch (commit e23c0968).
 
 ## F26 — EvioNode::extractEventNode returns a reference to a local
 
@@ -224,3 +234,23 @@ Each entry: what was observed, a minimal reproducer, severity, status.
 - Status: FIXED in the campaign (size_t, both scan variants; commit
   fbc20bdc). Regression coverage: the 4.4 GB large-file test now also
   compact-reads its artifact.
+
+## F29 — intermediate split files carry an empty trailer index (silent read-side event loss)
+
+- Observed: a 216-event splitting run at 2 KB split leaves 10 files;
+  indexed reads recover 1 event (the final file's); a forced scan
+  recovers all 216 — the data is on disk, the metadata lies. The file
+  header sets trailer-with-index and a valid trailer position; the
+  trailer's index length is 0.
+- Root cause: CloseAsyncFChan stores the same shared recordLengths
+  vector splitFile() clears (and the next file refills) immediately
+  after hand-off; the closer thread writes the trailer index later,
+  from the gutted vector. Also a data race on the vector.
+- Why unnoticed: Java always force-scans files, so the Java reader
+  recovers everything; only index-trusting readers (the C++ default
+  scan) see the loss. The PHASE1 split test (F10) checked only for
+  the crash, not conservation.
+- Severity: high — silent event loss for every C++ consumer of split
+  files written with a trailer index.
+- Status: FIXED (campaign 2026-08-30): deep copy at hand-off
+  (commit 1bc8f8f2); regression = the split-naming conservation test.

@@ -1,4 +1,4 @@
-# Findings index — F1–F28
+# Findings index — F1–F29
 
 One line per finding, status first. Full entries with reproducers:
 F1–F14 in reports/phase0_findings.md, F15–F26 in
@@ -30,7 +30,7 @@ Status legend:
 | FIXED | F13 | hasFirstEvent/getFirstEvent segfault on v1-3 files (missing return) | C++ | b7d982dd |
 | FIXED | F14 | Evio6Converter drops one event and strips bank headers | Java | d557af49 |
 | FIXED | F15 | libevio.so exports main() (eviocopy.c in the library glob) | C | 1251458e |
-| OPEN | F16 | writers set record word 9 to the event region only; spec text says more | spec | Q5 (lint stays tolerant) |
+| RESOLVED | F16 | writers set record word 9 to the event region only; spec text says more | spec | Q5 answered: writer convention pinned by lint L39; FG text queued upstream |
 | FIXED | F17 | zero-event EventWriter writes NO file, exits cleanly | C++ | c75ac97d |
 | FIXED | F18 | getDoubleData decodes double banks as float arrays — corrupt on EVERY byte order | C++ | 9cdd5085 |
 | FIXED | F19 | file-backed EvioCompactReader::getEvent always throws | C++ | 84f0452f |
@@ -39,11 +39,13 @@ Status legend:
 | FIXED | F22 | composite swap does misaligned 64/32-bit loads (UB; x86-benign) | C++ | 2accb24d |
 | FIXED | F27 | ByteBuffer absolute read template does misaligned typed loads (UB) | C++ | b2819b99 |
 | FIXED | F28 | buffer scans wrap at the 4 GiB offset (lenIndex/recordEndPos uint32) | C++ | fbc20bdc |
+| FIXED | F29 | split files carry an empty trailer index — indexed readers see 0 events | C++ | 1bc8f8f2 |
 | FIXED | F23 | Util::toIntArray underflows for inputs < 4 bytes (reader crash on empty trailer index) | C++ | 98a4b844 |
 | FIXED | F24 | "synced" EvioReader not synchronized (no-op lock guards, v4 and v6) | C++ | 1658b608 |
 | FIXED | F25 | writer shutdown race in RecordSupply::errorAlert (disruptor alert flag) | C++ | e23c0968 |
 | FIXED | F26 | extractEventNode returns a reference to a local (stack-use-after-return on the buffer-scan path) | C++ | 6b0237fc |
 
-Counts: 15 FIXED, 1 RESOLVED, 4 WON'T FIX, 6 OPEN (3 of them
-soft-blocking PHASE3 tracks via open questions Q6/Q9 — plain
-questions, nothing frozen).
+Counts: 25 FIXED, 2 RESOLVED (F8, F16), 2 WON'T FIX (F6/F7 —
+off-branch tools), 0 OPEN. The 2026-08-30 campaign (D19) fixed F3,
+F4, F19, F20, F22, F24, F25 and the newly found F27, F28, F29; F16 is
+RESOLVED by the pinned lint L39. Nothing blocks PHASE2 or PHASE3.

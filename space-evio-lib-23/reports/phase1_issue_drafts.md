@@ -95,14 +95,20 @@ with NO file on disk. Fix: commit c75ac97d (deferred creation in
 close). The Java EventWriter has the sibling defect — an NPE instead
 of silence — fixed in commit 2c4a2ace (F9).
 
-## 9. C++: "synced" EvioReader is not synchronized on the v6 path (F24) — UNFIXED
+## 9. C++: "synced" EvioReader is not synchronized on the v6 path (F24) — FIXED
 
 Four threads sharing one EvioReader built with synced=true race
 throughout Reader::getNextEvent/RecordInput::getEvent, and the result
 is wrong: 21 events delivered from an 18-event file under TSAN
-scheduling. The v6 delegate appears to skip the mutex the v4 path
-takes. Race signatures in space-evio-lib/tsan_baseline.txt. No fix
-proposed — the locking design needs an upstream decision.
+scheduling. Two mechanical causes, both in the port: every guarded
+method in EvioReaderV4 AND EvioReaderV6 wrote
+`if (synchronized) { lock_guard lock(mtx); }` — the guard unlocks at
+the closing brace and protects nothing — and the v6 file constructor
+passed synced into EvioReaderV6's forceScan parameter, dropping the
+flag entirely. Fix: commits 1658b608 (whole-method recursive-mutex
+locks, matching Java's reentrant synchronized) and 91e28490 (the
+argument wiring). After the fix a shared synced reader delivers 18/18
+events with zero TSAN reports.
 
 ## 10. C: in-place composite swap segfaults (F5)
 
@@ -136,14 +142,83 @@ writeEvent copies synchronously; two tests now pin that contract).
 Doc fix: commit e7a0225c. Consider renaming the flag or flipping the
 default in a major release.
 
-## 14. Both: getNumEventsRemaining off by one before the first read (F20) — UNFIXED
+## 14. Both: getNumEventsRemaining off by one before the first read (F20) — FIXED
 
 C++ and Java both compute `maxEvents - sequentialIndex` with the
 sentinel -1: a fresh 18-event file reports 19 remaining. Faithful-port
-defect; fixing either side alone breaks cross-library agreement.
+defect. Fix: commit 35e61380 clamps the sentinel in both libraries,
+keeping cross-library agreement.
 
 ## 15. Heads-up (branch evio-6-hallb-sro): checker -o mislabel (F6)
 
 `evio_check_hallb_sro -o` writes EVIO6 output while its usage text
 claims EVIO-4; the Evio6Converter usage text is unreachable for < 4
 args (F7). Not on main — a note for the branch owner.
+
+## 16. C++: file splitting writes an empty trailer index — indexed readers lose events (F29)
+
+Every intermediate split file's trailer carries index length 0 while
+its file header sets trailer-with-index: the async file closer stores
+the same shared recordLengths vector that splitFile() clears (and the
+next file refills) right after hand-off. A 216-event run split at 2 KB
+reads back 1 event through the C++ indexed scan; a forced scan — and
+the Java reader, which always force-scans — recovers all 216, so the
+loss is silent and reader-dependent.
+
+Reproduce: EventWriter with split=2048, write 216 small events, close;
+read each split with EvioReader (default scan).
+
+Fix: commit 1bc8f8f2 (the closer deep-copies the lengths at hand-off,
+which also removes a data race on the vector).
+
+## 17. C++: file-backed EvioCompactReader is dead on v6 files (F19)
+
+EvioCompactReaderV6's file constructor opens through Reader's file
+mode, whose getEventNode throws for every file-backed call ("index too
+large or reading from file"). The Java compact reader memory-maps
+files and works. Fix: commit 84f0452f — the constructor maps the file
+read-only and hands the record region to the buffer machinery (v4
+compact reader parity). Needs commit fbc20bdc with it: the buffer
+scans kept two positions in uint32_t and wrapped at the 4 GiB offset
+(F28), the buffer-path sibling of the F11 file-path wrap.
+
+## 18. C++/Java: record/block count APIs return 0 or disagree (F3/F4)
+
+C++ v4 sequential reads returned 0 blocks (the Java `blockCount < 0`
+estimation branch was dead behind an unsigned member); v6 counts
+differed by scan path — forceScanFile stored the trailer in
+recordPositions, the indexed scan did not — so Java (always forced)
+said 2 where C++ said 1. Fixes: commits 3926960b and 91e28490. Chosen
+semantic, applied to both libraries: the count of data-bearing
+blocks/records (v4 empty terminator and v6 trailer excluded). Please
+review the semantic; it keeps Java's v4 answer unchanged.
+
+## 19. C++: misaligned typed loads in composite swap and ByteBuffer (F22/F27)
+
+CompositeData::swapData walks the packed item stream with
+reinterpret-cast int64/int32/int16 pointers (packing guarantees at
+best 4-byte alignment), and ByteBuffer's absolute read template
+returns `*(T*)&buf[index]`. Undefined behavior; UBSAN reports 16
+misaligned accesses across an ordinary test set; faults on
+strict-alignment platforms. Fixes: commits 2accb24d and b2819b99
+(fixed-size memcpy, which compiles to plain moves on x86).
+
+## 20. disruptor-cpp: ProcessingSequenceBarrier's alert flag is a data race (F25)
+
+`bool m_alerted` is stored by alert() from one thread while consumers
+spin reading it in checkAlert()/isAlerted() — TSAN flags it during
+EventWriter shutdown. One-line fix for JeffersonLab/disruptor-cpp:
+make it `std::atomic<bool>` (the header already includes <atomic>).
+Until absorbed, evio pins the fetch to commit 9170268 and applies the
+patch at configure time (evio commit e23c0968,
+cmake/patches/0001-disruptor-atomic-alert.patch). Consider also
+pinning GIT_TAG in FindDisruptor.cmake permanently — fetching
+`master` makes builds irreproducible.
+
+## 21. Format Guide: record word 9 text disagrees with both writers (F16)
+
+Both reference writers emit word 9 = padded event-region bytes; the
+Format Guide text sums index + user header + events. Readers ignore
+the field, and every existing file follows the writers. Suggest fixing
+the FG text to the writer convention rather than changing writers —
+files already in the wild would otherwise become non-conforming.

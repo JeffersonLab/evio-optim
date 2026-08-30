@@ -626,9 +626,7 @@ entries:
   - id: "ctest/environment variables substitute into file names"
     verdict: PASS
   - id: "ctest/a splitting writer names its files by the substitution rules"
-    verdict: XFAIL
-    finding: F29
-    signature: 9a3f3d033adaf7e4
+    verdict: PASS
   - id: "ctest/WriterMT with 1/2/4 compression threads tells one content story"
     verdict: PASS
   - id: "ctest/EventWriter with multithreaded compression tells one content story"

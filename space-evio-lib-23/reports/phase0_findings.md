@@ -66,6 +66,7 @@ Libraries are never fixed in this phase.
   assigned on the v4 path; only the v1–3 heuristic
   (`fileBytes/firstBlockSize`) ever sets it.
 - Java on the same file reports 1; the file physically holds 2 blocks.
+- Status update (campaign 2026-08-30): FIXED — signed sentinel restores the sequential estimate (commit 3926960b).
 
 ## F4 — record/block-count APIs disagree across libraries and with the file
 
@@ -78,6 +79,7 @@ Libraries are never fixed in this phase.
 - Status: the canon FULL profile counts records by walking container
   headers directly (CANON_FORMAT.md), so the canonical form reflects the
   file rather than either API.
+- Status update (campaign 2026-08-30): FIXED — forced scans skip the trailer, matching the indexed scan and the chosen data-record semantic; C++ v6 ctor arg-order bug fixed too (commit 91e28490).
 
 ## F5 — C: in-place composite swap segfaults (any composite bank from an opposite-endian file)
 

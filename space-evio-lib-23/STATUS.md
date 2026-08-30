@@ -1,23 +1,24 @@
-CAMPAIGN23 ACTIVE — bug-fix campaign, then PHASE2, then PHASE3, in this space
+CAMPAIGN23 bug campaign DONE — all findings closed; next: PHASE2 in this space
 
-This space (/work/space-evio-lib-23) is a carried-forward copy of
-/work/space-evio-lib, which stays as the frozen PHASE0/PHASE1 record.
-User directive 2026-08-30: fix ALL remaining open findings the
-recommended way (strategic, production-library horizon; behavior fixes
-yes, gratuitous API breaks no), answer open questions with the same
-delegation, then run PHASE2 and PHASE3 here. PHASE1.5 is skipped.
+This space (/work/space-evio-lib-23) carries forward from
+/work/space-evio-lib (the frozen PHASE0/PHASE1 record). User directive
+2026-08-30 (D19): fix every open finding, answer open questions
+strategically, then PHASE2 + PHASE3 here. PHASE1.5 skipped.
 
-Plan of record:
-1. Setup: space copy, prompt {space} updates, net_freeze.manifest
-   regenerated for the new paths (D18), gate proven green unchanged.
-2. Bug campaign on evio branch ai/phase1-tests (PHASE1 protocol:
-   test-first, XFAIL pin, predicted flips, one finding per commit):
-   F20 (both libs), F22, F3/F4, F24, F25, F19, F16 lint pin,
-   TSAN baseline regeneration after the race fixes.
-3. Questions Q3, Q5-Q10 answered under the user delegation (recorded
-   in QUESTIONS.md with rationale).
-4. PHASE2 per /work/evio-lib-phase2.md (branch ai/phase2-benchmarks
-   from the post-campaign PHASE1 tip).
-5. Adjust /work/evio-lib-phase3.md to PHASE2 reality, run PHASE3.
+Campaign result (details: reports/campaign23_fixes.md, index:
+reports/FINDINGS.md): 25 FIXED, 2 RESOLVED, 2 WON'T FIX (off-branch),
+0 OPEN. Fixed this campaign: F3 F4 F19 F20 F22 F24 F25 + new F27
+(ByteBuffer misaligned reads) F28 (buffer-scan 4 GiB wrap) F29 (split
+files unreadable — silent event loss). F16 RESOLVED via pinned lint
+L39. TSAN baseline now EMPTY (D20). Ledger at 273 entries. Questions
+Q3, Q5-Q10 answered (delegated) in QUESTIONS.md.
 
-Progress: setup in progress.
+evio branch ai/phase1-tests tip: 1bc8f8f2 (fix commits 35e61380,
+3926960b, 91e28490, 2accb24d, b2819b99, 1658b608, e23c0968, 84f0452f,
+fbc20bdc, 1bc8f8f2 + jar rebuilds + pins). Upstream drafts:
+reports/phase1_issue_drafts.md (21 drafts).
+
+Next: PHASE2 per /work/evio-lib-phase2.md — branch
+ai/phase2-benchmarks from the campaign tip in both repos; Step 0 =
+build pin + ceilings + profiler check + variance protocol. Then adjust
+/work/evio-lib-phase3.md to PHASE2 reality and run PHASE3.
