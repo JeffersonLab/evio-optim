@@ -106,3 +106,10 @@ predicted flips, one finding per commit) on evio branch ai/phase1-tests
 before PHASE2 branches off, so PHASE2 baselines measure the library as
 it should ship. Question answers are recorded in QUESTIONS.md marked
 "delegated".
+
+## D20 — tsan_baseline.txt regenerated to empty
+The 8 baselined race signatures fell to the F24 fix (7: shared synced
+reader, commit 1658b608) and the F25 fix (1: disruptor alert flag,
+commit e23c0968). Six TSAN runs of the [mt] set — hidden shared-reader
+test included — report zero races. The baseline is now empty: any race
+signature PHASE3 produces is a new signature and fails --tsan-mt.

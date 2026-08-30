@@ -39,8 +39,8 @@ Status legend:
 | FIXED | F22 | composite swap does misaligned 64/32-bit loads (UB; x86-benign) | C++ | 2accb24d |
 | FIXED | F27 | ByteBuffer absolute read template does misaligned typed loads (UB) | C++ | b2819b99 |
 | FIXED | F23 | Util::toIntArray underflows for inputs < 4 bytes (reader crash on empty trailer index) | C++ | 98a4b844 |
-| OPEN, BLOCKING(PHASE3 MT track) | F24 | "synced" EvioReader not synchronized on v6 — wrong event counts under contention | C++ | Q9 (races baselined in tsan_baseline.txt) |
-| OPEN, BLOCKING(PHASE3 MT track) | F25 | writer shutdown race in RecordSupply::errorAlert | C++ | Q9 |
+| FIXED | F24 | "synced" EvioReader not synchronized (no-op lock guards, v4 and v6) | C++ | 1658b608 |
+| FIXED | F25 | writer shutdown race in RecordSupply::errorAlert (disruptor alert flag) | C++ | e23c0968 |
 | FIXED | F26 | extractEventNode returns a reference to a local (stack-use-after-return on the buffer-scan path) | C++ | 6b0237fc |
 
 Counts: 15 FIXED, 1 RESOLVED, 4 WON'T FIX, 6 OPEN (3 of them

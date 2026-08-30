@@ -65,3 +65,29 @@ live on evio branch `ai/phase1-tests`, one finding per commit.
   2 ByteBuffer), 0 after; suite verdicts unchanged (the 2 raw fails
   are the pinned F12/F19 XFAILs); quick gate GREEN. No ledger flips
   predicted or observed.
+
+## F24 — synced readers never synchronized
+
+- Root cause: every guarded method in EvioReaderV4/V6 used
+  `if (synchronized) { lock_guard lock(mtx); }` — the guard dies at
+  the closing brace. A real whole-method lock would have deadlocked
+  parseNextEvent -> nextEvent, so it never worked. The F4 fix also
+  found the v6 ctor dropped the synced flag entirely (arg-order bug).
+- Fix: recursive mutex (Java's synchronized is reentrant) held for
+  the whole method at all 20 sites; setBuffer/isClosed guards added
+  to match Java's synchronized set. Commit 1658b608.
+- Evidence: hidden shared-synced-reader test 18/18 events, 8/8 plain
+  runs; 6/6 TSAN runs zero races (was 21/18 events and 7 baselined
+  signatures). No ledger flips (hidden test); quick gate GREEN.
+
+## F25 — writer shutdown race on the disruptor alert flag
+
+- Root cause: ProcessingSequenceBarrier::m_alerted (plain bool) in the
+  FETCHED JeffersonLab/disruptor-cpp — errorAlert() stores it from the
+  closing thread while RecordWriter spins reading it.
+- Fix: FetchContent patch making it std::atomic<bool>, applied
+  idempotently at configure; fetch pinned to commit 9170268 (was
+  unpinned master). Commit e23c0968. Upstream draft updated to carry
+  the one-line patch for disruptor-cpp.
+- Evidence: fresh configure fetches+patches; TSAN battery zero races.
+- Ruler change D20: tsan_baseline.txt regenerated to empty.
