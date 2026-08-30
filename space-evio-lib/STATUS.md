@@ -19,7 +19,18 @@ Step 0 DONE (2026-08-29):
 
 Gate files: gate_expected.yaml + gate_additive.yaml (ledgers),
 scripts/{run_gate.sh, cross_check.py+yaml, gate_compare.py,
-ctest_collect.py, verify_manifests.py, gate_selftest/run_selftest.sh}.
+ctest_collect.py, verify_manifests.py, lint_framing.py,
+gate_selftest/run_selftest.sh}.
+
+Progress (2026-08-30): items 1, 4, 5 DONE — harness (read/write equiv,
+lint, roundtrips, corpus tier: 259 ledger entries, quick GREEN, full
+recorded), 7 negative controls ALL RED. Item 2 core: 37 ctest cases
+(roundtrips per leaf type, dict/first/append/split, metadata, reader
+equivalence, malformed-input child isolation, compression, F8).
+New findings F15-F20 in reports/phase1_findings.md (F18 = getDoubleData
+corrupts on EVERY byte order — float* cast).
+Next: item 6 fixes (F11, F2+F18, F10 first), item 3 MT+sanitizers,
+item 2 long tail, item 7 freeze.
 
 Then: gate skeleton (item 4) → harness (item 1) → core round-trips
 (item 2.1) → negative controls (item 5) → fixes F11/F2/F10 (item 6) →
