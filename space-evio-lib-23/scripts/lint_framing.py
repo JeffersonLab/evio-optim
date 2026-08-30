@@ -16,9 +16,10 @@ v6 files:
   L11  file bit 10 (trailer-with-index) matches trailer presence (leaf 11)
   L19  record header length = 14 words (leaf 19)
   L20  index length = 4 x event count (leaves 20/21)
-  L39  record word 9 = uncompressed data length per the FG resolution
-       (leaf 39, decision D10): index + padded user header + padded
-       event region; verifiable only on uncompressed records
+  L39  record word 9 = padded event-region bytes (leaf 39; the de
+       facto writer convention, pinned by the Q5 answer — the Format
+       Guide text disagrees and is queued for an upstream fix);
+       verifiable only on uncompressed records
   L41  record length arithmetic: words = 14 + (index + padded user
        header + padded data) / 4 (leaf 41)
   L26  last-record bit only on the final record (leaf 26)
@@ -121,12 +122,14 @@ def lint_v6(data):
                 # L41: uncompressed record length arithmetic.
                 data_bytes = rec_words * 4 - header_words * 4 - index_len - pad4(user_len)
                 lint.check(data_bytes >= 0, "L41", f"negative data region at {offset}")
-                # L39 tolerant reading (finding F16): the FG text sums index +
-                # user header + events, but both reference writers emit the
-                # event region alone and readers ignore the field. Accept
-                # either sum; flag anything else.
-                lint.check(uncompressed_len in (data_bytes, index_len + pad4(user_len) + data_bytes),
-                           "L39", f"word9 {uncompressed_len} matches neither reading at {offset}")
+                # L39 pinned reading (finding F16, Q5 answer): word 9 = padded
+                # event-region bytes alone. Both reference writers emit this;
+                # the Format Guide text sums index + user header + events, but
+                # every existing file follows the writers — the FG text is the
+                # thing to fix upstream. A writer switching to the FG sum now
+                # fails the lint instead of passing unnoticed.
+                lint.check(uncompressed_len == data_bytes,
+                           "L39", f"word9 {uncompressed_len} != padded event bytes {data_bytes} at {offset}")
                 # Index entries sum to the event region.
                 if index_len == 4 * event_count and event_count > 0:
                     lengths = struct.unpack_from(f"{endian}{event_count}I", data,
