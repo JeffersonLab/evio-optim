@@ -167,6 +167,8 @@ Libraries are never fixed in this phase.
 - Impact on this phase: corpus validation uses the Java canon tool for
   files ≥ 4 GiB. PHASE2/3 large-file benchmarks on the C++ v6 read path
   are blocked on this finding unless worked around.
+- Status: FIXED in PHASE1 (Reader::scanFile record position widened to
+  size_t; see space-evio-lib/reports/phase1_fixes.md).
 
 ## F12 — C++ (cmake build): gzip-compressed v6 files fail with an unrelated error message
 

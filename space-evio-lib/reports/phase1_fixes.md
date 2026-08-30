@@ -1,0 +1,57 @@
+# PHASE1 fix ledger
+
+One entry per finding: verdict, root cause, predicted vs observed
+ledger flips, commit, and a risk note for the reviewing maintainer.
+Fixes follow the item 6 protocol: failing test first (XFAIL pinned with
+signature), predicted flips written down before the diff, full gate
+re-run must show exactly the predicted flips.
+
+## F11 — v6 sequential reader fails past the 4 GiB file offset
+
+- Verdict: FIXED
+- Root cause: Reader::scanFile's indexed path accumulates record
+  positions in a local `uint32_t recordPosition` (Reader.cpp:1647,
+  `recordPosition += len` per record); it wraps at 2^32 and every
+  later read lands at a garbage offset. The force-scan path already
+  uses `size_t`; RecordPosition::position is `size_t`.
+- Fix: declare the local as `size_t` (one line).
+- Predicted flips:
+  - ctest "v6 file larger than 4 GiB reads to the end": XFAIL -> PASS
+  - harness/read-full/cpp-vs-java/corpus/* (8 cells, tier full):
+    XFAIL -> PASS
+  - no other transitions.
+- Observed flips: exactly as predicted — 8 corpus read-full XPASS +
+  the ctest large-file XPASS, nothing else (full gate log
+  gate_full_f11.log). One unrelated nondeterminism surfaced during the
+  verification: heap-corruption crash signals vary between runs
+  (signal 6 vs 11 in the F8 test), so the ctest signature now
+  normalizes signal numbers; F8/F10/F13 signatures re-pinned with that
+  reason.
+- Commit: recorded below at commit time.
+- Risk note: the variable feeds RecordPosition (size_t) and seekg
+  (std::streamoff); widening cannot overflow downstream. Buffer-path
+  scans keep their own 32-bit locals — untouched here, noted as a
+  follow-up hazard for >4 GiB BUFFERS (not a file concern).
+
+## F18 — getDoubleData decodes double banks as float arrays
+
+- Verdict: IN PROGRESS
+- Root cause: BaseStructure::getDoubleData walks rawBytes through a
+  `float *` and widens each 4-byte read to double (copy-paste from
+  getFloatData); every same-order double read is corrupted.
+- Fix: read through a `double *` (one line + variable rename). The
+  value-converting swap on opposite-order files stays — that is F2's
+  commit.
+- Predicted flips:
+  - ctest "v6 LE double bank getter ...": XFAIL -> PASS
+  - ctest "v4 double bank getter ...": XFAIL -> PASS
+  - ctest "buffer-target double bank getter ...": XFAIL -> PASS
+  - ctest "v6 BE file round-trips float/double bit patterns" (F2):
+    stays XFAIL, SIGNATURE CHANGES (the double half now fails through
+    SWAP_64's value conversion instead of the float* garbage) — the new
+    signature is re-pinned in this commit with this prediction as the
+    recorded reason.
+  - no other transitions.
+- Risk note: same-order reads return exactly the stored bit patterns
+  (memcpy semantics via pointer dereference on x86); opposite-order
+  behavior stays broken-as-pinned until F2.

@@ -498,65 +498,49 @@ entries:
   - id: "harness/roundtrip/v13_legacy.evio"
     verdict: PASS
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00000.v6"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00000.v6"
     verdict: PASS
     tier: full
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00000.v6.lz4"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00000.v6.lz4"
     verdict: PASS
     tier: full
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00001.v6"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00001.v6"
     verdict: PASS
     tier: full
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00001.v6.lz4"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00001.v6.lz4"
     verdict: PASS
     tier: full
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00002.v6"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00002.v6"
     verdict: PASS
     tier: full
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00002.v6.lz4"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00002.v6.lz4"
     verdict: PASS
     tier: full
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00003.v6"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00003.v6"
     verdict: PASS
     tier: full
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00003.v6.lz4"
-    verdict: XFAIL
-    finding: F11
-    signature: c088515a87220d12
+    verdict: PASS
     tier: full
   - id: "harness/manifest-digest/corpus/sro_000791.evio.00003.v6.lz4"
     verdict: PASS
@@ -598,7 +582,7 @@ entries:
   - id: "ctest/writeEvent finishes with non-owning wrapped memory before returning"
     verdict: XFAIL
     finding: F8
-    signature: c77ebca72060fa09
+    signature: 15edba764da5f3f5
   - id: "ctest/dictionary content survives a v6 write-read cycle"
     verdict: PASS
   - id: "ctest/dictionary content survives a v4 write-read cycle"
@@ -610,7 +594,7 @@ entries:
   - id: "ctest/file splitting completes without crashing the process"
     verdict: XFAIL
     finding: F10
-    signature: 6a0aad789e62ab26
+    signature: 5cb8326c035ccd76
   - id: "ctest/zero-event EventWriter leaves a readable empty file"
     verdict: XFAIL
     finding: F17
@@ -640,7 +624,7 @@ entries:
   - id: "ctest/v1-3 metadata calls do not crash"
     verdict: XFAIL
     finding: F13
-    signature: 01bf142bd8d607da
+    signature: 1c5476d941802771
   - id: "ctest/getNumEventsRemaining matches the event count"
     verdict: XFAIL
     finding: F20
@@ -654,4 +638,6 @@ entries:
   - id: "ctest/buffer-backed compact reader agrees with the file readers"
     verdict: PASS
   - id: "ctest/sequential and forced-scan record discovery agree"
+    verdict: PASS
+  - id: "ctest/v6 file larger than 4 GiB reads to the end"
     verdict: PASS

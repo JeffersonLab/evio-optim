@@ -17,6 +17,7 @@ import xml.etree.ElementTree as ET
 
 def signature(text):
     norm = re.sub(r"Randomness seeded to: \d+", "SEED", text)
+    norm = re.sub(r"signal \d+", "signal N", norm)
     norm = re.sub(r"0x[0-9a-fA-F]+", "0xADDR", norm)
     norm = re.sub(r":\d+", ":LINE", norm)
     norm = re.sub(r"(/[\w.+-]+)+", "/PATH", norm)

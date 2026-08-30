@@ -109,3 +109,34 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   slot. Root cause not yet located.
 - Reproducer: test "getNumEventsRemaining matches the event count".
 - Status: OPEN.
+
+## F21 — reading a compressed record the build cannot decompress overreads the heap (extends F12)
+
+- Observed (ASAN+UBSAN suite run): reading the golden gzip_le.evio with
+  a cmake build (gzip compiled out) produces, before the misleading
+  "arg null" error F12 records, a heap-buffer-overflow and then a SEGV
+  inside RecordInput::getEvent's memcpy (RecordInput.cpp:207), fed by a
+  signed-integer overflow building the event index
+  (RecordInput.cpp:617: 0xBEBAFECA-sized "events"). Chain: the reader
+  never checks that the record's codec is supported and parses the
+  still-compressed bytes as an uncompressed record body.
+- Severity: high (upgrades F12's low-medium) — a valid file crashes or
+  silently corrupts a reader built without the codec; any absurd index
+  value reaches the same unchecked memcpy.
+- Reproducer: ASAN build, EvioReader over cases/java/gzip_le.evio →
+  heap-buffer-overflow report; plain build reaches the F12 error only
+  by luck of heap layout.
+- Status: OPEN — the F12 fix (item 6) must therefore reject unsupported
+  codecs BEFORE parsing the record body, not just reword an error.
+
+## F22 — composite swap performs misaligned 64/32-bit loads and stores (UB)
+
+- Observed (UBSAN): CompositeData.cpp:2110 and :2133 — the format-driven
+  swap walks the packed item stream with reinterpret-cast int64_t*/
+  int32_t* pointers; composite packing only guarantees 4-byte (sometimes
+  2-byte) alignment, so 8-byte items load misaligned. 14 reports across
+  the trap set.
+- Severity: low on x86 (works, slower); real breakage on
+  strict-alignment platforms.
+- Status: OPEN (recorded; a memcpy-based swap is the fix shape — PHASE3
+  touches this hot path anyway, so defer unless the user insists).
