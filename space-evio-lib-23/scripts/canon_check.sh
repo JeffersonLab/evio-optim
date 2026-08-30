@@ -10,7 +10,7 @@ set -u
 V=${1:-/data/evio-lib/golden/validation}
 JH=$(ls -d /data/evio-lib/tools/jdk-*)
 JAR=/work/evio/java/jars/jevio-6.2.0-all.jar
-SCRIPTS=/work/space-evio-lib/scripts
+SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 B=/data/evio-lib/build/cpp/bin
 CPP=$B/evio_canon_cpp
 CTOOL=/data/evio-lib/build/evio_canon_c

@@ -17,7 +17,7 @@ B=/data/evio-lib/build/cpp/bin
 # files are canonized with the Java tool (the canonical form is
 # tool-independent — the tools were proven byte-identical at the freeze).
 JH=$(ls -d /data/evio-lib/tools/jdk-*)
-JCANON="$JH/bin/java -Xmx4g -cp /work/space-evio-lib/scripts/java:/work/evio/java/jars/jevio-6.2.0-all.jar EvioCanon"
+JCANON="$JH/bin/java -Xmx4g -cp /work/space-evio-lib-23/scripts/java:/work/evio/java/jars/jevio-6.2.0-all.jar EvioCanon"
 SRC_DIR=/data/sro_boyarinov_data_2026
 CORPUS=/data/evio-lib/corpus
 LOGS=/data/evio-lib/logs

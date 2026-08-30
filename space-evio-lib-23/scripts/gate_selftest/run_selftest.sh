@@ -7,7 +7,7 @@
 # check fired per fault in the selftest log.
 
 set -u
-SPACE=/work/space-evio-lib
+SPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 SCRIPTS=$SPACE/scripts
 GOLDEN=/data/evio-lib/golden
 SCRATCH=/data/evio-lib/tmp/phase1/selftest

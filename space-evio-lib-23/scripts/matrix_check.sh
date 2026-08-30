@@ -8,7 +8,7 @@ set -u
 B=/data/evio-lib/build/cpp/bin
 CTOOL=/data/evio-lib/build/evio_canon_c
 JH=$(ls -d /data/evio-lib/tools/jdk-*)
-JCANON="$JH/bin/java -Xmx2g -cp /work/space-evio-lib/scripts/java:/work/evio/java/jars/jevio-6.2.0-all.jar EvioCanon"
+JCANON="$JH/bin/java -Xmx2g -cp /work/space-evio-lib-23/scripts/java:/work/evio/java/jars/jevio-6.2.0-all.jar EvioCanon"
 G=/data/evio-lib/golden/cases
 W=/data/evio-lib/tmp/matrix
 mkdir -p $W

@@ -22,7 +22,7 @@ import sys
 CORPUS = "/data/evio-lib/corpus"
 LOGS = "/data/evio-lib/logs"
 VALIDATE = "/data/evio-lib/tmp/validate"
-OUT = "/work/space-evio-lib/golden_manifest/corpus.yaml"
+OUT = "/work/space-evio-lib-23/golden_manifest/corpus.yaml"
 
 
 def sha256_file(path):

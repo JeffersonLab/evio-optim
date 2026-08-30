@@ -1,7 +1,7 @@
 #!/bin/bash
 # The PHASE1 correctness gate — one command, verdict against the ledger.
 #
-# Expected-results ledger: /work/space-evio-lib/gate_expected.yaml
+# Expected-results ledger: $SPACE/gate_expected.yaml
 # (additive entries: gate_additive.yaml). See gate_compare.py for the
 # comparison rules.
 #
@@ -16,7 +16,7 @@
 # Exit 0 = green (for --selftest: every fault caught); 1 = red.
 
 set -u
-SPACE=/work/space-evio-lib
+SPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCRIPTS=$SPACE/scripts
 BUILD=/data/evio-lib/build/cpp
 LOGS=/data/evio-lib/logs/phase1/gate

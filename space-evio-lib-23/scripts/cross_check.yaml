@@ -6,7 +6,7 @@ paths:
   build_bin: /data/evio-lib/build/cpp/bin
   jdk_glob: /data/evio-lib/tools/jdk-*
   jar: /work/evio/java/jars/jevio-6.2.0-all.jar
-  java_classes: /work/space-evio-lib/scripts/java
+  java_classes: /work/space-evio-lib-23/scripts/java
   c_canon: /data/evio-lib/build/evio_canon_c
   golden: /data/evio-lib/golden
   corpus: /data/evio-lib/corpus

@@ -24,9 +24,9 @@ CASES_DIRS = {"cpp": f"{GOLDEN}/cases/cpp", "java": f"{GOLDEN}/cases/java"}
 CANON_CPP = "/data/evio-lib/build/cpp/bin/evio_canon_cpp"
 JAVA_HOME = glob.glob("/data/evio-lib/tools/jdk-*")[0]
 CANON_JAVA = [f"{JAVA_HOME}/bin/java", "-cp",
-              "/work/space-evio-lib/scripts/java:/work/evio/java/jars/jevio-6.2.0-all.jar",
+              "/work/space-evio-lib-23/scripts/java:/work/evio/java/jars/jevio-6.2.0-all.jar",
               "EvioCanon"]
-OUT = "/work/space-evio-lib/golden_manifest/manifest.yaml"
+OUT = "/work/space-evio-lib-23/golden_manifest/manifest.yaml"
 
 # case name -> (description, feature leaves covered — numbers from feature_tree.md)
 CASES = {

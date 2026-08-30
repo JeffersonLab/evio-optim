@@ -7,7 +7,7 @@ the frozen feature_tree.md numbers; section J (97-105) is excluded as
 informational. Edit the rules, rerun, commit the yaml.
 """
 
-OUT = "/work/space-evio-lib/notes/capabilities.yaml"
+OUT = "/work/space-evio-lib-23/notes/capabilities.yaml"
 
 LEAVES = range(1, 97)
 LIBS = ("cpp", "java", "c")
