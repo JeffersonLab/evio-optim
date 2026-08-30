@@ -150,3 +150,14 @@ unmeasurable, so it was fixed under the PHASE1 test-first protocol
 2 compression threads). Any such fix lands as its own
 evio-lib/phase1_fix-* commit with the full evidence chain; ordinary
 findings stay record-only.
+
+## D24 — contemporaneous bands for write cells; paired full confirmations
+Two measurement rules learned from v1's acceptance: (1) full-set
+confirmation compares experiment cells against CONTROL CELLS RUN
+ADJACENT IN TIME at the reverted tip — never against the morning
+baseline label (machine-state drift produced 14 phantom beyond-band
+"regressions" in cells the change cannot execute); (2) write-cell
+verdicts use a contemporaneous unchanged-binary bandcheck series (the
+morning 6%/2% write bands measured within-cell spread, but
+between-invocation variance reaches ~15% under the day's load
+history). noise_bands.md carries the addendum; FREEZE regenerated.

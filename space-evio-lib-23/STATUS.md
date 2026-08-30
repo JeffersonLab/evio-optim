@@ -54,3 +54,10 @@ baseline adoption per the Step 0 exception (PHASE2 matrix + ceilings +
 band on all 13 cells vs loopcheck (max 3.6%). Profile + backlog:
 notes/PHASE3_PROFILE.md, notes/PHASE3_EXPERIMENTS.md. Iteration = D22
 loop (~3 min).
+
+v1_parse-no-zero-fill ACCEPTED (evio 9282d828): parse payloads copied
+once instead of three times per tree level. Paired full targets
++13.8%/+11.8% (band 6%); quick +9..+12%; accept + full gate green.
+Measurement rules D24 adopted (paired controls; contemporaneous write
+bands). Note: the evio commit message carries one stray CJK character
+(typo, cosmetic — history is not rewritten). Next: v2_parse-alloc-churn.

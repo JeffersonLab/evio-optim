@@ -31,3 +31,14 @@ post-F30 library, lib_git_sha bbe1742d):
 Cells with walls under 20 ms (read_compact on w-sro-quick: ~6 ms)
 cannot be banded and are excluded from verdicts — compact-path
 verdicts on quick sets use w-small-quick (~95 ms).
+
+## Addendum 2026-08-30 (D24) — write-cell bands under load history
+
+After ~6 hours of continuous benching, unchanged-binary write cells
+swing up to 15.5% BETWEEN cell invocations (file target; buffer cells
+reached 16% across the afternoon) — far past the morning bands, while
+within-cell spreads stay small. Rule for write-cell verdicts from here:
+the band is taken from a contemporaneous unchanged-binary bandcheck
+series (3 consecutive runs of the disputed cells), not from this
+file's morning table. Read-cell bands were re-validated by the same
+paired runs and stand.
