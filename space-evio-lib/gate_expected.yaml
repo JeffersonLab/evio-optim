@@ -444,9 +444,7 @@ entries:
   - id: "harness/roundtrip/cpp/writer_traileridx_le.evio"
     verdict: PASS
   - id: "harness/roundtrip/cpp/zeroev_le.evio"
-    verdict: XFAIL
-    finding: F17
-    signature: f43a7c4fb83ca9d1
+    verdict: PASS
   - id: "harness/roundtrip/java/append_le.evio"
     verdict: PASS
   - id: "harness/roundtrip/java/basic_be.evio"
@@ -492,9 +490,7 @@ entries:
   - id: "harness/roundtrip/java/writer_traileridx_le.evio"
     verdict: PASS
   - id: "harness/roundtrip/java/zeroev_le.evio"
-    verdict: XFAIL
-    finding: F17
-    signature: f43a7c4fb83ca9d1
+    verdict: PASS
   - id: "harness/roundtrip/v13_legacy.evio"
     verdict: PASS
   - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00000.v6"
@@ -584,9 +580,7 @@ entries:
   - id: "ctest/file splitting completes without crashing the process"
     verdict: PASS
   - id: "ctest/zero-event EventWriter leaves a readable empty file"
-    verdict: XFAIL
-    finding: F17
-    signature: 78e50ed888d0acc1
+    verdict: PASS
   - id: "ctest/empty file raises a documented error"
     verdict: PASS
   - id: "ctest/bad magic word raises a documented error"

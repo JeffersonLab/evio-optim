@@ -59,8 +59,8 @@ Each entry: what was observed, a minimal reproducer, severity, status.
 - Severity: medium — silent data-path inconsistency on a legal use.
 - Reproducer: evio_rewrite <any-zero-event-file> out.evio; or any
   EventWriter open/close pair with no events.
-- Status: OPEN (item 6 candidate alongside F9 — the zero-event contract
-  should be pinned by one test per writer).
+- Status: FIXED in PHASE1 (close() performs the deferred file creation;
+  the C++ zero-event artifact is now readable by all three libraries).
 
 ## F18 — getDoubleData decodes double banks as float arrays (every byte order)
 
@@ -140,3 +140,20 @@ Each entry: what was observed, a minimal reproducer, severity, status.
   strict-alignment platforms.
 - Status: OPEN (recorded; a memcpy-based swap is the fix shape — PHASE3
   touches this hot path anyway, so defer unless the user insists).
+
+## F23 — Util::toIntArray underflows for inputs shorter than 4 bytes
+
+- Observed: `for (uint32_t i = 0; i < dataLen-3; i+=4)` — with
+  dataLen 0..3 the unsigned subtraction wraps to ~4 billion and the
+  loop scribbles past both arrays until SIGSEGV (Util.h:141).
+- Reachable from the public API: Reader::scanFile passes the trailer's
+  index length straight in, so any v6 file whose header sets the
+  trailer-with-index bit while the trailer carries an EMPTY index
+  crashes the reader. EventWriter itself produces exactly that shape
+  for a zero-event file (surfaced by the F17 fix); Java reads the same
+  file without complaint.
+- Severity: medium-high — reader crash on a coherent file shape.
+- Reproducer: test "zero-event EventWriter leaves a readable empty
+  file" (post-F17); or craft any file with bit 10 set and a 0-length
+  trailer index.
+- Status: FIXED in PHASE1 (guard added; own commit).

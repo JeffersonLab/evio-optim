@@ -176,3 +176,36 @@ re-run must show exactly the predicted flips.
 - Commit: recorded below at commit time.
 - Risk note: builds WITH USE_GZIP are untouched; without it, every
   path that previously produced garbage now throws.
+
+## F17 — zero-event EventWriter writes no file, reporting success
+
+- Verdict: FIXED
+- Root cause: file creation is lazy (first writeToFile creates the file
+  and writes the file header); with zero events close() writes the
+  trailer into a never-opened fstream, which silently sets failbit —
+  no file, clean exit.
+- Fix: close()'s file branch performs the deferred creation (open +
+  writeFileHeader) when the file was never opened, so the trailer and
+  record-count update land in a real, valid, zero-event file — the
+  same artifact the hipo Writer path produces.
+- Predicted flips:
+  - ctest "zero-event EventWriter leaves a readable empty file":
+    XFAIL -> PASS
+  - ctest+harness roundtrip zeroev cells: harness/roundtrip
+    cpp/zeroev_le.evio and java/zeroev_le.evio XFAIL(F17) -> PASS
+    (evio_rewrite now produces a readable zero-event output).
+  - no other transitions.
+- Risk note: only the never-written path changes; any run that wrote
+  at least one event created the file exactly as before.
+
+## F23 — Util::toIntArray underflows for inputs shorter than 4 bytes
+
+- Verdict: FIXED
+- Root cause / fix: unsigned loop bound `i < dataLen-3` wraps for
+  dataLen < 4; guard with an early return (nothing to convert).
+- Predicted flips: none on its own — it unblocks F17's flips
+  (the zero-event file becomes readable): ctest zero-event XFAIL ->
+  PASS and the two harness roundtrip zeroev cells XFAIL -> PASS land
+  once both fixes are in the tree; they are attributed to F17's entry.
+- Risk note: inputs >= 4 bytes take the identical loop; shorter inputs
+  previously crashed.

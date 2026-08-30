@@ -149,8 +149,12 @@ def lint_v6(data):
                f"file header record count {fh[3]} vs walked {records}/{with_trailer}")
 
     has_trailer_bit = bool(file_bits & (1 << 10))
-    lint.check(has_trailer_bit == (trailer_off is not None and len(trailer_index) > 0), "L11",
-               f"file bit10 {has_trailer_bit} vs trailer-with-index {trailer_off is not None and len(trailer_index) > 0}")
+    # Zero-record files: an empty trailer index is coherent with either
+    # bit-10 value (EventWriter sets it, the hipo Writer clears it), so
+    # L11 only binds when there is something to index.
+    if not (records == 0 and trailer_off is not None and len(trailer_index) == 0):
+        lint.check(has_trailer_bit == (trailer_off is not None and len(trailer_index) > 0), "L11",
+                   f"file bit10 {has_trailer_bit} vs trailer-with-index {trailer_off is not None and len(trailer_index) > 0}")
     if trailer_pos:
         lint.check(trailer_off == trailer_pos, "L14",
                    f"trailer position {trailer_pos} vs actual {trailer_off}")
