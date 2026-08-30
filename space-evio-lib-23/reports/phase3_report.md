@@ -130,7 +130,10 @@ first — they are correctness. Then, from ai/phase3-optimize:
 | notes/patches/v3_read_borrow.patch | borrowed event accessors | +2…5% | additive API + tests included; resolves upstream's own TODO |
 | — | LZ4 acceleration knob (Q15) | unmeasured | additive setter, default unchanged |
 
-Figures: plots/phase3_progression.png (per-cell history over the
-loop), plots/bench_baseline.png (the PHASE2 matrix it started from).
+Figures (plots/): optimization_gains.png (before/after per scenario,
+paired numbers), optimization_waterfall.png (the headline path step by
+step), baseline_overview.png (starting point vs hardware ceilings).
+Machine-dense views for cross-checking: phase3_progression.png,
+bench_baseline.png.
 Ledger: notes/PHASE3_EXPERIMENTS.md (every hypothesis, verdict and
 paired table); decisions D22–D25 in notes/DECISIONS.md.
