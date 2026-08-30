@@ -1,0 +1,26 @@
+# PHASE2 perf freeze — verified by every run_bench.py invocation.
+# text: sha256 checked every run. workload: size+mtime every run,
+# sha256 at freeze/accept only.
+text 46cd61a4664cb73cf3da9e8598dd90a38082f630dc960c3d8a162cd3b196d91f /work/space-evio-lib-23/scripts/run_bench.py
+text 110217a8e11e0f40aa1bfbdafe0997d2f66fcf493158523164102c970b092ce6 /work/space-evio-lib-23/scripts/run_bench.sh
+text a017c4b3d922e1ed944f6d70326fce3b3595d418795e2f46bfe423b5b972f5db /work/space-evio-lib-23/perf/workload_manifest.yaml
+text a8e09c83d5bce429104daa541afb07cda33ea9ec58a40db60fae2a0c1ab437e2 /work/space-evio-lib-23/perf/ceilings.md
+text 6e1ddb9f08594e2909ea0b63665f6709d5975ef6acdecd8d54037a1a11ee87e7 /work/space-evio-lib-23/perf/noise_bands.md
+text b2d11819003fee92ba59002ddc5e36a54911ae39d35a5d7fac16f8724dd35fe5 /work/space-evio-lib-23/perf/README.md
+text ff5ec1d15eeac7429f17a55c886b6e9f1e490f8b04f66bf18779bdd421dc5523 /work/evio/src/bench/CMakeLists.txt
+text af26e01fd5f8d2bcd8cdb60b2f8fd543343b5ec3c5257ac2aaa7b214fae1e67f /work/evio/src/bench/bench_common.h
+text 3be49a6f50c27e8f49607ea1bae511ceee1919603f736cc9f866ab9684037c30 /work/evio/src/bench/bench_copy.cpp
+text b6d9aaa4ebddf48f23d0a092abddafe736efdc83dbeccd3710e02f3e82be5792 /work/evio/src/bench/bench_read_compact.cpp
+text 530b12ea75368b773896973cbf29c739ec611350593c9de601c7f64476ece2d5 /work/evio/src/bench/bench_read_parse.cpp
+text 71b28161470e0c1ce19a94179df079f9a5dfafc658b1af0c7c2b55c0fc08c79b /work/evio/src/bench/bench_read_raw.cpp
+text 02337248672f725fa35af000ef1fd42abadf5afc6f190b1b4ccf2ae394ac9958 /work/evio/src/bench/bench_write.cpp
+text 2c358e61fbb40bd9bf3a2f32abc229a508d5cd7e36cdd55802df3d463ab17f9f /work/evio/src/bench/gen_small.cpp
+text 9e09cb48fc4d73781253ce2da775096afd4b0c5017176317b827f028a1db9f74 /work/evio/src/bench/make_prefix.cpp
+workload d2c65cdef515760eb4050b4b65a72051303d312a579a3b9763e34a1b8c511cd5 15550062464 1788015873 /data/evio-lib/corpus/sro_000791.evio.00000.v6
+workload 4fbe51903fc1110d66fedbfe1a190b135e638d6c68717e2a954bf9b628502ff3 11962785708 1788015905 /data/evio-lib/corpus/sro_000791.evio.00000.v6.lz4
+workload e5c80d002359cc3bf5fbb08a50aab8b7b479c823a39dc07bf1cbda55b6460aeb 536702672 1788099865 /data/evio-lib/perf_workloads/wsro_quick.evio
+workload fb586a74e5b188909bc6077632e75d772767077f182329eff2b42cb74f2a791f 412800216 1788099867 /data/evio-lib/perf_workloads/wsro_quick.evio.lz4
+workload b1a1967990644c93e121515645b6ddd1a8ccc510b1f3b7a151e9d1ee4136fe08 4009207804 1788099875 /data/evio-lib/perf_workloads/wsmall.evio
+workload ea8b2e3e243dc9df275b4252c077aa0d7c3640580fe47fae3361bb8e3894a806 3712724976 1788099886 /data/evio-lib/perf_workloads/wsmall.evio.lz4
+workload 93945b6614e95112d86db2435b11cc7389c28dbc5e232a2e1ba198350325b325 400923956 1788099887 /data/evio-lib/perf_workloads/wsmall_quick.evio
+workload b8a4b226a76e68f7870fbefc2aee7a233e28a63fd20f30b37e94295fa73014e9 371351272 1788099888 /data/evio-lib/perf_workloads/wsmall_quick.evio.lz4

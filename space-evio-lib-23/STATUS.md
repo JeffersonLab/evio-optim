@@ -1,4 +1,4 @@
-CAMPAIGN23 bug campaign DONE — all findings closed; next: PHASE2 in this space
+PHASE2 ACTIVE — Step 0 in progress (campaign DONE: all findings closed)
 
 This space (/work/space-evio-lib-23) carries forward from
 /work/space-evio-lib (the frozen PHASE0/PHASE1 record). User directive
@@ -22,3 +22,17 @@ Next: PHASE2 per /work/evio-lib-phase2.md — branch
 ai/phase2-benchmarks from the campaign tip in both repos; Step 0 =
 build pin + ceilings + profiler check + variance protocol. Then adjust
 /work/evio-lib-phase3.md to PHASE2 reality and run PHASE3.
+
+PHASE2 progress (branch ai/phase2-benchmarks in both repos; /work from
+54b8997, evio from 1bc8f8f2):
+- Final campaign battery: --full GREEN (289 entries), --selftest 7/7
+  red, --tsan-mt 0 observed on empty baseline.
+- Step 0: build pinned (RelWithDebInfo, see ENVIRONMENT.md), ceilings
+  measured (perf/ceilings.md: buffered write 3.7 GB/s, cold read
+  3.0 GB/s, hot 19 GB/s), perf unavailable -> Q11 + callgrind
+  fallback, variance protocol in perf/noise_bands.md (bands TBD from
+  baselines).
+- Benches built and smoke-tested (5 benches + gen_small + make_prefix).
+- Workload generation running (make_workloads.py).
+Next: freeze workloads + FREEZE.manifest, baseline matrix, noise
+bands, orientation profile (callgrind quick set), phase2_report.md.

@@ -75,3 +75,18 @@ first event tag 0xff60 — matches the survey. Runtime 0.07 s.
 - /data/evio-lib/corpus/ — converted SRO corpus
 - /data/evio-lib/logs/ — build and run logs
 - /data/evio-lib/tmp/ — deletable temporaries (validation intermediates)
+
+## PHASE2 additions (2026-08-30)
+
+- Bench build tree: `cmake -S /work/evio -B /data/evio-lib/build/bench
+  -DMAKE_BENCH=1 -DMAKE_EXAMPLES=0 -DCMAKE_BUILD_TYPE=RelWithDebInfo`
+  (the pinned perf configure line; evio's CMakeLists sets NO default
+  build type — an unpinned configure benchmarks -O0).
+- Profiling: `perf` is NOT available (no binary, no sudo,
+  perf_event_paranoid=2); valgrind 3.x IS installed — callgrind on the
+  quick sets is the PHASE3 fallback (Q11 asks for a container fix).
+  heaptrack absent.
+- Digest library: system libxxhash 0.8.2 (headers + .so).
+- Workloads: /data/evio-lib/perf_workloads/ (generated) + the frozen
+  corpus files; manifest perf/workload_manifest.yaml.
+- Bench outputs (transient): /data/evio-lib/bench_out/.

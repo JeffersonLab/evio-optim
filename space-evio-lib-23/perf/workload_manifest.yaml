@@ -1,0 +1,82 @@
+# PHASE2 workload manifest — frozen after generation.
+# Regenerating any workload after the freeze is the gate-change row.
+lib_git_sha: afbc1ae1
+workloads:
+  w-sro-full:
+    path: '/data/evio-lib/corpus/sro_000791.evio.00000.v6'
+    generator: 'PHASE0 converter (frozen corpus file)'
+    size_bytes: 15550062464
+    event_count: 86794
+    bytes_logical: 15549210152
+    sha256: 'd2c65cdef515760eb4050b4b65a72051303d312a579a3b9763e34a1b8c511cd5'
+    digest_raw: '7ef8dc5029871d8b'
+    digest_parse: '6ed0cd34ed21180a'
+    digest_compact: '99b365f8e100fba8'
+  w-sro-full-lz4:
+    path: '/data/evio-lib/corpus/sro_000791.evio.00000.v6.lz4'
+    generator: 'PHASE0 converter (frozen corpus file)'
+    size_bytes: 11962785708
+    event_count: 86794
+    bytes_logical: 15549210152
+    sha256: '4fbe51903fc1110d66fedbfe1a190b135e638d6c68717e2a954bf9b628502ff3'
+    digest_raw: '7ef8dc5029871d8b'
+    digest_parse: '6ed0cd34ed21180a'
+  w-sro-quick:
+    path: '/data/evio-lib/perf_workloads/wsro_quick.evio'
+    generator: 'make_prefix 00000.v6 3000'
+    size_bytes: 536702672
+    event_count: 3000
+    bytes_logical: 536689408
+    sha256: 'e5c80d002359cc3bf5fbb08a50aab8b7b479c823a39dc07bf1cbda55b6460aeb'
+    digest_raw: '10d0ed3660bfaef1'
+    digest_parse: 'c080f4536005b97d'
+    digest_compact: 'cf621c59cdfeffb0'
+    accept_write_check: true
+  w-sro-quick-lz4:
+    path: '/data/evio-lib/perf_workloads/wsro_quick.evio.lz4'
+    generator: 'make_prefix 00000.v6 3000 --codec lz4'
+    size_bytes: 412800216
+    event_count: 3000
+    bytes_logical: 536689408
+    sha256: 'fb586a74e5b188909bc6077632e75d772767077f182329eff2b42cb74f2a791f'
+    digest_raw: '10d0ed3660bfaef1'
+    digest_parse: 'c080f4536005b97d'
+  w-small-full:
+    path: '/data/evio-lib/perf_workloads/wsmall.evio'
+    generator: 'gen_small --bytes 4000000000 --seed 20260830'
+    size_bytes: 4009207804
+    event_count: 2298197
+    bytes_logical: 4000000008
+    sha256: 'b1a1967990644c93e121515645b6ddd1a8ccc510b1f3b7a151e9d1ee4136fe08'
+    digest_raw: '3308659a61b35222'
+    digest_parse: 'd04fd26f8014641b'
+    digest_compact: '2480fb73c2ab0aae'
+  w-small-full-lz4:
+    path: '/data/evio-lib/perf_workloads/wsmall.evio.lz4'
+    generator: 'gen_small --bytes 4000000000 --seed 20260830 --codec lz4'
+    size_bytes: 3712724976
+    event_count: 2298197
+    bytes_logical: 4000000008
+    sha256: 'ea8b2e3e243dc9df275b4252c077aa0d7c3640580fe47fae3361bb8e3894a806'
+    digest_raw: '3308659a61b35222'
+    digest_parse: 'd04fd26f8014641b'
+  w-small-quick:
+    path: '/data/evio-lib/perf_workloads/wsmall_quick.evio'
+    generator: 'gen_small --bytes 400000000 --seed 20260830'
+    size_bytes: 400923956
+    event_count: 229595
+    bytes_logical: 400003816
+    sha256: '93945b6614e95112d86db2435b11cc7389c28dbc5e232a2e1ba198350325b325'
+    digest_raw: '50f955b2556265e8'
+    digest_parse: '0473b8feec03e696'
+    digest_compact: 'de44332c6c149a30'
+    accept_write_check: true
+  w-small-quick-lz4:
+    path: '/data/evio-lib/perf_workloads/wsmall_quick.evio.lz4'
+    generator: 'gen_small --bytes 400000000 --seed 20260830 --codec lz4'
+    size_bytes: 371351272
+    event_count: 229595
+    bytes_logical: 400003816
+    sha256: 'b8a4b226a76e68f7870fbefc2aee7a233e28a63fd20f30b37e94295fa73014e9'
+    digest_raw: '50f955b2556265e8'
+    digest_parse: '0473b8feec03e696'

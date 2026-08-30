@@ -115,3 +115,9 @@ complete; they steer PHASE1/PHASE2 scope.
   splitting path F10 crashed in, so the split-name substitution matrix
   gets a test batch in the bug campaign. The other waivers stand.
   [closed 2026-08-30]
+
+## Q11 2026-08-30 — perf is unavailable in this container; PHASE3 profiling falls back to callgrind
+- Found: no `perf` binary, no sudo to install linux-tools, and kernel.perf_event_paranoid = 2 (self-profiling would work if the binary existed). valgrind 3.x IS present; heaptrack is not.
+- Why it matters: PHASE3's Step 0 hard-depends on profiling. callgrind on the quick sets gives exact relative instruction counts (the planned fallback) but ~20x slowdown and no wall-clock attribution for IO waits.
+- Options: A) run the container with linux-tools installed (or mount a static perf) before PHASE3; B) accept the callgrind-on-quick-set fallback for the whole program. Recommendation: A if a container rebuild is cheap; the PHASE2/PHASE3 runs proceed on B meanwhile.
+- ANSWER:

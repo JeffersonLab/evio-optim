@@ -1,0 +1,2 @@
+date,label,bench,workload,threads,cache_state,wall_s,spread,MBps,events_s,bytes_logical,bytes_disk,digest_ok,lib_git_sha,dirty_sha,build_flags,notes
+2026-08-30T14:27:39,smoke,read_raw,w-small-quick,1,hot,0.0841,0.2001,4754.2,2728823.2,400003816,400923956,true,afbc1ae1,bfb139afe3e5,RelWithDebInfo,|-
