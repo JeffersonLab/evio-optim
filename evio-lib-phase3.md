@@ -52,15 +52,11 @@ do not improvise a replacement.
   ledger-update proposal (Frozen: that side branch) with the finding
   number and the diff as evidence, and continue with the next backlog
   item. Any diff containing a new failure is an unconditional REJECT.
-  **Foreseen flips are exempt from the side-branch dance**: entries
-  pinned to F3, F19 or F20 (reports/FINDINGS.md) are expected to flip
-  if their subsystems get reworked — the seed hypotheses aim at exactly
-  those paths. An XPASS confined to those entries, predicted in the
-  experiment's hypothesis entry, is pre-approved: flip the ledger
-  entries and regenerate net_freeze.manifest in the experiment's own
-  commit, citing this clause and the finding numbers. An unpredicted
-  flip — even of these entries — still takes the side-branch path.
-  Likewise for the F12 signature pins: the XFAILs for gzip reads pin
+  (The 2026-08-30 campaign fixed every fixable finding, so the only
+  XFAIL/SKIP entries left pin the F12 gzip-less-build errors and the
+  HOLE-* capability gaps — an XPASS can now only mean the experiment
+  changed error-path or capability behavior: side-branch and PARK,
+  no exceptions.) For the F12 signature pins: the XFAILs for gzip reads pin
   the exact unsupported-codec error text in RecordInput, so a
   refactor of that file that moves or rewords the throw reddens the
   gate by signature change. If the hypothesis predicted it and the new
@@ -106,7 +102,12 @@ protection is exactly why PHASE1 covered the full surface.
    planted faults), then --full once, then the full bench suite once,
    and re-run the PHASE2 ceiling probes (minutes — disk ceilings drift
    as /data fills; fraction-of-ceiling claims use contemporaneous
-   denominators, with the drift recorded).
+   denominators, with the drift recorded). Exception when PHASE3
+   starts in the SAME session as PHASE2 at the SAME library sha: the
+   PHASE2 baseline matrix, --full result and ceilings are minutes old
+   on this machine state — adopt them, run --selftest plus one
+   bench_quick.sh series as the cross-check (within bands → proceed),
+   and skip the duplicate 50-minute matrix.
 2. **Adopt your Step 0 bench numbers as this loop's baseline — always.**
    Compare them with the PHASE2 rows: within the noise bands → note it
    and proceed. A UNIFORM shift beyond the bands (uniform = every cell
@@ -121,7 +122,10 @@ protection is exactly why PHASE1 covered the full surface.
 3. Profile before hypothesizing: perf record (or the fallback PHASE2
    recorded for this container — callgrind on the quick set) on the two
    dominant benches (bench_read_parse and bench_write on W-SRO), plus an
-   allocation profile (heaptrack or massif) on the same. Store the
+   allocation profile (massif — heaptrack is absent here) on the same.
+   PHASE2's orientation profile (phase2_report.md) already points at
+   allocator traffic and memcpy/memset as the dominant costs on both
+   paths — verify, then prioritize. Store the
    summaries in {space}/notes/PHASE3_PROFILE.md. Every seed
    hypothesis below must be re-justified or re-prioritized against YOUR
    measured profile before running.
@@ -160,6 +164,14 @@ management; threading/concurrency. For each experiment:
    ACCEPTED verdict. Fail => revert, record REJECTED with the failing
    check named (XPASS-only diffs: the side-branch PARK path from the
    frozen-ruler section).
+   **Iteration budget (user directive 2026-08-30, D22): one
+   experiment iteration — gate --quick plus the quick perf vector
+   (scripts/bench_quick.sh) — must fit in 10 minutes.** The full
+   matrix, --full gate and --accept run only at ACCEPT time. If an
+   experiment's target cell cannot be judged from quick cells (a
+   cold-IO-only effect, a >4 GiB-only effect), measure that ONE full
+   cell in iteration and say so in the ledger — never the whole
+   matrix.
 5. **Verdict** in the ledger — the rule for the delta vector is fixed
    here:
    - The verdict uses the pooled median of ALL history.csv rows carrying
@@ -210,19 +222,12 @@ management; threading/concurrency. For each experiment:
    shared buffers — additionally passes `run_gate.sh --tsan-mt` with no
    NEW race signatures relative to tsan_baseline.txt.** The mechanism
    is already implemented as PHASE1 built it: signatures are symbol
-   chains without line numbers, and the mode compares one run as a
-   SUBSET of the baseline (a union over several runs — TSAN reports a
-   scheduling-dependent selection); run the mode a few times per
-   experiment for confidence rather than re-implementing a comparator.
-   **Masking caveat**: the baseline's 8 signatures (F24/F25) live in
-   Reader::getNextEvent / RecordInput::getEvent / the writer shutdown —
-   a NEW race introduced inside one of those functions can produce an
-   identical symbol chain and pass unseen. Before the MT track starts,
-   check Q9's answer: if F24/F25 were fixed, regenerate the baseline
-   first (near-empty, sharp ruler); if they remain baselined, an MT
-   experiment touching a baselined function must argue its own
-   race-freedom in the hypothesis entry — the signature comparison is
-   blind there.
+   chains without line numbers, compared as a subset of the baseline;
+   run the mode a few times per experiment for confidence rather than
+   re-implementing a comparator. **The baseline is EMPTY** (D20 — the
+   F24/F25 fixes removed all 8 signatures), so ANY reported race is a
+   new signature and an unconditional fail: the ruler is sharp
+   everywhere, no masking caveats apply.
 
 ## Seed hypotheses (re-justify against your Step 0 profile before running)
 
@@ -249,14 +254,13 @@ observations there, verify against your profile):
   Candidates: reserve from header lengths, arena/pool per record or per
   event, flatten hot vectors.
 - **Lazy parsing**: consumers that need navigation or a few banks pay
-  for the full tree. The compact path (EvioCompactReader/EvioNode)
-  exists but the v6 side rejects file/compressed sources for node
-  access — finding F19 pins that hole as a ledger XFAIL, question Q6
-  holds the mmap-vs-load design choice, and PHASE2's bench_read_compact
-  row documents the gap. Measure the full-parse vs compact-scan gap;
-  widen the compact path's applicability or move cost out of the eager
-  path (additive API allowed; a widened path flips the F19 entries
-  under the foreseen-flips clause above).
+  for the full tree. The compact path works on files since the F19 fix
+  (read-only mmap; commit 84f0452f) and bench_read_compact measures it:
+  the structure scan spans 117 GB/s of logical bytes hot where the full
+  parse moves 1.2 GB/s — a ~100x gap for navigation-only consumers.
+  Candidates: move cost out of the eager path, or surface the compact
+  path where full-parse consumers only navigate (additive API
+  allowed).
 - **Write-path double copy**: RecordOutput::addEvent serializes into the
   events buffer, then build() copies index+events wholesale into the
   record binary (again through the compression buffer when enabled).
@@ -285,11 +289,10 @@ observations there, verify against your profile):
   bulk-swap; measure before touching. The float/double getters were
   rewritten in PHASE1 (F2/F18) and their bit-exact NaN-preserving
   semantics are pinned by tests — any bulk-swap variant is measured
-  against that contract. The composite swap walks packed items through
-  misaligned int64*/int32* pointers (finding F22, x86-benign UB): a
-  swap rewrite will naturally use memcpy-style access, which IS the
-  F22 fix — bundling it is sanctioned, with the finding number in the
-  experiment's commit.
+  against that contract. The composite swap and the ByteBuffer read
+  template already go through fixed-size memcpy (the F22/F27 fixes) —
+  measured-zero-cost on x86, so a swap experiment starts from
+  UB-clean code.
 - Virtual dispatch on the facade (~32 virtuals per IEvioReader call) is
   real but small next to the copies — deprioritize until the profile
   says otherwise.
