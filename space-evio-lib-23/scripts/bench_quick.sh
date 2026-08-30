@@ -24,6 +24,15 @@ for w in w-sro-quick-lz4 w-small-quick-lz4; do
     run --bench read_parse --workload $w --cache hot --reps 5
 done
 
+# PHASE4 view cells: borrowed-view streaming on all four quick sets,
+# scan+select on the uncompressed pair (compact tier is uncompressed-only).
+for w in w-sro-quick w-small-quick w-sro-quick-lz4 w-small-quick-lz4; do
+    run --bench read_view --workload $w --cache hot --reps 5
+done
+for w in w-sro-quick w-small-quick; do
+    run --bench scan_select --workload $w --cache hot --reps 5
+done
+
 # Writes: one uncompressed + one lz4 point per profile, single cycle
 # (target-bytes defaults to the preloaded quick set), plus copy.
 for w in w-sro-quick w-small-quick; do

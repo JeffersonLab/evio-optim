@@ -121,33 +121,39 @@ complete; they steer PHASE1/PHASE2 scope.
 - Why it matters: PHASE3's Step 0 hard-depends on profiling. callgrind on the quick sets gives exact relative instruction counts (the planned fallback) but ~20x slowdown and no wall-clock attribution for IO waits.
 - Options: A) run the container with linux-tools installed (or mount a static perf) before PHASE3; B) accept the callgrind-on-quick-set fallback for the whole program. Recommendation: A if a container rebuild is cheap; the PHASE2/PHASE3 runs proceed on B meanwhile.
 - ANSWER:
+- PHASE4 note (2026-08-30): still unanswered; PHASE4 proceeds on the callgrind fallback (option B in practice). Open for the user — a container with perf would sharpen wall-clock attribution.
 
 ## Q12 2026-08-30 — MT raw-read cells are too noisy for verdicts; parse-only MT verdicts instead?
 - Found: N independent raw readers of one hot quick set spread up to 27% (they saturate page-cache bandwidth at ~7.5 GB/s aggregate); MT parse cells spread <= 4%.
 - Why it matters: PHASE3's MT track needs a readable verdict cell; a 30% band accepts almost anything.
 - Options: A) MT verdicts use read_parse cells only, raw MT recorded as diagnostic (current noise_bands.md stance); B) build a dedicated larger MT quick set (~2 GB) to stabilize raw MT. Recommendation: A; raw MT saturates memory bandwidth, so its number tests the machine more than the library.
 - ANSWER:
+- PHASE4 note (2026-08-30): proceeding under option A (parse-only MT verdicts; raw MT diagnostic) — already the noise_bands.md stance.
 
 ## Q13 2026-08-30 — Record the optional Java-library context point before PHASE3?
 - Found: the PHASE2 prompt marks a Java read/write point on the same workloads as optional context ("different runtime, not a target"); it was skipped to keep the phase moving.
 - Why it matters: only for framing claims like "C++ is Nx Java" in the final writeup; PHASE3's loop does not use it.
 - Options: A) skip (current state); B) record one Java read + one write point on the quick sets (~15 min work). Recommendation: A unless the final report should carry the comparison.
 - ANSWER:
+- PHASE4 note (2026-08-30): proceeding under option A (skip); can be recorded any time if the final writeup should carry the comparison.
 
 ## Q14 2026-08-30 — Should decode-ahead (v5) be default-on upstream, and with what knobs?
 - Found: the accepted decode-ahead prefetcher gains +39-81% on compressed sequential parse and +47% on hot uncompressed full reads, but costs fast consumers of small hot compressed files ~9% (t1) and parallel same-host readers ~14-18% at t2/t4 (each reader spawns a prefetch thread; memory bandwidth contention) — all inside the recorded noise bands, all measured paired.
 - Why it matters: as committed it is always-on for sequential file reading. Upstream may prefer a knob (enable/disable, or auto-off when consumption outpaces the worker).
 - Options: A) keep always-on (current, simplest; costs are band-inside); B) add a setter defaulting on; C) default off, opt-in. Recommendation: A for this program's branch, B for the upstream PR.
 - ANSWER:
+- PHASE4 note (2026-08-30): prompt precondition applied — decode-ahead stays on and PHASE4 adds an enable knob (additive setter, default on). Question stays open for the upstream-PR default.
 
 ## Q15 2026-08-30 — Raise the LZ4 acceleration default, make it configurable, or leave it?
 - Found: Compressor.h hardcodes lz4Acceleration = 1; single-threaded LZ4 writes are compression-bound at ~605 MB/s. Higher acceleration trades file size for speed (not measured — a default change alters every user's output ratio).
 - Why it matters: the biggest remaining ST write lever, but it is a user-visible default.
 - Options: A) leave it, note in the PR; B) additive setter, default unchanged; C) raise the default after measuring the ratio cost on real data. Recommendation: B.
 - ANSWER:
+- PHASE4 note (2026-08-30): prompt precondition applied — option B: additive acceleration setter, default 1 (output bytes unchanged unless the caller opts in). Lands with p4v5.
 
 ## Q16 2026-08-30 — Cold-read gap diagnostic (raw 1.5 GB/s vs 2.9 disk): pursue?
 - Found: cold sequential raw reads reach ~52% of the contemporaneous disk ceiling; WILLNEED prefetch made it WORSE both ways (v4, negative result); v5's worker overlap did not move cold uncompressed raw (+1.8%). The remaining gap is unexplained (candidates: seekg get-area resets, btrfs readahead interaction, allocation on the cold path).
 - Why it matters: ~2x potential on cold uncompressed reads if explained; but two experiments already bounced.
 - Options: A) leave as a documented open item with the evidence; B) fund a dedicated diagnostic session (blktrace-style IO tracing, if the container permits). Recommendation: A now, B if cold throughput matters to production DAQ replay.
 - ANSWER:
+- PHASE4 note (2026-08-30): PHASE4 itself is the funded diagnostic — p4v1 (mmap envelope) attacks exactly this gap; T1 is the success criterion.

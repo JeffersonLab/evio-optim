@@ -480,3 +480,79 @@ date,label,bench,workload,threads,cache_state,wall_s,spread,MBps,events_s,bytes_
 2026-08-30T18:23:07,e2e-after,read_raw,w-sro-full-lz4,1,partial,9.7264,0.0369,1598.7,8923.5,15549210152,11962785708,true,1365363c,,RelWithDebInfo,|-
 2026-08-30T18:23:49,e2e-after,read_raw,w-sro-full-lz4,1,cold,10.1427,0.0315,1533.0,8557.3,15549210152,11962785708,true,1365363c,,RelWithDebInfo,|-
 2026-08-30T18:24:03,e2e-after,read_parse,w-small-full-lz4,1,cold,3.2682,0.0164,1223.9,703201.6,4000000008,3712724976,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:38,p4step0a,read_raw,w-sro-quick,1,hot,0.0921,0.0797,5828.0,32577.5,536689408,536702672,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:41,p4step0a,read_parse,w-sro-quick,1,hot,0.3833,0.0924,1400.1,7826.1,536689408,536702672,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:41,p4step0a,read_compact,w-sro-quick,1,hot,0.0054,0.1471,99682.3,557206.5,536689408,536702672,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:41,p4step0a,read_raw,w-small-quick,1,hot,0.0743,0.1455,5381.7,3088985.2,400003816,400923956,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:43,p4step0a,read_parse,w-small-quick,1,hot,0.3185,0.0230,1255.8,720809.1,400003816,400923956,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:44,p4step0a,read_compact,w-small-quick,1,hot,0.0954,0.0494,4194.2,2407388.0,400003816,400923956,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:46,p4step0a,read_raw,w-sro-quick-lz4,1,hot,0.2178,0.0387,2463.6,13771.3,536689408,412800216,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:48,p4step0a,read_parse,w-sro-quick-lz4,1,hot,0.3969,0.1008,1352.1,7557.8,536689408,412800216,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:49,p4step0a,read_raw,w-small-quick-lz4,1,hot,0.1335,0.1007,2996.6,1719993.1,400003816,371351272,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:51,p4step0a,read_parse,w-small-quick-lz4,1,hot,0.3354,0.0355,1192.6,684524.5,400003816,371351272,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:20:55,p4step0a,write,w-sro-quick,0,hot,0.1946,0.1690,2758.0,15417.0,536689408,536702672,true,1365363c,,RelWithDebInfo,|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=3229.3;later_cycle_MBps=0.0
+2026-08-30T20:21:00,p4step0a,write,w-sro-quick,2,hot,0.5371,0.0498,999.2,5585.2,536689408,412811164,true,1365363c,,RelWithDebInfo,|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1386.7;later_cycle_MBps=0.0
+2026-08-30T20:21:04,p4step0a,copy,w-sro-quick,1,hot,0.5815,0.0671,923.0,5159.4,536689408,536702672,true,1365363c,,RelWithDebInfo,|codec=none
+2026-08-30T20:21:08,p4step0a,write,w-small-quick,0,hot,0.1618,0.3174,2472.4,1419092.7,400003816,400923780,true,1365363c,,RelWithDebInfo,|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2881.2;later_cycle_MBps=0.0
+2026-08-30T20:21:12,p4step0a,write,w-small-quick,2,hot,0.2780,0.0934,1439.0,825970.4,400003816,371376104,true,1365363c,,RelWithDebInfo,|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=2086.2;later_cycle_MBps=0.0
+2026-08-30T20:21:15,p4step0a,copy,w-small-quick,1,hot,0.4873,0.0626,820.9,471204.8,400003816,400923956,true,1365363c,,RelWithDebInfo,|codec=none
+2026-08-30T20:21:16,p4step0b,read_raw,w-sro-quick,1,hot,0.0881,0.0266,6094.9,34069.6,536689408,536702672,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:21:18,p4step0b,read_parse,w-sro-quick,1,hot,0.3774,0.0853,1422.1,7949.1,536689408,536702672,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:21:18,p4step0b,read_compact,w-sro-quick,1,hot,0.0056,0.0989,96198.1,537730.8,536689408,536702672,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:21:19,p4step0b,read_raw,w-small-quick,1,hot,0.0753,0.1119,5309.9,3047815.6,400003816,400923956,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:21:21,p4step0b,read_parse,w-small-quick,1,hot,0.3185,0.0330,1255.7,720768.4,400003816,400923956,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:21:22,p4step0b,read_compact,w-small-quick,1,hot,0.0933,0.0352,4285.5,2459797.1,400003816,400923956,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:21:23,p4step0b,read_raw,w-sro-quick-lz4,1,hot,0.2139,0.0233,2509.6,14028.0,536689408,412800216,true,1365363c,,RelWithDebInfo,|-
+2026-08-30T20:21:26,p4step0b,read_parse,w-sro-quick-lz4,1,hot,0.4054,0.0892,1323.7,7399.2,536689408,412800216,true,1365363c,33c4dead3c75,RelWithDebInfo,|-
+2026-08-30T20:21:27,p4step0b,read_raw,w-small-quick-lz4,1,hot,0.1323,0.1626,3023.1,1735189.0,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,|-
+2026-08-30T20:21:29,p4step0b,read_parse,w-small-quick-lz4,1,hot,0.3301,0.0274,1211.9,695588.6,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,|-
+2026-08-30T20:21:32,p4step0b,write,w-sro-quick,0,hot,0.2002,0.1119,2680.8,14985.4,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=3405.2;later_cycle_MBps=0.0
+2026-08-30T20:21:38,p4step0b,write,w-sro-quick,2,hot,0.5215,0.0288,1029.2,5752.9,536689408,412811164,true,1365363c,33c4dead3c75,RelWithDebInfo,|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1381.9;later_cycle_MBps=0.0
+2026-08-30T20:21:42,p4step0b,copy,w-sro-quick,1,hot,0.5877,0.1217,913.2,5104.8,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,|codec=none
+2026-08-30T20:21:45,p4step0b,write,w-small-quick,0,hot,0.1672,0.2032,2392.4,1373192.3,400003816,400923780,true,1365363c,33c4dead3c75,RelWithDebInfo,|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2882.1;later_cycle_MBps=0.0
+2026-08-30T20:21:49,p4step0b,write,w-small-quick,2,hot,0.2780,0.0980,1438.9,825890.2,400003816,371376104,true,1365363c,33c4dead3c75,RelWithDebInfo,|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=2086.1;later_cycle_MBps=0.0
+2026-08-30T20:21:53,p4step0b,copy,w-small-quick,1,hot,0.4849,0.1178,825.0,473517.7,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,|codec=none
+2026-08-30T20:33:01,p4step0c,read_raw,w-sro-quick,1,hot,0.1203,0.0763,4459.5,24927.7,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:03,p4step0c,read_parse,w-sro-quick,1,hot,0.3750,0.0523,1431.1,7999.4,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:03,p4step0c,read_compact,w-sro-quick,1,hot,0.0086,0.4496,62340.5,348472.5,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:04,p4step0c,read_raw,w-small-quick,1,hot,0.0769,0.0754,5201.0,2985281.3,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:06,p4step0c,read_parse,w-small-quick,1,hot,0.3072,0.0229,1302.1,747401.5,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:07,p4step0c,read_compact,w-small-quick,1,hot,0.0936,0.0206,4275.6,2454117.9,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:09,p4step0c,read_raw,w-sro-quick-lz4,1,hot,0.3522,0.4890,1523.9,8518.1,536689408,412800216,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:12,p4step0c,read_parse,w-sro-quick-lz4,1,hot,0.3884,0.0460,1381.6,7723.1,536689408,412800216,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:13,p4step0c,read_raw,w-small-quick-lz4,1,hot,0.1359,0.1095,2944.2,1689938.2,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:15,p4step0c,read_parse,w-small-quick-lz4,1,hot,0.3220,0.0495,1242.1,712954.9,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:16,p4step0c,read_view,w-sro-quick,1,hot,0.1221,0.0862,4397.0,24578.7,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:16,p4step0c,read_view,w-small-quick,1,hot,0.0712,0.1366,5617.1,3224105.5,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:18,p4step0c,read_view,w-sro-quick-lz4,1,hot,0.2265,0.0513,2370.0,13247.7,536689408,412800216,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:19,p4step0c,read_view,w-small-quick-lz4,1,hot,0.1329,0.1054,3010.0,1727681.1,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|-
+2026-08-30T20:33:35,p4step0c,scan_select,w-sro-quick,1,hot,2.4369,0.0192,242.3,1231.1,590441524,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|select_every=10
+2026-08-30T20:33:39,p4step0c,scan_select,w-small-quick,1,hot,0.5340,0.0174,827.7,429972.5,441964052,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|select_every=10
+2026-08-30T20:33:43,p4step0c,write,w-sro-quick,0,hot,0.2317,0.5650,2316.3,12947.7,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=3084.8;later_cycle_MBps=0.0
+2026-08-30T20:33:49,p4step0c,write,w-sro-quick,2,hot,0.5340,0.0738,1005.0,5617.9,536689408,412811164,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1352.2;later_cycle_MBps=0.0
+2026-08-30T20:33:53,p4step0c,copy,w-sro-quick,1,hot,0.5653,0.1288,949.3,5306.5,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|codec=none
+2026-08-30T20:33:56,p4step0c,write,w-small-quick,0,hot,0.1762,0.1915,2270.5,1303250.8,400003816,400923780,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2759.5;later_cycle_MBps=0.0
+2026-08-30T20:34:01,p4step0c,write,w-small-quick,2,hot,0.2779,0.0805,1439.6,826276.6,400003816,371376104,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=2099.1;later_cycle_MBps=0.0
+2026-08-30T20:34:04,p4step0c,copy,w-small-quick,1,hot,0.4729,0.0784,845.8,485483.8,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair c; extended loop|codec=none
+2026-08-30T20:34:05,p4step0d,read_raw,w-sro-quick,1,hot,0.1212,0.0634,4428.9,24756.6,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:07,p4step0d,read_parse,w-sro-quick,1,hot,0.3718,0.0453,1443.5,8068.7,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:07,p4step0d,read_compact,w-sro-quick,1,hot,0.0074,0.4375,72252.2,403877.2,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:08,p4step0d,read_raw,w-small-quick,1,hot,0.0721,0.0693,5549.6,3185368.6,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:10,p4step0d,read_parse,w-small-quick,1,hot,0.3034,0.0145,1318.6,756855.0,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:11,p4step0d,read_compact,w-small-quick,1,hot,0.0921,0.0338,4344.0,2493375.5,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:12,p4step0d,read_raw,w-sro-quick-lz4,1,hot,0.2133,0.0503,2516.3,14065.9,536689408,412800216,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:15,p4step0d,read_parse,w-sro-quick-lz4,1,hot,0.3850,0.0710,1394.1,7792.9,536689408,412800216,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:15,p4step0d,read_raw,w-small-quick-lz4,1,hot,0.1315,0.1242,3043.0,1746607.1,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:18,p4step0d,read_parse,w-small-quick-lz4,1,hot,0.3229,0.0258,1238.6,710954.7,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:18,p4step0d,read_view,w-sro-quick,1,hot,0.1148,0.0837,4674.7,26130.8,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:19,p4step0d,read_view,w-small-quick,1,hot,0.0686,0.1217,5832.9,3347988.4,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:20,p4step0d,read_view,w-sro-quick-lz4,1,hot,0.2199,0.0712,2440.5,13641.9,536689408,412800216,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:21,p4step0d,read_view,w-small-quick-lz4,1,hot,0.1286,0.1423,3109.9,1785036.8,400003816,371351272,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|-
+2026-08-30T20:34:38,p4step0d,scan_select,w-sro-quick,1,hot,2.4442,0.0225,241.6,1227.4,590441524,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|select_every=10
+2026-08-30T20:34:41,p4step0d,scan_select,w-small-quick,1,hot,0.5346,0.0299,826.8,429489.9,441964052,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|select_every=10
+2026-08-30T20:34:45,p4step0d,write,w-sro-quick,0,hot,0.2138,0.1445,2510.8,14035.0,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=3478.9;later_cycle_MBps=0.0
+2026-08-30T20:34:50,p4step0d,write,w-sro-quick,2,hot,0.5376,0.0574,998.4,5580.6,536689408,412811164,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1348.7;later_cycle_MBps=0.0
+2026-08-30T20:34:54,p4step0d,copy,w-sro-quick,1,hot,0.5806,0.0275,924.4,5167.3,536689408,536702672,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|codec=none
+2026-08-30T20:34:58,p4step0d,write,w-small-quick,0,hot,0.1709,0.1727,2340.6,1343438.6,400003816,400923780,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2729.6;later_cycle_MBps=0.0
+2026-08-30T20:35:02,p4step0d,write,w-small-quick,2,hot,0.2756,0.0449,1451.5,833112.6,400003816,371376104,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=2067.0;later_cycle_MBps=0.0
+2026-08-30T20:35:05,p4step0d,copy,w-small-quick,1,hot,0.4671,0.0316,856.4,491558.1,400003816,400923956,true,1365363c,33c4dead3c75,RelWithDebInfo,band-establishing pair d; extended loop|codec=none

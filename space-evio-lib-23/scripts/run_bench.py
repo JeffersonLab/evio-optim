@@ -210,6 +210,8 @@ def build_flags():
 BENCH_BIN = {
     "read_parse": "bench_read_parse", "read_raw": "bench_read_raw",
     "read_compact": "bench_read_compact", "write": "bench_write", "copy": "bench_copy",
+    # PHASE4 view-consumer instruments (additive; frozen at Step 0).
+    "read_view": "bench_read_view", "scan_select": "bench_scan_select",
 }
 
 
@@ -238,9 +240,12 @@ def run_cell(a):
             sys.exit("refusing write cell: less than 2x expected output free")
 
     # Expected digest for this bench flavor.
+    # read_view shares digest_raw by design: every view cell re-proves
+    # byte identity between borrowed views and owned copies.
     flavor = {"read_parse": "digest_parse", "read_raw": "digest_raw",
               "read_compact": "digest_compact", "write": "digest_raw",
-              "copy": "digest_parse"}[a.bench]
+              "copy": "digest_parse", "read_view": "digest_raw",
+              "scan_select": "digest_scansel"}[a.bench]
     expected_digest = w.get(flavor)
     expected_events = w["event_count"]
     if a.bench == "write" and a.target_bytes:

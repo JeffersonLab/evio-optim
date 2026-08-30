@@ -42,3 +42,22 @@ the band is taken from a contemporaneous unchanged-binary bandcheck
 series (3 consecutive runs of the disputed cells), not from this
 file's morning table. Read-cell bands were re-validated by the same
 paired runs and stand.
+
+## Addendum PHASE4 Step 0 (2026-08-30) — view cells
+
+bench_read_view and bench_scan_select joined bench_quick.sh at Step 0.
+They have NO bands yet (rule 2 of the D26 measurement rules): the
+first back-to-back unchanged-binary paired series (labels p4step0c/
+p4step0d, run after the instrument freeze) establishes their per-class
+spreads before any verdict may use those cells. read_view on
+w-sro-quick hot walls ~0.4 s and scan_select ~0.8-2.4 s — all well
+above the 20 ms floor. read_view cells reuse the digest_raw pin, so
+every view run re-proves borrowed/owned byte identity.
+
+Bands from the p4step0c/p4step0d unchanged-binary pair (extended
+loop, 5 reps per cell, back to back):
+
+| cell class | band | evidence |
+|---|---|---|
+| read_view hot (all 4 quick sets) | 14% | within-cell spreads 0.05-0.14, between-series 3-6% |
+| scan_select hot (2 uncompressed quick sets) | 5% | within-cell spreads 0.02-0.03, between-series <1% |

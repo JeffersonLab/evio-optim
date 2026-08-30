@@ -1,19 +1,21 @@
 # PHASE2 perf freeze — verified by every run_bench.py invocation.
 # text: sha256 checked every run. workload: size+mtime every run,
 # sha256 at freeze/accept only.
-text d9a6fdb2c28e8adbfd062bdffa4793cb8f7afbf8569b0bd1cb55a26a8ff6b5d2 /work/space-evio-lib-23/scripts/run_bench.py
+text 9d509bee4fc9b2abde54d50fa5430340c377b68bfc9c7d3dc605274c62c53073 /work/space-evio-lib-23/scripts/run_bench.py
 text 110217a8e11e0f40aa1bfbdafe0997d2f66fcf493158523164102c970b092ce6 /work/space-evio-lib-23/scripts/run_bench.sh
-text d4475ace6523a7c7b927ba7667607e86acb9f2e524295e42dd5e528b2659f690 /work/space-evio-lib-23/scripts/bench_quick.sh
-text a017c4b3d922e1ed944f6d70326fce3b3595d418795e2f46bfe423b5b972f5db /work/space-evio-lib-23/perf/workload_manifest.yaml
-text 221dc3da5171d9fea844298916254c89b90f38d0dfef1fb33e39b5fbffe71f8b /work/space-evio-lib-23/perf/ceilings.md
-text 3fe0b1c514d50d558a3a3c652ff382c111c47c137223b80eea522ceaafb9e4c0 /work/space-evio-lib-23/perf/noise_bands.md
+text 23b0657d20ce8485536d74f0502c0ac5b4fa17136ae0e6bbab2caa7382c66316 /work/space-evio-lib-23/scripts/bench_quick.sh
+text fa52bf12faf629ea3834ddd6f65ad3b7ab0da87231d01f4cf061875fb037d773 /work/space-evio-lib-23/perf/workload_manifest.yaml
+text 83ac30014579b493be61ae6f4c8c2167bbf806a579bc2e04171eb87378ffef5e /work/space-evio-lib-23/perf/ceilings.md
+text 490a8213258b7d3758ff1aa2a3bb76b60f7c1f1cf2bc8774316be61aa645e4fe /work/space-evio-lib-23/perf/noise_bands.md
 text 11015731c0867fc1f7416123f6fadba3c7ad1f15cca3b6d1277d0e33eb57f1d7 /work/space-evio-lib-23/perf/README.md
-text ff5ec1d15eeac7429f17a55c886b6e9f1e490f8b04f66bf18779bdd421dc5523 /work/evio/src/bench/CMakeLists.txt
+text ee62609193c46c01cfc0c6b07e59eea1c347c193aed879b76c6dbb69968324da /work/evio/src/bench/CMakeLists.txt
 text af26e01fd5f8d2bcd8cdb60b2f8fd543343b5ec3c5257ac2aaa7b214fae1e67f /work/evio/src/bench/bench_common.h
 text dfa4fa56b4838a4ac4958c35fdc94ff8276b3ae3d9283aaf3198eb7f5a6975ca /work/evio/src/bench/bench_copy.cpp
 text b6d9aaa4ebddf48f23d0a092abddafe736efdc83dbeccd3710e02f3e82be5792 /work/evio/src/bench/bench_read_compact.cpp
 text 530b12ea75368b773896973cbf29c739ec611350593c9de601c7f64476ece2d5 /work/evio/src/bench/bench_read_parse.cpp
 text 71b28161470e0c1ce19a94179df079f9a5dfafc658b1af0c7c2b55c0fc08c79b /work/evio/src/bench/bench_read_raw.cpp
+text a63229b8c6890c1be2fd8f52ecc4949d80e560a5ea828fd43c4f5d2455fdfa7b /work/evio/src/bench/bench_read_view.cpp
+text ba450fba0c2b9c9dcb9a95241d747d3ffe4a5e0045e548e45dbf23951d4a7f8b /work/evio/src/bench/bench_scan_select.cpp
 text 02337248672f725fa35af000ef1fd42abadf5afc6f190b1b4ccf2ae394ac9958 /work/evio/src/bench/bench_write.cpp
 text 2c358e61fbb40bd9bf3a2f32abc229a508d5cd7e36cdd55802df3d463ab17f9f /work/evio/src/bench/gen_small.cpp
 text 9e09cb48fc4d73781253ce2da775096afd4b0c5017176317b827f028a1db9f74 /work/evio/src/bench/make_prefix.cpp

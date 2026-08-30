@@ -1,5 +1,14 @@
-# Append-only ledger for PHASE3 additive-API tests (src/test/catch_additive).
-# Entries here may only ever be PASS; run_gate.sh validates that on every
-# run. Empty until PHASE3 adds its first experiment.
+# Append-only ledger for PHASE3/PHASE4 additive-API tests
+# (src/test/catch_additive). Entries here may only ever be PASS;
+# run_gate.sh validates that on every run.
 
-entries: []
+entries:
+  # PHASE4 Step 0 — borrowed (zero-copy) event access on Reader,
+  # revived from notes/patches/v3_read_borrow.patch per the phase
+  # prompt; contract in reports/phase4_architecture.md.
+  - id: "ctest/borrowed event pointers agree with owned copies, uncompressed v6 file"
+    verdict: PASS
+  - id: "ctest/borrowed event pointers agree with owned copies, LZ4 v6 file"
+    verdict: PASS
+  - id: "ctest/borrowed views within one record coexist until the reader advances"
+    verdict: PASS

@@ -10,6 +10,7 @@ workloads:
     bytes_logical: 15549210152
     sha256: 'd2c65cdef515760eb4050b4b65a72051303d312a579a3b9763e34a1b8c511cd5'
     digest_raw: '7ef8dc5029871d8b'
+    digest_scansel: 'aba4d3cd0f95dde1'
     digest_parse: '6ed0cd34ed21180a'
     digest_compact: '99b365f8e100fba8'
   w-sro-full-lz4:
@@ -29,6 +30,7 @@ workloads:
     bytes_logical: 536689408
     sha256: 'e5c80d002359cc3bf5fbb08a50aab8b7b479c823a39dc07bf1cbda55b6460aeb'
     digest_raw: '10d0ed3660bfaef1'
+    digest_scansel: '150e306a2455777f'
     digest_parse: 'c080f4536005b97d'
     digest_compact: 'cf621c59cdfeffb0'
     accept_write_check: true
@@ -49,6 +51,7 @@ workloads:
     bytes_logical: 4000000008
     sha256: 'b1a1967990644c93e121515645b6ddd1a8ccc510b1f3b7a151e9d1ee4136fe08'
     digest_raw: '3308659a61b35222'
+    digest_scansel: 'fb1f380db552f1aa'
     digest_parse: 'd04fd26f8014641b'
     digest_compact: '2480fb73c2ab0aae'
   w-small-full-lz4:
@@ -68,6 +71,7 @@ workloads:
     bytes_logical: 400003816
     sha256: '93945b6614e95112d86db2435b11cc7389c28dbc5e232a2e1ba198350325b325'
     digest_raw: '50f955b2556265e8'
+    digest_scansel: 'ffc057640abb278d'
     digest_parse: '0473b8feec03e696'
     digest_compact: 'de44332c6c149a30'
     accept_write_check: true

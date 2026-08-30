@@ -1,3 +1,15 @@
+PHASE4 RUNNING — maximum-capacity proof of concept (/work/evio-lib-phase4.md)
+
+Branch ai/phase4-maxcap in both repos, from the PHASE3 tips:
+evio 1365363c (v5 decode-ahead), /work b5db050 (phase4 prompt).
+Step 0 in progress: resume cross-check (selftest + quick + paired
+bench_quick), ceilings re-measure, phase4_architecture.md, view
+benches (bench_read_view, bench_scan_select), PHASE4_EXPERIMENTS.md.
+Q11-Q16 processed per prompt preconditions (notes inline in
+QUESTIONS.md); all still open for the user.
+
+--- previous phase record below ---
+
 PHASE3 DONE — report at space-evio-lib-23/reports/phase3_report.md
 
 This space (/work/space-evio-lib-23) carries forward from
