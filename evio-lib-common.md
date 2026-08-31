@@ -106,11 +106,14 @@ through the checks written down here.
 
 ## When something unexpected happens — FIX, ASK, PARK, or STOP
 
-The user reads {space}/QUESTIONS.md between runs and answers inline. That
-file is your only channel to the user, so it carries every question you
+- The user reads {space}/QUESTIONS.md between runs and answers inline. 
+- User might explicitly say, he is online and can answer interactrively
+- If no explicit command from user is given. That file is your only channel 
+to the user, so it carries every question you
 have: what blocks you, what you would ask if the user sat beside you, and
-what they should decide before the next phase. Questions are a deliverable
-of this job. A parked question costs a paragraph and you keep working; a
+what they should decide before the next phase. 
+- Questions are a deliverable of this job! 
+- A parked question costs a paragraph and you keep working; a
 stop costs a run; a wrong assumption silently pursued can invalidate a
 whole phase. A run that ends with clear questions and a clean frozen
 ledger is a successful run.
@@ -301,6 +304,34 @@ Rules for the index:
   incidentally resolves a finding, that shows up as an XPASS and follows
   PHASE3's rule for one; the index then records it against the
   experiment's commit.
+
+## The slide deck
+
+`slides-evio-lib/` holds the talk that carries this program to the
+people who maintain and use the library. It is a deliverable, and it
+goes stale the moment a phase ends without it.
+
+When you finish a phase, fold its results in following
+**slides-evio-lib/DECK_CONTRACT.md** — it states the deck's narrative,
+what every slide is for, where a new phase's results belong, and the
+number rules that keep the slides true. Read it before editing
+build_slides.py; do not infer the structure from the code.
+
+Three points that override any instinct to tidy:
+
+- **The plan slides are frozen.** They record what was planned before
+  the runs, and the deck's second half shows what happened instead.
+  Rewriting them to match today's truth destroys the comparison.
+- **A finished phase earns at most three slide changes**: a row in the
+  plan-versus-outcome table, one results slide if it produced numbers
+  worth showing, and updates to the findings and status slides. Detail
+  belongs in the reports.
+- **Every number is re-derived from the workspace**, never copied from
+  the previous version of a slide, and the findings index wins any
+  disagreement with a phase report.
+
+Rebuild, render the pages you changed and look at them, then append a
+REVIEW_LOG.md entry saying what changed and what you left alone.
 
 ## How you document
 

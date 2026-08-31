@@ -12,6 +12,17 @@ Number sources (all measured values, none invented):
   phase0_matrix.md, golden_manifest/corpus.yaml (run of 2026-08-29)
 - plan content: evio-lib-phase1.md, evio-lib-phase1.5.md, evio-lib-phase2..3.md
   (planned work, labeled as planned)
+- PHASE 1 onward — the LIVE workspace is space-evio-lib-23 (space-evio-lib is the
+  frozen PHASE 0/1 record): reports/FINDINGS.md (the finding index and the single
+  source for counts and statuses), reports/phase1_report.md, phase1_fixes.md,
+  phase1_findings.md, campaign23_fixes.md, phase2_report.md,
+  notes/PHASE3_EXPERIMENTS.md, notes/PHASE3_PROFILE.md, notes/DECISIONS.md,
+  perf/ceilings.md, perf/history.csv, QUESTIONS.md
+- PHASE 4: reports/phase4_report.md, phase4_architecture.md,
+  phase4_api_changes.md, notes/PHASE4_EXPERIMENTS.md, QUESTIONS.md (Q17/Q18),
+  plots/phase4_targets.png; numbers are the quiet-night fair re-run of
+  2026-08-31 (labels p4night-* in perf/history.csv)
+- code fragments on the detail slides: git show <sha> on the evio submodule
 """
 import argparse, os
 from slide_kit import *
@@ -210,7 +221,7 @@ def s04_data(prs):
             "raw block walk, stream-copy;\n15.5 GB in 28 s (560 MB/s);\ntruncated tails salvaged", main_size=Pt(12.5))
     dia_arrow(s, 8.65, 2.2, 9.45, 2.2, SLATE)
     dia_box(s, 9.45, 1.6, 3.3, 1.25, "Pure evio6 corpus", LIVE_FILL, LIVE, INK,
-            "4 stripes × uncompressed + LZ4\n103 GB, manifested, validated", main_size=Pt(12.5))
+            "4 stripes × uncompressed + LZ4\n110 GB, manifested, validated", main_size=Pt(12.5))
     # Bottom: why converter (locked decision) + validation
     box, tf = txbox(s, 5.15, 3.15, 7.6, 3.3)
     lines = [
@@ -244,11 +255,11 @@ def s05_today(prs):
     # Left: measured bar trio (sources: MEASUREMENTS.md, prior dd ceilings)
     bars = [  # label, GB/s, color, sublabel
         ("stock EvioReader full parse", 1.6, PURPLE, "SRO file, v4 path, 1 thread, hot cache — measured 2026-08-29"),
-        ("cold-disk read ceiling", 3.0, SLATE, "kernel buffered-read path (dd)"),
-        ("page-cache read ceiling", 15.5, SLATE, "hot (dd, no O_DIRECT)"),
+        ("cold-disk read ceiling", 3.0, SLATE, "kernel buffered-read path, 4 MiB blocks"),
+        ("page-cache read ceiling", 19.1, SLATE, "hot, 4 MiB blocks — PHASE 2 re-measured this properly"),
     ]
     bx, bw, y0, row_h = 0.7, 6.0, 1.85, 1.05
-    peak = 15.5
+    peak = 19.1
     for i, (label, gbs, color, sub) in enumerate(bars):
         yy = y0 + i * row_h
         box, tf = txbox(s, bx, yy - 0.35, 7.4, 0.3)
@@ -264,9 +275,9 @@ def s05_today(prs):
     box, tf = txbox(s, 0.7, 5.15, 7.2, 1.3)
     lines = [
         ("~180 KB single-bank events are the friendliest profile a DOM parser", 0),
-        ("can meet — the small-event cost, and the evio6 record path, are", 0),
-        ("measured in PHASE 2. Measurement: bench_scan.cpp +", 0),
-        ("MEASUREMENTS.md in the deck directory.", 0),
+        ("can meet. PHASE 2 measured the small-event cost and the evio6 record", 0),
+        ("path against re-measured ceilings — those numbers are on the PHASE 2", 0),
+        ("results slide. Measurement here: bench_scan.cpp + MEASUREMENTS.md.", 0),
     ]
     for i, (t, lvl) in enumerate(lines):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
@@ -287,7 +298,10 @@ def s05_today(prs):
             p = tf.add_paragraph(); p.space_after = Pt(1)
             set_run(p.add_run(), chunk, Pt(11.5), INK)
         yy += 0.62 + 0.24 * (body.count("\n") + 1)
-    add_notes(s, "The 1.6 GB/s point is a real measurement from tonight (bench_scan, evio "
+    add_notes(s, "The ceilings on this slide are the PHASE 2 probes (hot page cache 19.1 GB/s, "
+                 "cold buffered read 3.0 GB/s, 8 GiB probe, 4 MiB blocks); the deck's first version "
+                 "carried an earlier dd figure of 15.5 GB/s for the hot path. "
+                 "The 1.6 GB/s point is a real measurement from tonight (bench_scan, evio "
                  "2c18236f RelWithDebInfo, 20k events = 3.6 GB, second pass hot; first pass "
                  "1.14 GB/s). It reads the v4-header SRO file, i.e. the EvioReaderV4 path; "
                  "PHASE2 measures the v6 record path on the converted corpus properly. The "
@@ -345,14 +359,14 @@ def s07_phase0(prs):
     add_title(s, "PHASE 0 delivered — golden set, canon tools, matrix", TEAL, txt=INK)
     for i, (big, label) in enumerate([("96", "feature leaves\nverified and frozen"),
                                       ("44", "golden cases, two\nindependent generators"),
-                                      ("107", "cross-check cells OK,\nzero disagreements")]):
+                                      ("107/119", "cross-check cells OK,\nzero disagreements")]):
         stat_callout(s, 0.7 + i * 2.15, 1.4, 2.05, big, label, GREEN, MUTED,
                      big_size=Pt(36), label_size=Pt(11))
     box, tf = txbox(s, 7.35, 1.45, 5.4, 2.2)
     items = [
         ("3 canon tools (C++, Java, C) byte-identical on the trap set", 0),
         ("12 cross-check failures — each mapped to a finding or a documented hole", 0),
-        ("converter + 103 GB pure-evio6 corpus, validated per stripe", 0),
+        ("converter + 110 GB pure-evio6 corpus, validated per stripe", 0),
         ("14 library findings; no library code changed", 0),
     ]
     for i, (t, lvl) in enumerate(items):
@@ -504,7 +518,7 @@ def s09_tree_use(prs):
 def s10_findings(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "14 findings — bugs found before changing a line", TEAL, txt=INK)
+    add_title(s, "PHASE 0 findings — 14 bugs before a line of library code changed", TEAL, txt=INK)
     box, tf = txbox(s, 0.7, 1.3, 12.1, 0.4)
     set_run(tf.paragraphs[0].add_run(),
             "The net was built by exercising the libraries against the golden set. "
@@ -531,16 +545,16 @@ def s10_findings(prs):
             Pt(12.5), MUTED)
     for i, (big, label, col) in enumerate([
             ("5", "high severity", RED), ("5", "medium", ORANGE),
-            ("4", "low", MUTED), ("0", "library fixes", GREEN)]):
+            ("4", "low", MUTED), ("31", "program-wide by PHASE 4", TEAL)]):
         stat_callout(s, 0.7 + i * 2.0, 5.0, 1.9, big, label, col, MUTED,
                      big_size=Pt(34), label_size=Pt(11.5))
     box, tf = txbox(s, 8.9, 5.05, 3.9, 1.5)
     for i, line in enumerate([
             "PHASE 0 rule: report, never fix.",
-            "So PHASE 1 changed: each finding",
-            "becomes a failing test first, then a",
-            "fix that flips that test and nothing",
-            "else in the ledger."]):
+            "These 14 are the first of 31 — the",
+            "later phases found 17 more, and",
+            "27 of the 31 are fixed. The running",
+            "count is on the second-act slides."]):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
         p.space_after = Pt(3)
         set_run(p.add_run(), line, Pt(12.5), INK, bold=(i == 0))
@@ -567,7 +581,7 @@ def s11_replan(prs):
             "PHASE 0 was written to find bugs and it found 14 — but the plan had nowhere to fix them, "
             "and nothing to keep them fixed. Two changes, both after the fact:", Pt(13.5), INK)
     phases = [
-        ("PHASE 0", "Golden file set", "96 leaves, 44 cases\n107 cross-check cells\n14 findings",
+        ("PHASE 0", "Golden file set", "96 leaves, 44 cases\n107/119 cells OK\n14 findings",
          GREEN_FILL, GREEN, Pt(1.25)),
         ("PHASE 1", "Tests + fixes", "Catch2 contract tests\ncross-library gate\nfix the 14 findings\ntest first, then fix",
          PURPLE_FILL, PURPLE, Pt(2.5)),
@@ -764,7 +778,714 @@ def s14_phase3(prs):
                  "no speedup survives a gate failure.")
 
 
-def s15_guardrails(prs):
+def s15_reality(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "How the phases actually ran — plan versus outcome", TEAL, txt=INK)
+    rows = [
+        ["", "planned", "what happened"],
+        ["PHASE 0", "golden file set, feature tree,\nSRO converter",
+         "delivered in one run: 96 leaves frozen, 44 golden cases, 110 GB corpus — and 14 findings, none fixed by phase rule"],
+        ["PHASE 1", "test framework, then fix\nthe 14 findings",
+         "gate built (284 ledger entries, 45 test cases, 0 coverage gaps); writing the tests found 12 more defects; 15 findings closed"],
+        ["PHASE 1.5", "move the net into\nGitHub Actions",
+         "skipped — the campaign below took its place; the net still runs only on this machine"],
+        ["campaign", "not in the plan",
+         "user directive: fix every remaining finding. 10 more fixed, 3 new ones found on the way, TSAN race baseline emptied"],
+        ["PHASE 2", "benchmark and analysis\nframework",
+         "ceilings, 8 frozen workloads, 5 benches, full baseline matrix — and the write baselines found a crash (F30)"],
+        ["PHASE 3", "the autoresearch\noptimization loop",
+         "closed: 5 experiments, 2 accepted, 3 rejected with recorded ceilings — compressed parse +51% hot, +81% cold"],
+        ["PHASE 4", "not in the plan",
+         "written after PHASE 3 hit the frozen-API wall: 5 more experiments, all accepted — cold reads 2.8x to 4.3 GB/s, zero API breaks"],
+    ]
+    add_table(s, rows, 0.6, 1.35, 12.15, TEAL, TEAL_FILL, INK,
+              col_widths=[0.10, 0.25, 0.65], size=Pt(11.5), row_h=Inches(0.47), left_cols=[1, 2])
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(5.45),
+                               Inches(12.15), Inches(0.62))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = LIVE_FILL
+    strip.line.color.rgb = LIVE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    set_run(p.add_run(),
+            "31 findings, 27 fixed, 0 open — and every phase found defects the phase before it could not reach",
+            Pt(13.5), INK, bold=True)
+    box, tf = txbox(s, 0.6, 6.25, 12.15, 0.6)
+    set_run(tf.paragraphs[0].add_run(),
+            "Every slide before this one is the plan as it was written. Every slide after it is what the runs "
+            "recorded — the order of the phases held, the scope did not.", Pt(12.5), MUTED)
+    add_notes(s, "This is the honest accounting slide. Two departures from the written plan, both on the "
+                 "record: PHASE 1.5 (the CI phase) was skipped, and an unplanned fix campaign was inserted "
+                 "after PHASE 1 on a direct instruction — fix every open finding the way a library "
+                 "maintained for decades would want them fixed, behavior fixes yes, gratuitous API breaks no. "
+                 "The campaign is recorded as decision D19; its ledger is reports/campaign23_fixes.md. "
+                 "The workspace also moved (space-evio-lib is the frozen PHASE 0/1 record; space-evio-lib-23 "
+                 "carries everything after), which is why the prompts now address the workspace as a "
+                 "placeholder rather than a fixed name. PHASE 4 was written between runs, after PHASE 3's "
+                 "report measured what the frozen API costs; its prompt sets four throughput targets as "
+                 "fractions of same-day hardware ceilings and allows API change through a documented "
+                 "rider — which, in the end, was never needed.")
+
+
+def s16_tally(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "31 findings — 27 fixed, 2 resolved, 0 open", TEAL, txt=INK)
+    for i, (big, label, col) in enumerate([
+            ("31", "findings recorded", INK), ("27", "fixed, each with a test", GREEN),
+            ("2", "resolved — no defect", TEAL), ("2", "won't fix — off-branch tools", MUTED),
+            ("0", "open", GREEN)]):
+        stat_callout(s, 0.6 + i * 2.45, 1.3, 2.3, big, label, col, MUTED,
+                     big_size=Pt(36), label_size=Pt(11))
+    box, tf = txbox(s, 0.6, 2.75, 6.0, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "How each one was found", Pt(14.5), INK, bold=True)
+    found = [
+        ("14", "reading the specs and building the golden set", "F1—F14, PHASE 0"),
+        ("8", "writing the unit tests", "F15—F20, F23, F29"),
+        ("6", "the sanitizers — ASAN, UBSAN, TSAN", "F21, F22, F24—F27"),
+        ("1", "the 15.5 GB large-file probe", "F28"),
+        ("1", "running the write baselines", "F30"),
+        ("1", "the PHASE 4 pipeline crashing on a node copy", "F31"),
+    ]
+    yy = 3.15
+    for count, how, ids in found:
+        box, tf = txbox(s, 0.6, yy, 0.5, 0.3)
+        p = tf.paragraphs[0]; p.alignment = PP_ALIGN.RIGHT
+        set_run(p.add_run(), count, Pt(14), TEAL, bold=True)
+        box, tf = txbox(s, 1.2, yy + 0.02, 5.5, 0.3)
+        set_run(tf.paragraphs[0].add_run(), how, Pt(12), INK)
+        box, tf = txbox(s, 1.2, yy + 0.25, 5.5, 0.26)
+        set_run(tf.paragraphs[0].add_run(), ids, Pt(10), MUTED, font=CODE)
+        yy += 0.52
+    box, tf = txbox(s, 7.0, 2.75, 5.8, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "What kind of defect", Pt(14.5), INK, bold=True)
+    kinds = [
+        ("8", "process crashes — segfault, abort, null dereference", RED),
+        ("6", "silent wrong data — corrupted values or lost events", RED),
+        ("5", "undefined behavior caught by a sanitizer", ORANGE),
+        ("2", "concurrency — a lock that never locked, a shutdown race", ORANGE),
+        ("8", "metadata, error paths, packaging", MUTED),
+    ]
+    yy = 3.2
+    for count, kind, col in kinds:
+        box, tf = txbox(s, 7.0, yy, 0.5, 0.3)
+        p = tf.paragraphs[0]; p.alignment = PP_ALIGN.RIGHT
+        set_run(p.add_run(), count, Pt(15), col, bold=True)
+        box, tf = txbox(s, 7.6, yy + 0.02, 5.2, 0.5)
+        set_run(tf.paragraphs[0].add_run(), kind, Pt(12.5), INK)
+        yy += 0.62
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.35),
+                               Inches(12.15), Inches(0.6))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = LIGHT
+    strip.line.color.rgb = MUTED; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    p = tf.paragraphs[0]; p.alignment = PP_ALIGN.CENTER
+    set_run(p.add_run(),
+            "21 issue drafts written for the maintainers — one per serious finding, each citing its "
+            "reproducer and its fix commit",
+            Pt(12.5), INK)
+    add_notes(s, "Resolved means investigated and found not to be a defect: F8's suspected buffer "
+                 "retention was refuted (the real trap — a wrap constructor that silently takes "
+                 "ownership — was documented instead), and F16's record word 9 disagreement turned "
+                 "out to be a Format Guide text error, since every existing file and both writers follow "
+                 "the other convention; the lint now pins it. The two won't-fix entries are cosmetic "
+                 "blemishes in tools on a branch this program does not own. The kind categories overlap and "
+                 "do not sum to 31 — a dangling reference is both a crash and undefined behavior, "
+                 "and the rest of the findings are metadata, error paths and packaging. The ledger "
+                 "entry is the authority: reports/FINDINGS.md.")
+
+
+def s17_severe(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "The severe bugs — root cause and fix", TEAL, txt=INK)
+    rows = [
+        ["", "the defect", "root cause", "fix", "commit"],
+        ["F11", "no evio6 file past 4 GiB reads to the end",
+         "record positions accumulated in a uint32_t", "widen to size_t", "a28f60d0"],
+        ["F28", "buffer scans wrap at the same 4 GiB line",
+         "two more uint32_t position accumulators", "widen to size_t", "fbc20bdc"],
+        ["F24", 'a "synced" reader never synchronized',
+         "if (synced) { lock_guard lock(mtx); } — guard dies at the brace", "hold a recursive mutex, 20 sites", "1658b608"],
+        ["F18", "double banks corrupt on every byte order",
+         "getDoubleData walked the payload through a float*", "read through a double*", "9cdd5085"],
+        ["F2", "float and double garbage from swapped files",
+         "SWAP_32 on a float is a numeric conversion", "swap the bit pattern", "4427a8d7"],
+        ["F29", "split files lose events on indexed read",
+         "the closer shared a vector the writer refills", "deep copy at hand-off", "1bc8f8f2"],
+        ["F30", "MT compression crashes after ~100 MB",
+         "ring items released while a write still reads them", "release once, sequentially", "bbe1742d"],
+        ["F10", "file splitting segfaults after writing",
+         "two null dereferences on the no-ring path", "null guards", "6c6e2530"],
+        ["F26", "dangling reference on the buffer-scan path",
+         "extractEventNode returns a reference to a local", "return by value", "6b0237fc"],
+        ["F5", "C library segfaults on swapped composites",
+         "the in-place path advances a NULL destination", "advance only when copying", "0b62563c"],
+        ["F21", "reading a gzip record overreads the heap",
+         "an #ifdef leaves the codec case empty", "throw before parsing", "7bf3e5ac"],
+        ["F31", "copying a RecordInput crashes the process",
+         "the copy constructor never allocates header before header->copy()", "allocate first", "a09c2a77"],
+    ]
+    add_table(s, rows, 0.55, 1.3, 12.25, PURPLE, PURPLE_FILL, INK,
+              col_widths=[0.055, 0.275, 0.36, 0.19, 0.12], size=Pt(10.5),
+              row_h=Inches(0.315), left_cols=[1, 2, 3])
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(5.62),
+                               Inches(12.25), Inches(0.62))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = PURPLE_FILL
+    strip.line.color.rgb = PURPLE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "Every row: a failing test first, the expected ledger changes written down, then the smallest "
+            "fix — and the gate had to show exactly those changes and no others",
+            Pt(13), INK, bold=True)
+    box, tf = txbox(s, 0.55, 6.45, 12.25, 0.5)
+    set_run(tf.paragraphs[0].add_run(),
+            "Each is one commit a maintainer can take on its own. Five owe their discovery to a sanitizer "
+            "(F21, F24, F26) or to a scale the test suite never reached (F28 at 15.5 GB, F30 past 100 MB).",
+            Pt(12), MUTED)
+    add_notes(s, "Severity here means a crash, silent wrong data, or a hard capability wall. Four of these "
+                 "were found by the sanitizers rather than by a failing assertion, and two (F29, F30) were "
+                 "found by work that was not looking for bugs at all — a split-naming test batch and the "
+                 "write benchmarks. The 4 GiB pair is worth pointing at: the same 32-bit accumulator "
+                 "mistake in two independent scan paths, found months apart in the same week.")
+
+
+def s18_detail_a(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "In detail — the lock that never locked, and the 4 GiB wall", TEAL, txt=INK)
+
+    box, tf = txbox(s, 0.6, 1.25, 6.1, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "F24 — EvioReaderV4 / V6, 20 methods", Pt(14), INK, bold=True)
+    code_block(s, 0.6, 1.62, 6.1, 1.35, [
+        ("// before", MUTED),
+        "if (synchronized) {",
+        "    const std::lock_guard<std::mutex> lock(mtx);",
+        "}   // <- guard destroyed here; method runs unlocked",
+    ], LIGHT, INK, size=Pt(10.5), font=CODE)
+    code_block(s, 0.6, 3.05, 6.1, 1.15, [
+        ("// after", MUTED),
+        "std::unique_lock<std::recursive_mutex> lock(mtx, std::defer_lock);",
+        "if (synchronized) lock.lock();",
+    ], TEAL_FILL, INK, size=Pt(10.5), font=CODE)
+    box, tf = txbox(s, 0.6, 4.3, 6.1, 2.2)
+    for i, (label, text) in enumerate([
+            ("Why it stayed invisible", "the code looks like a lock and compiles; a real whole-method lock would have "
+                                        "deadlocked parseNextEvent, so a working version was never tried."),
+            ("What it cost", "a shared reader advertised as thread-safe delivered 21 and 18 events where 18 were "
+                             "written."),
+            ("How the fix was proven", "8 of 8 plain runs and 6 of 6 thread-sanitizer runs deliver 18 of 18 — the "
+                                       "race baseline went from 7 signatures to none.")]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(6)
+        set_run(p.add_run(), label + ": ", Pt(12), INK, bold=True)
+        set_run(p.add_run(), text, Pt(12), INK)
+
+    box, tf = txbox(s, 7.15, 1.25, 5.65, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "F11 — Reader::scanFile (and F28, twice more)", Pt(14), INK, bold=True)
+    code_block(s, 7.15, 1.62, 5.65, 1.35, [
+        ("// before", MUTED),
+        "uint32_t recordPosition = fileHeader.getLength();",
+        "// ... recordPosition += len;  per record",
+        "//     wraps at the 4 GiB file offset",
+    ], LIGHT, INK, size=Pt(10.5), font=CODE)
+    code_block(s, 7.15, 3.05, 5.65, 1.15, [
+        ("// after", MUTED),
+        "size_t recordPosition = fileHeader.getLength();",
+        "",
+    ], TEAL_FILL, INK, size=Pt(10.5), font=CODE)
+    box, tf = txbox(s, 7.15, 4.3, 5.65, 2.2)
+    for i, (label, text) in enumerate([
+            ("Why it stayed invisible", "test files are small. The force-scan path already used size_t, so only the "
+                                        "indexed path — the default — hit the wall."),
+            ("What it cost", "every file in the streaming corpus is 15.5 GB: none could be read past 4 GiB, and the "
+                             "reader blamed a bad magic word."),
+            ("How the fix was proven", "a generated 4.4 GB file reads to its last event; the eight corpus comparison "
+                                       "cells flipped from expected-failure to pass, and nothing else moved.")]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(6)
+        set_run(p.add_run(), label + ": ", Pt(12), INK, bold=True)
+        set_run(p.add_run(), text, Pt(12), INK)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.15),
+                               Inches(12.2), Inches(0.6))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = TEAL_FILL
+    strip.line.color.rgb = TEAL; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "Both fixes are one line. One needed a test that runs two threads and counts events; the other "
+            "needed a file larger than anyone writes for a test",
+            Pt(13), INK, bold=True)
+    add_notes(s, "Both fixes are one line. Neither is findable by reading the code with good intentions — the "
+                 "first needs a test that runs two threads against one reader and counts events, the second "
+                 "needs a file bigger than most people generate for a test. F28 is the same 32-bit mistake in "
+                 "the buffer-scan positions, found later by memory-mapping a 15.5 GB file for the compact "
+                 "reader. The lock fix uses a recursive mutex because Java's synchronized is reentrant and the "
+                 "guarded methods call each other.")
+
+
+def s19_detail_b(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "In detail — physics values and whole events read back wrong", TEAL, txt=INK)
+
+    box, tf = txbox(s, 0.6, 1.25, 6.1, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "F18 + F2 — BaseStructure double and float getters", Pt(14), INK, bold=True)
+    code_block(s, 0.6, 1.62, 6.1, 1.55, [
+        ("// before — two independent defects", MUTED),
+        "auto pFlt = reinterpret_cast<float *>(rawBytes.data());",
+        "double dat = *(pFlt++);        // F18: reads 4 bytes",
+        "if (needSwap) dat = SWAP_64(dat);  // F2: converts",
+    ], LIGHT, INK, size=Pt(10.5), font=CODE)
+    code_block(s, 0.6, 3.25, 6.1, 1.35, [
+        ("// after", MUTED),
+        "auto pBits = reinterpret_cast<uint64_t *>(rawBytes.data());",
+        "uint64_t bits = *(pBits++);",
+        "if (needSwap) bits = SWAP_64(bits);",
+        "double dat; std::memcpy(&dat, &bits, sizeof(double));",
+    ], TEAL_FILL, INK, size=Pt(10.5), font=CODE)
+    box, tf = txbox(s, 0.6, 4.70, 6.1, 1.9)
+    for i, (label, text) in enumerate([
+            ("Why it stayed invisible", "no exception, no warning — the getter returns numbers. The swap macros cast "
+                                        "their argument to an integer type, so a float goes in and a different float comes out."),
+            ("What it cost", "every double read through the public getter was wrong, in every byte order; floats "
+                             "were wrong from any file written on the other endianness."),
+            ("How the fix was proven", "round-trip tests over stored bit patterns, NaN payloads included — the "
+                                       "values now survive both byte orders exactly.")]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(3)
+        set_run(p.add_run(), label + ": ", Pt(10.5), INK, bold=True)
+        set_run(p.add_run(), text, Pt(10.5), INK)
+
+    box, tf = txbox(s, 7.15, 1.25, 5.65, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "F29 — EventWriter file splitting", Pt(14), INK, bold=True)
+    code_block(s, 7.15, 1.62, 5.65, 1.55, [
+        ("// before — handed to the async closer thread", MUTED),
+        "recLengths = recordLengths;   // shared pointer",
+        "// splitFile() then clears and refills the vector",
+        "// for the NEXT file, before the closer writes it",
+    ], LIGHT, INK, size=Pt(10.5), font=CODE)
+    code_block(s, 7.15, 3.25, 5.65, 1.35, [
+        ("// after", MUTED),
+        "recLengths = std::make_shared<std::vector<uint32_t>>(",
+        "                 *recordLengths);   // deep copy",
+        "",
+    ], TEAL_FILL, INK, size=Pt(10.5), font=CODE)
+    box, tf = txbox(s, 7.15, 4.70, 5.65, 1.9)
+    for i, (label, text) in enumerate([
+            ("Why it stayed invisible", "the events are all in the file. Only the trailer index is empty, and the "
+                                        "Java reader always rescans — so the reference implementation reads the "
+                                        "file correctly."),
+            ("What it cost", "a real splitting run gave back 1 event of 216 through the C++ default read path."),
+            ("How the fix was proven", "216 of 216 conserved at two split sizes; the pinned expected failure "
+                                       "flipped and nothing else did.")]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(3)
+        set_run(p.add_run(), label + ": ", Pt(10.5), INK, bold=True)
+        set_run(p.add_run(), text, Pt(10.5), INK)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.42),
+                               Inches(12.2), Inches(0.58))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = ORANGE_FILL
+    strip.line.color.rgb = ORANGE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "Both files read back with no error at all — which is why the gate compares content digests "
+            "across three libraries instead of asking whether the reader threw",
+            Pt(13), INK, bold=True)
+    add_notes(s, "These two are the reason the project insists on cross-library digests rather than "
+                 "'does it read back'. Both files read back without an error — one gives wrong numbers, the "
+                 "other gives one event instead of 216 — and both pass any check that only asks whether the "
+                 "reader threw. F29 also shows why a tolerant reference implementation hides defects: Java "
+                 "force-scans every file, so it never consults the index that was left empty.")
+
+
+def s20_phase2(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 2 measured — the ceilings and where the library sits", TEAL, txt=INK)
+    box, tf = txbox(s, 0.6, 1.22, 7.6, 0.32)
+    set_run(tf.paragraphs[0].add_run(),
+            "Every cell against the hardware ceiling it could reach at best:", Pt(13), INK)
+    bars = [  # label, GB/s, ceiling GB/s, color, note
+        ("write, uncompressed, 1 thread", 3.43, 3.7, GREEN, "0.93 of the buffered-write ceiling"),
+        ("read, records only, hot cache", 7.28, 19.1, TEAL, "0.38 of page-cache bandwidth"),
+        ("read, records only, cold", 1.54, 3.0, TEAL, "0.51 of cold-disk bandwidth"),
+        ("read + full parse, hot cache", 1.19, 19.1, RED, "0.06 — the largest gap in the library"),
+        ("write, LZ4, 1 / 4 threads", 0.61, 3.7, ORANGE, "1.96 GB/s at 4 threads — compression scales"),
+    ]
+    bx, bw, y0, row_h = 0.6, 5.2, 1.85, 0.92
+    for i, (label, gbs, ceil, color, note) in enumerate(bars):
+        yy = y0 + i * row_h
+        box, tf = txbox(s, bx, yy - 0.3, 7.6, 0.28)
+        set_run(tf.paragraphs[0].add_run(), label, Pt(12.5), INK)
+        track = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(bx), Inches(yy), Inches(bw), Inches(0.26))
+        track.fill.solid(); track.fill.fore_color.rgb = LIGHT
+        track.line.fill.background(); kill_shadow(track)
+        w = max(0.06, bw * gbs / ceil)
+        bar = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(bx), Inches(yy), Inches(w), Inches(0.26))
+        bar.fill.solid(); bar.fill.fore_color.rgb = color
+        bar.line.fill.background(); kill_shadow(bar)
+        box, tf = txbox(s, bx + bw + 0.12, yy - 0.03, 2.0, 0.28)
+        set_run(tf.paragraphs[0].add_run(), f"{gbs:.2f} GB/s", Pt(11.5), INK, font=CODE)
+        box, tf = txbox(s, bx, yy + 0.27, 7.6, 0.26)
+        set_run(tf.paragraphs[0].add_run(), note, Pt(10.5), MUTED, italic=True)
+    box, tf = txbox(s, 8.9, 1.2, 3.9, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "Ceilings, measured here", Pt(13.5), INK, bold=True)
+    ceil_rows = [
+        ["hot page cache", "19.1 GB/s"],
+        ["cold buffered read", "3.0 GB/s"],
+        ["buffered write + fdatasync", "3.7 GB/s"],
+        ["memcpy", "12.7 GB/s"],
+    ]
+    add_table(s, [["probe", "PHASE 2"]] + ceil_rows, 8.9, 1.6, 3.9, SLATE, LIGHT, INK,
+              col_widths=[0.62, 0.38], size=Pt(11), row_h=Inches(0.3))
+    box, tf = txbox(s, 8.9, 3.5, 3.9, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "Where the parse time goes", Pt(13.5), INK, bold=True)
+    box, tf = txbox(s, 8.9, 3.88, 3.9, 2.4)
+    for i, line in enumerate([
+            "allocator family        ~27%",
+            "memcpy                   9.8%",
+            "memset (zero-fill)       7.6%",
+            "shared_ptr churn         ~3%",
+            "per-bank header alloc    1.0%",
+    ]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(3)
+        set_run(p.add_run(), line, Pt(11), INK, font=CODE)
+    p = tf.add_paragraph(); p.space_after = Pt(0)
+    set_run(p.add_run(), "Small-object allocation and repeated byte movement — the parse path builds a "
+                         "tree, and the tree costs more than the bytes.", Pt(11.5), MUTED)
+    box, tf = txbox(s, 0.6, 6.45, 12.2, 0.5)
+    set_run(tf.paragraphs[0].add_run(),
+            "8 frozen workloads with content digests, 5 benchmark programs, a cell runner with a "
+            "cache-residency protocol — and an experiment decides keep or kill in about 3 minutes.",
+            Pt(12.5), INK, bold=True)
+    add_notes(s, "The two numbers that set PHASE 3's agenda: uncompressed writing is already at 93% of what "
+                 "the disk accepts, so there is nothing to win there, and full parsing runs at 6% of the "
+                 "cache bandwidth the raw record path proves is available. The profile says the gap is not "
+                 "byte handling. Ceilings are re-measured at every phase start because they drift as the "
+                 "filesystem fills — the O_DIRECT read probe moved by a third between two measurements on "
+                 "the same day, which is exactly why fractions are quoted against contemporaneous probes.")
+
+
+def s21_phase3(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 3 — two experiments accepted, three rejected", TEAL, txt=INK)
+    rows = [
+        ["", "the change", "verdict", "measured"],
+        ["v1", "parse path copies each payload once instead of three times",
+         "ACCEPTED", "+13.8% / +11.8% full parse (band 6%)"],
+        ["v2", "trim per-node constant cost — interned type names, fewer refcounts",
+         "REJECTED", "flat; ceiling of constant-trimming recorded"],
+        ["v3", "borrow event bytes from the record buffer instead of copying",
+         "REJECTED", "+2—5%, below band; patch kept for upstream"],
+        ["v4", "ask the kernel to read the next record ahead (fadvise)",
+         "REJECTED", "cold reads HALVED — negative result recorded"],
+        ["v5", "decompress record N+1 while record N is consumed",
+         "ACCEPTED", "+81% cold / +39% hot LZ4 parse; +47% raw hot"],
+    ]
+    add_table(s, rows, 0.6, 1.3, 12.15, PURPLE, PURPLE_FILL, INK,
+              col_widths=[0.05, 0.42, 0.13, 0.40], size=Pt(11.5),
+              row_h=Inches(0.42), left_cols=[1, 3])
+    box, tf = txbox(s, 0.6, 4.05, 6.0, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "What a rejection buys", Pt(14), INK, bold=True)
+    box, tf = txbox(s, 0.6, 4.42, 6.0, 2.1)
+    for i, line in enumerate([
+            "v2: the remaining parse cost is structural — roughly four heap allocations per node — "
+            "so shaving constants is finished.",
+            "v3: event-level copy elimination is worth 3—5 points; the diff is kept because it also "
+            "closes a TODO the library left itself.",
+            "v4: the kernel's own readahead beats a forced hint on this storage stack — a negative "
+            "result worth as much as an acceptance.",
+    ]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(7)
+        set_run(p.add_run(), "• " + line, Pt(12), INK)
+    box, tf = txbox(s, 7.0, 4.05, 5.8, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "What the loop learned about measuring", Pt(14), INK, bold=True)
+    box, tf = txbox(s, 7.0, 4.42, 5.8, 2.1)
+    for i, line in enumerate([
+            "v1's first confirmation ran the whole 70-cell matrix against baseline rows up to an "
+            "hour older, and showed 14 beyond-band regressions — 13 in paths the change cannot "
+            "execute — plus a +110% win that a control taken minutes apart contradicted.",
+            "Cause: comparison against baseline rows measured hours earlier in the same session.",
+            "Rule now: every verdict compares against a control run back to back with it, on the "
+            "same cells, at the reverted commit. Historical numbers are for the story, never a verdict.",
+    ]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(7)
+        set_run(p.add_run(), "• " + line, Pt(12), INK, bold=(i == 2))
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.2),
+                               Inches(12.15), Inches(0.6))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = LIVE_FILL
+    strip.line.color.rgb = LIVE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "Both accepted changes keep the full gate green over 289 ledger entries and add no race "
+            "signature to an empty thread-sanitizer baseline",
+            Pt(13), INK, bold=True)
+    add_notes(s, "Both accepted "
+                 "experiments keep the full correctness gate green (289 ledger entries) and produce zero "
+                 "thread-sanitizer race signatures against an empty baseline. v5's cost is recorded with "
+                 "its win: one fast-consumer cell loses about 9%, inside its noise band, because the "
+                 "pipeline handoff is not free when the consumer is faster than the decompressor. Whether "
+                 "decode-ahead should be on by default is a question for the maintainers, not for the loop. "
+                 "The v3 entry also carries a recorded protocol lapse — the hypothesis was written in the "
+                 "session before implementation but appended to the ledger afterwards; it is in the ledger "
+                 "as a process finding.")
+
+
+def s22_phase3_result(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 3 delivered — and the wall that set up PHASE 4", TEAL, txt=INK)
+    box, tf = txbox(s, 0.6, 1.22, 6.5, 0.32)
+    set_run(tf.paragraphs[0].add_run(), "Start of the loop to its end, MB/s:", Pt(13), INK, bold=True)
+    rows = [
+        ["read path", "before", "after", "delta"],
+        ["parse, SRO + LZ4, cold", "705", "1 275", "+81%"],
+        ["parse, SRO, cold", "728", "1 386", "+90%"],
+        ["parse, SRO + LZ4, hot", "970", "1 461", "+51%"],
+        ["parse, SRO, hot", "1 187", "1 404", "+18%"],
+        ["records only, SRO, hot", "7 277", "13 398", "+84%"],
+        ["read + rewrite, SRO, hot", "483", "672", "+39%"],
+    ]
+    add_table(s, rows, 0.6, 1.6, 6.5, GREEN, GREEN_FILL, INK,
+              col_widths=[0.44, 0.18, 0.18, 0.20], size=Pt(11.5), row_h=Inches(0.33))
+    box, tf = txbox(s, 0.6, 4.15, 6.5, 0.9)
+    set_run(tf.paragraphs[0].add_run(),
+            "Cumulative across a 12-hour session and drift-annotated. The verdict numbers are the "
+            "paired ones: v1 +13.8% parse, v5 +39% hot and +81% cold on compressed parse.",
+            Pt(11.5), MUTED)
+
+    box, tf = txbox(s, 0.6, 4.95, 6.5, 0.32)
+    set_run(tf.paragraphs[0].add_run(), "What the parse path spends its time on now", Pt(13.5), INK, bold=True)
+    box, tf = txbox(s, 0.6, 5.35, 6.5, 0.9)
+    for i, line in enumerate([
+            "LZ4 decompress   17%   \u2014 off the critical path",
+            "allocator family ~16%",
+            "memcpy            ~7%",
+    ]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(2)
+        set_run(p.add_run(), line, Pt(11), INK, font=CODE)
+
+    box, tf = txbox(s, 7.4, 1.22, 5.4, 0.32)
+    set_run(tf.paragraphs[0].add_run(), "The wall the frozen API holds up", Pt(13.5), INK, bold=True)
+    box, tf = txbox(s, 7.4, 1.62, 5.4, 2.6)
+    for i, line in enumerate([
+            "Every event leaves the reader as an owned heap copy — the kernel-to-user read "
+            "plus one allocation per event.",
+            "Delivery is single-stream; records are independent units, but one thread walks them.",
+            "The DOM re-walks raw bytes with its own copies; per-node tree construction is the "
+            "measured parse ceiling (v2, v3).",
+            "Cold uncompressed reading sits at ~52% of the disk — two experiments bounced off it.",
+    ]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(6)
+        set_run(p.add_run(), "• " + line, Pt(11.5), INK)
+    box, tf = txbox(s, 7.4, 3.95, 5.4, 1.7)
+    for i, line in enumerate([
+            ("The benchmark that forced the question:", True),
+            ("a custom 20-thread mmap loop on this machine reads the same file at 3—4 GB/s. "
+             "The gap is the API's obligations. PHASE 4 was written to lift them "
+             "as a proof of concept — prefer additions, document any change.", False),
+    ]):
+        text, bold = line
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(4)
+        set_run(p.add_run(), text, Pt(11.5), INK, bold=bold)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.25),
+                               Inches(12.2), Inches(0.6))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = ORANGE_FILL
+    strip.line.color.rgb = ORANGE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "PHASE 4's contract: four throughput targets as fractions of same-day hardware ceilings, "
+            "and the content digests stay untouchable",
+            Pt(13), INK, bold=True)
+    add_notes(s, "The waterfall is labelled cumulative on purpose: differencing the first baseline "
+                 "against the final matrix mixes the two accepted changes with 12 hours of "
+                 "machine-state drift, which is exactly the comparison the loop's own rules forbid "
+                 "for a verdict. The paired per-experiment numbers are the science; the waterfall is "
+                 "the story. The custom-loop comparison is the prior project in /work/space (the "
+                 "44x result of slide 2, extended to mmap zero-copy at 3.0 GB/s cold and 4.2 hot) — "
+                 "same machine, same file, no API to honor. That comparison became the question "
+                 "'why is the library not there', and the answer — owned copies, single-stream "
+                 "delivery, the DOM's re-walk — is this slide's right column and PHASE 4's work "
+                 "list. The PHASE 4 prompt (evio-lib-phase4.md) allows API breaks through a "
+                 "documented rider with a migration note, but every gain landed as an addition.")
+
+
+
+def s23_phase4_plan(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 4 — four throughput targets, three tiers", TEAL, txt=INK)
+    box, tf = txbox(s, 0.6, 1.25, 6.1, 0.32)
+    set_run(tf.paragraphs[0].add_run(), "Targets, judged against same-day ceilings", Pt(13.5), INK, bold=True)
+    rows = [
+        ["", "cell (15.5 GB SRO file)", "bar"],
+        ["T1", "cold sequential read, uncompressed", "85% of the cold-disk ceiling"],
+        ["T2", "cold sequential read, LZ4", "80% of the same ceiling"],
+        ["T3", "hot in-memory view streaming", "half the memcpy rate"],
+        ["T4", "structured access, N workers", "2.5x the single-thread tip"],
+    ]
+    add_table(s, rows, 0.6, 1.62, 6.1, TEAL, TEAL_FILL, INK,
+              col_widths=[0.08, 0.55, 0.37], size=Pt(11), row_h=Inches(0.36), left_cols=[1, 2])
+    box, tf = txbox(s, 0.6, 3.75, 6.1, 2.3)
+    for i, line in enumerate([
+            "Additions first: new methods with tests in an append-only ledger.",
+            "An API break needs a written rider — old contract, affected tests, migration note — before the change.",
+            "Content digests, canon comparisons and writer output bytes cannot be amended, whatever the speedup.",
+            "A target proven unreachable is an acceptable outcome if the wall is measured and named.",
+    ]):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(6)
+        set_run(p.add_run(), "\u2022 " + line, Pt(11.5), INK)
+    box, tf = txbox(s, 7.1, 1.25, 5.7, 0.32)
+    set_run(tf.paragraphs[0].add_run(), "The design: separate what the library conflates", Pt(13.5), INK, bold=True)
+    tiers = [
+        ("envelope", "records, decompression, event boundaries —\nlends views into its own buffers", TEAL, TEAL_FILL),
+        ("structural index", "tag / num / type / offsets over those views —\nno payload copies, no decode", PURPLE, PURPLE_FILL),
+        ("object trees", "built on demand from the index —\nthe convenience layer", ORANGE, ORANGE_FILL),
+    ]
+    yy = 1.72
+    for head, body, line, fill in tiers:
+        dia_box(s, 7.1, yy, 5.7, 1.02, head, fill, line, INK, body,
+                main_size=Pt(13), sub_size=Pt(10.5))
+        if yy < 3.7:
+            dia_arrow(s, 9.95, yy + 1.02, 9.95, yy + 1.22, SLATE)
+        yy += 1.24
+    box, tf = txbox(s, 7.1, 5.5, 5.7, 0.75)
+    set_run(tf.paragraphs[0].add_run(),
+            "Across all three: records are independent units — a worker pipeline prepares them "
+            "ahead of the consumer.", Pt(11.5), MUTED)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.3),
+                               Inches(12.2), Inches(0.6))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = TEAL_FILL
+    strip.line.color.rgb = TEAL; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "The proof of concept ran as five experiments — every one screened against a "
+            "same-session control and the full 294-entry gate",
+            Pt(13), INK, bold=True)
+    add_notes(s, "The prompt is /work/evio-lib-phase4.md; the architecture write-up with the "
+                 "borrowed-view validity contract is reports/phase4_architecture.md in "
+                 "space-evio-lib-23. The one-sentence contract: a view is valid until the next "
+                 "call on the same reader that advances, re-reads or replaces a record. The "
+                 "measurement rules are the user's eight-point directive (D26): same-session "
+                 "paired controls, noise bands before verdicts, contamination checks on untouched "
+                 "cells, pooled medians, startup never silently subtracted, contemporaneous "
+                 "ceiling denominators, ten-minute iteration budget, premise-rejected patches "
+                 "kept with revival conditions.")
+
+
+def s24_phase4_run(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 4 experiments — what each change bought", TEAL, txt=INK)
+    rows = [
+        ["", "the change", "what the screen found"],
+        ["p4v1", "map the file; read uncompressed records as views; batch page-in with one kernel call",
+         "MADV_SEQUENTIAL halves cold faulting on this stack; the batched fault reads at the stream rate"],
+        ["p4v2", "3 workers prepare records ahead through a swap ring; cold files read O_DIRECT, warm files from the mapping",
+         "the page cache caps cold reads at ~40% of the device; O_DIRECT reads past it — cold 1.5 to 4.3 GB/s"],
+        ["p4v2.1", "knob: keep cold reads on the cache-shared backend",
+         "O_DIRECT skips the page cache, so 4 readers of one cold file drop to 2.4 GB/s against 5.3 shared (Q17)"],
+        ["p4v3", "stop copying the parent's node list into every scanned child",
+         "the copy was O(N\u00b2) and dead weight — one full-file structural pass fell from 161 s to 9.0 s"],
+        ["p4v4", "one heap allocation per node instead of two", "+7% on the scan cells"],
+        ["p4v5", "LZ4 acceleration knob, default bytes unchanged",
+         "on SRO payloads a=4 buys +31% for +13% size; past that, uncompressed writing wins"],
+    ]
+    add_table(s, rows, 0.55, 1.3, 12.25, PURPLE, PURPLE_FILL, INK,
+              col_widths=[0.065, 0.40, 0.535], size=Pt(10.5),
+              row_h=Inches(0.52), left_cols=[1, 2])
+    box, tf = txbox(s, 0.55, 5.35, 12.25, 0.55)
+    set_run(tf.paragraphs[0].add_run(), "F31, found by crashing on it: ", Pt(12), RED, bold=True)
+    set_run(tf.paragraphs[0].add_run(),
+            "RecordInput's copy constructor dereferences a null header — any copy of one crashed the "
+            "process. The pipeline's slot ring was the first caller ever to copy one. Fixed, regression "
+            "test added, and the thread-sanitizer gate now races the pipeline on every run.",
+            Pt(12), INK)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(6.3),
+                               Inches(12.25), Inches(0.6))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = LIVE_FILL
+    strip.line.color.rgb = LIVE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "Every gain is an addition — new methods, internal machinery, environment knobs. "
+            "The API-change rider was never needed.",
+            Pt(13), INK, bold=True)
+    add_notes(s, "The ledger (notes/PHASE4_EXPERIMENTS.md) carries each hypothesis recorded before its "
+                 "implementation, one openly retracted observation (a smoke test compared a cold run "
+                 "against a warm one), and the p4v1 lesson that a screen's verdict cells must span "
+                 "consumer speed classes — p4v1's cold-parse serialization was invisible to its own "
+                 "screen and caught by p4v2's. The additions: getEventPtr/getNextEventPtr borrowed "
+                 "views on Reader and RecordInput, readRecordMapped, the LZ4 acceleration setter, "
+                 "and knobs EVIO_MMAP, EVIO_PIPELINE_WORKERS, EVIO_PIPELINE_DIRECT, "
+                 "EVIO_DECODE_AHEAD, EVIO_LZ4_ACCELERATION. Full register: "
+                 "reports/phase4_api_changes.md.")
+
+
+def s25_phase4_results(prs):
+    s = new_slide(prs)
+    add_slide_number(prs, s, MUTED)
+    add_title(s, "PHASE 4 results — the 15.5 GB file at device speed", TEAL, txt=INK)
+    add_picture_fit(s, "/work/space-evio-lib-23/plots/phase4_targets.png",
+                    0.85, 1.25, 11.6, 5.05, MUTED, caption=False, missing=missing)
+    strip = s.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.6), Inches(6.45),
+                               Inches(12.2), Inches(0.6))
+    strip.adjustments[0] = 0.35
+    strip.fill.solid(); strip.fill.fore_color.rgb = LIVE_FILL
+    strip.line.color.rgb = LIVE; strip.line.width = Pt(1.0); kill_shadow(strip)
+    tf = strip.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = Inches(0.18)
+    pp = tf.paragraphs[0]; pp.alignment = PP_ALIGN.CENTER
+    set_run(pp.add_run(),
+            "All four targets met; re-run on the idle machine with spreads of 0.2\u20142% — "
+            "and the unchanged owned-copy API rides the same machinery to 2.8x",
+            Pt(13), INK, bold=True)
+    add_notes(s, "Each pair is the same binary measured back to back; the gray point runs with the "
+                 "new machinery disabled (EVIO_MMAP=0, EVIO_PIPELINE_WORKERS=0), which is the "
+                 "PHASE 3 stream path. The scan row's gray point is the PHASE 3 code from its own "
+                 "paired screen, since the quadratic fix has no disable knob. The dashed ceilings "
+                 "are the same night's probes: the kernel's own cold buffered read (3.07 GB/s) and "
+                 "memcpy (12.4 GB/s). Cold reading lands ABOVE the kernel's single-stream probes "
+                 "because three O_DIRECT workers overlap reads with consumption — the parallel "
+                 "O_DIRECT probe on the same file measures 3.6\u20143.8 GB/s. View streaming at "
+                 "12.9 GB/s exceeds the same-night memcpy probe: the consumer reads pages the "
+                 "workers already faulted in. Numbers: perf/history.csv labels p4night-x / "
+                 "p4night-ctl; figure source scripts/report_figures.py.")
+
+
+def s26_guardrails(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
     add_title(s, "Guardrails for the autonomous runs", TEAL, txt=INK)
@@ -788,54 +1509,64 @@ def s15_guardrails(prs):
                  "designed to force: record, revert, re-justify.")
 
 
-def s16_status(prs):
+def s27_status(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
-    add_title(s, "Status — PHASE 0 done, PHASE 1 replanned and next", TEAL, txt=INK)
-    box, tf = txbox(s, 0.7, 1.8, 6.0, 0.4)
-    set_run(tf.paragraphs[0].add_run(), "Done (this week)", Pt(15), LIVE, bold=True)
+    add_title(s, "Status — six phases run, 27 fixes and 7 speedups for review", TEAL, txt=INK)
+    box, tf = txbox(s, 0.7, 1.35, 6.0, 0.4)
+    set_run(tf.paragraphs[0].add_run(), "Done", Pt(15), LIVE, bold=True)
     done = [
-        "phase prompts written + AI red-team reviewed (6 files)",
-        "PHASE 0 complete — every done criterion met, one autonomous run",
-        "feature tree frozen; 3 canon tools agree byte-for-byte",
-        "44 golden cases; capability matrix filled, 0 disagreements",
-        "converter finished; 103 GB pure-evio6 corpus validated",
-        "14 library findings recorded with reproducers",
-        "plan revised: PHASE 1 fixes them, PHASE 1.5 puts the net in CI",
+        "PHASE 0, 1, the fix campaign, PHASE 2, 3 and 4 — all complete",
+        "31 findings; 27 fixed, 0 open — each with a test and its own commit",
+        "gate: 294 ledger entries; sanitizer baseline empty and racing the new pipeline",
+        "instrument frozen: ceilings, 8 workloads, 7 benchmark programs",
+        "PHASE 3: compressed parse +51% hot, +81% cold under the frozen API",
+        "PHASE 4: cold reads 2.8x to 4.3 GB/s, views at the memcpy rate, "
+        "scan+select 19x — zero breaking API changes",
+        "results re-confirmed on the idle machine, spreads 0.2—2%",
     ]
-    box, tf = txbox(s, 0.7, 2.35, 6.0, 3.6)
+    box, tf = txbox(s, 0.7, 1.95, 6.0, 4.3)
     for i, t in enumerate(done):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.space_after = Pt(5)
+        p.space_after = Pt(12)
         set_run(p.add_run(), "• " + t, Pt(13), INK)
-    box, tf = txbox(s, 7.1, 1.8, 5.6, 0.4)
-    set_run(tf.paragraphs[0].add_run(), "Next", Pt(15), PLAN, bold=True)
+    box, tf = txbox(s, 7.1, 1.35, 5.6, 0.4)
+    set_run(tf.paragraphs[0].add_run(), "Next — the maintainers' decisions", Pt(15), PLAN, bold=True)
     nxt = [
-        "review the 14 findings with the maintainers",
-        "run PHASE 1 — test framework + fixes (F11, F2, F10 first)",
-        "agree which fixes the maintainers want upstream",
-        "run PHASE 1.5 — the net in GitHub Actions",
-        "run PHASE 2 — benchmarks, baselines, freeze",
-        "run PHASE 3 — the autoresearch loop",
+        "Q17: cold-read default — device speed for one reader, or page-cache "
+        "sharing for many (the knob exists either way)",
+        "Q18: PR packaging — fixes and pure wins default-on; the pipeline "
+        "machinery default-off behind its knobs, evidence attached",
+        "answer Q11—Q16; file the issue drafts",
+        "review the two-track commit list in phase4_report.md",
+        "PHASE 1.5 — the net in CI — still unbuilt",
     ]
-    box, tf = txbox(s, 7.1, 2.35, 5.6, 3.6)
+    box, tf = txbox(s, 7.1, 1.95, 5.6, 4.3)
     for i, t in enumerate(nxt):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        p.space_after = Pt(5)
-        set_run(p.add_run(), f"{i}.  " + t if False else "• " + t, Pt(13), INK)
-    box, tf = txbox(s, 0.7, 5.4, 12.0, 0.6)
+        p.space_after = Pt(12)
+        set_run(p.add_run(), "• " + t, Pt(13), INK)
+    box, tf = txbox(s, 0.7, 6.05, 12.0, 0.35)
+    set_run(tf.paragraphs[0].add_run(), "Where every number lives:  ", Pt(12), INK, bold=True)
+    set_run(tf.paragraphs[0].add_run(),
+            "space/ — the prior custom loop   space-evio-lib/ — PHASE 0—1, frozen   "
+            "space-evio-lib-23/ — campaign, PHASE 2—4", Pt(12), MUTED, font=CODE)
+    box, tf = txbox(s, 0.7, 6.55, 12.0, 0.6)
     set_run(tf.paragraphs[0].add_run(),
             "The runs are autonomous; between them a human reviews the reports and "
             "answers the questions each run wrote.", Pt(14.5), INK, bold=True)
-    add_notes(s, "All prompt files at the repo root; survey artifacts in "
-                 "space-evio-lib/notes/. Each phase ends with a report and (usually) parked "
+    add_notes(s, "All prompt files at the repo root. Each phase ends with a report and parked "
                  "questions; answering them is the human checkpoint between autonomous runs. The "
-                 "prompts were revised after PHASE 0: questions are now written for anything the "
-                 "user should decide, with blocking ones marked, because PHASE 0 ended with "
-                 "open questions its protocol gave it no place to write.")
+                 "seven accepted speedups: PHASE 3's v1 and v5, PHASE 4's p4v1 through p4v5. The "
+                 "27 fixes sit on evio branch ai/phase1-tests (F1 era) and ai/phase4-maxcap (F31); "
+                 "the two-track upstreaming table with commit hashes is in "
+                 "space-evio-lib-23/reports/phase4_report.md. Q17 in one sentence: O_DIRECT gives a "
+                 "single cold reader 4.3 GB/s but skips the page cache, so four parses of the same "
+                 "cold file aggregate 2.4 GB/s against 5.3 on the cache-shared backend — which "
+                 "default ships is a workload judgment the maintainers own.")
 
 
-def s17_backup(prs):
+def s28_backup(prs):
     s = new_slide(prs)
     add_slide_number(prs, s, MUTED)
     add_title(s, "Backup — measured numbers", TEAL, txt=INK, size=Pt(24))
@@ -853,15 +1584,17 @@ def s17_backup(prs):
     add_table(s, rows, 0.7, 1.35, 7.6, PURPLE, PURPLE_FILL, INK,
               col_widths=[0.62, 0.19, 0.19], size=Pt(12), row_h=Inches(0.32))
     rows2 = [
-        ["Hardware ceilings (/data, NVMe, dd)", "GB/s"],
-        ["O_DIRECT sequential read (4 MiB blocks)", "4.4"],
-        ["O_DIRECT sequential write (4 MiB)", "3.7"],
-        ["cold buffered read (kernel readahead path)", "3.0"],
-        ["hot page-cache read (dd, no O_DIRECT)", "15.5"],
+        ["Hardware ceilings (/data, NVMe, PHASE 2—4)", "GB/s"],
+        ["O_DIRECT sequential read (4 MiB blocks)", "3.0—4.5"],
+        ["O_DIRECT sequential write (4 MiB)", "3.5—3.7"],
+        ["buffered write through fdatasync (4 MiB)", "3.1—3.7"],
+        ["cold buffered read (kernel readahead path)", "1.5—3.1"],
+        ["hot page-cache read (4 MiB blocks)", "16.2—19.1"],
+        ["memcpy (1 GiB x 8)", "11.2—12.7"],
     ]
     add_table(s, rows2, 8.6, 1.35, 4.1, ORANGE, ORANGE_FILL, INK,
               col_widths=[0.75, 0.25], size=Pt(12), row_h=Inches(0.32))
-    box, tf = txbox(s, 8.6, 3.6, 4.1, 3.0)
+    box, tf = txbox(s, 8.6, 4.05, 4.1, 3.0)
     facts = [
         ("SRO data:", True),
         ("4 files × 15.5 GB, little-endian", False),
@@ -879,10 +1612,20 @@ def s17_backup(prs):
         set_run(p.add_run(), t, Pt(12), INK, bold=bold)
     add_notes(s, "Sources: space/reports/phase2_reports/phase2_report.md (waterfall, ceilings), "
                  "space-evio-lib/notes/sro-format-and-converter.md (probes), "
-                 "space-evio-lib/notes/library-survey.md (library facts).")
+                 "space-evio-lib/notes/library-survey.md (library facts), "
+                 "space-evio-lib-23/perf/ceilings.md (PHASE 2—4 probes). The ceiling ranges span "
+                 "measurement epochs on a shared machine: the low ends of the cold-read and "
+                 "hot-cache rows are an evening of outside host load, documented as drift in the "
+                 "ledger — every verdict pairs both sides in the same session, so drift moves "
+                 "numbers, never conclusions. The read-path copy count in the survey note was "
+                 "confirmed by profile in PHASE 2 and removed by PHASE 3 v1 and the PHASE 4 views.")
 
 
-SLIDES = [s01_title, s02_jana, s03_problem, s04_data, s05_today, s06_plan, s07_phase0, s08_tree_method, s09_tree_use, s10_findings, s11_replan, s12_phase1, s13_phase2, s14_phase3, s15_guardrails, s16_status, s17_backup]
+SLIDES = [s01_title, s02_jana, s03_problem, s04_data, s05_today, s06_plan, s07_phase0, s08_tree_method,
+          s09_tree_use, s10_findings, s11_replan, s12_phase1, s13_phase2, s14_phase3,
+          s15_reality, s16_tally, s17_severe, s18_detail_a, s19_detail_b, s20_phase2, s21_phase3,
+          s22_phase3_result, s23_phase4_plan, s24_phase4_run, s25_phase4_results,
+          s26_guardrails, s27_status, s28_backup]
 
 
 def main():
