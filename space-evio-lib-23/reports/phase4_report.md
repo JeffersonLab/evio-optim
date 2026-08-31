@@ -143,3 +143,14 @@ default-off behind the knobs upstream:
 - History labels: p4step0*, p4v1*, p4v2*, p4v3*, p4v4*, p4v5a*,
   p4t4*, p4-final-x, p4-final-ctl in perf/history.csv.
 - Figure: plots/phase4_targets.png (scripts/report_figures.py).
+
+## Post-close fair re-run (quiet machine, 2026-08-31 night)
+
+The evening measurements shared the host with outside load; the full
+headline set was re-run at load 0.5 with the same paired protocol
+(ledger entry "Quiet-night fair re-run"). Every claim in the target
+table CONFIRMED within a few percent, spreads 0.2-2%: cold 4274 MB/s
+(2.84x), LZ4 cold 4281 (2.70x), resident views 12891 (104% of
+same-night memcpy), parse t4 3.7x, Q17 trade re-confirmed
+(2413 direct vs 5258 cache-shared at t4 cold). phase4_targets.png
+carries the night numbers.

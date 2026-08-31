@@ -414,3 +414,31 @@ EVIO_LZ4_ACCELERATION seed, additive test [lz4accel] proves content
 round-trip at a=16 and byte-exact default restoration. Write-side
 worker scaling already exists (WriterMT, t2/t4 cells); the secondary
 write target rests there.
+
+## Quiet-night fair re-run (2026-08-31 02:30-04:00, labels p4night-*)
+
+The user flagged that evening benchmarks shared the machine with
+outside load; the whole headline set was re-run on the idle machine
+(load 0.5, spreads 0.2-2%). Every result CONFIRMED, most slightly up:
+
+| cell (w-sro-full) | ctl (knobs off) | tip | ratio | evening said |
+|---|---|---|---|---|
+| read_view cold | 1506 | 4274 | 2.84x | 2.79x |
+| read_view lz4 cold | 1587 | 4281 | 2.70x | 2.75x |
+| read_raw cold | 1519 | 4221 | 2.78x | 2.80x |
+| read_view resident | 1831 | 12891 | 7.0x | 6.8x |
+| read_parse cold | 1474 | 1529 | parity | parity |
+| read_parse t4 hot | 5932 | 5850 | parity; 3.7x vs t1 (1563) | 3.6x |
+| scan_select hot | 2071 | 2057 | parity (PHASE3 code: 106) | — |
+| Q17 t4 cold direct/cache | — | 2413 / 5258 | trade confirmed | 2388 / 5061 |
+
+Same-night ceilings: cold buffered 3068 (recovered), O_DIRECT 4M dd
+probe 3003, hot 18674, memcpy 12427, buffered write 3146 (low —
+tracked as probe scatter; write cells were not re-judged tonight).
+The library's cold read (4274) EXCEEDS every single-stream probe the
+machine produces; the parallel O_DIRECT probes (3585-3770 on the real
+file) are the mechanism. T-fractions with night denominators: T1
+139% of the kernel cold-read path, T3 104% of memcpy, T4 3.7x. The
+report figure (plots/phase4_targets.png) now carries the night
+numbers; night bands from the p4night-a/b unchanged-binary pair sit
+in perf/history.csv.

@@ -734,3 +734,65 @@ date,label,bench,workload,threads,cache_state,wall_s,spread,MBps,events_s,bytes_
 2026-08-30T23:07:30,p4-final-ctl,read_parse,w-sro-full,1,cold,11.0647,0.0075,1405.3,7844.2,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
 2026-08-30T23:08:29,p4-final-ctl,read_parse,w-sro-full,4,partial,12.7191,0.0675,4890.0,6823.9,62196840608,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|-
 2026-08-30T23:09:08,p4-final-ctl,scan_select,w-sro-full,1,hot,8.7010,0.0195,1965.9,9975.2,17104933572,15550062464,true,ed5c675d,,RelWithDebInfo,knobs-off control|select_every=10
+2026-08-31T02:23:11,p4night-a,read_raw,w-sro-quick,1,hot,0.0496,0.0548,10813.2,60443.7,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:14,p4night-a,read_parse,w-sro-quick,1,hot,0.3535,0.0423,1518.3,8486.9,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:14,p4night-a,read_compact,w-sro-quick,1,hot,0.0051,0.1577,106191.0,593589.2,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:15,p4night-a,read_raw,w-small-quick,1,hot,0.0627,0.0325,6384.6,3664666.2,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:17,p4night-a,read_parse,w-small-quick,1,hot,0.3125,0.0375,1280.0,734715.8,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:17,p4night-a,read_compact,w-small-quick,1,hot,0.0919,0.0353,4354.7,2499537.3,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:19,p4night-a,read_raw,w-sro-quick-lz4,1,hot,0.1664,0.0936,3224.6,18024.7,536689408,412800216,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:21,p4night-a,read_parse,w-sro-quick-lz4,1,hot,0.4152,0.0293,1292.6,7225.5,536689408,412800216,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:23,p4night-a,read_raw,w-small-quick-lz4,1,hot,0.1368,0.0379,2925.0,1678902.8,400003816,371351272,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:25,p4night-a,read_parse,w-small-quick-lz4,1,hot,0.3429,0.0593,1166.5,669570.3,400003816,371351272,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:25,p4night-a,read_view,w-sro-quick,1,hot,0.0382,0.0896,14061.2,78599.9,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:26,p4night-a,read_view,w-small-quick,1,hot,0.0342,0.0270,11698.8,6714874.8,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:27,p4night-a,read_view,w-sro-quick-lz4,1,hot,0.1628,0.0544,3296.8,18428.4,536689408,412800216,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:28,p4night-a,read_view,w-small-quick-lz4,1,hot,0.1369,0.1087,2922.0,1677185.8,400003816,371351272,true,ed5c675d,,RelWithDebInfo,night band series a|-
+2026-08-31T02:23:30,p4night-a,scan_select,w-sro-quick,1,hot,0.2897,0.0321,2038.4,10357.1,590441524,536702672,true,ed5c675d,,RelWithDebInfo,night band series a|select_every=10
+2026-08-31T02:23:33,p4night-a,scan_select,w-small-quick,1,hot,0.4476,0.0496,987.4,512933.1,441964052,400923956,true,ed5c675d,,RelWithDebInfo,night band series a|select_every=10
+2026-08-31T02:23:36,p4night-a,write,w-sro-quick,0,hot,0.2152,0.2790,2493.4,13937.7,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series a|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=3362.4;later_cycle_MBps=0.0
+2026-08-31T02:23:41,p4night-a,write,w-sro-quick,2,hot,0.5173,0.0630,1037.5,5799.4,536689408,412811164,true,ed5c675d,,RelWithDebInfo,night band series a|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1332.9;later_cycle_MBps=0.0
+2026-08-31T02:23:44,p4night-a,copy,w-sro-quick,1,hot,0.5319,0.0414,1009.0,5640.2,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series a|codec=none
+2026-08-31T02:23:48,p4night-a,write,w-small-quick,0,hot,0.1774,0.2895,2255.3,1294492.1,400003816,400923780,true,ed5c675d,,RelWithDebInfo,night band series a|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2683.0;later_cycle_MBps=0.0
+2026-08-31T02:23:52,p4night-a,write,w-small-quick,2,hot,0.2785,0.0823,1436.1,824289.1,400003816,371376104,true,ed5c675d,,RelWithDebInfo,night band series a|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=2091.9;later_cycle_MBps=0.0
+2026-08-31T02:23:55,p4night-a,copy,w-small-quick,1,hot,0.4353,0.0624,918.8,527398.4,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series a|codec=none
+2026-08-31T02:23:55,p4night-b,read_raw,w-sro-quick,1,hot,0.0486,0.1814,11048.0,61756.4,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:23:57,p4night-b,read_parse,w-sro-quick,1,hot,0.3516,0.0270,1526.6,8533.5,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:23:58,p4night-b,read_compact,w-sro-quick,1,hot,0.0047,0.2510,114432.7,639658.8,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:23:58,p4night-b,read_raw,w-small-quick,1,hot,0.0625,0.0325,6402.9,3675166.5,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:00,p4night-b,read_parse,w-small-quick,1,hot,0.3075,0.0252,1300.9,746694.1,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:01,p4night-b,read_compact,w-small-quick,1,hot,0.0885,0.0338,4520.1,2594440.4,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:02,p4night-b,read_raw,w-sro-quick-lz4,1,hot,0.1687,0.0529,3180.7,17779.6,536689408,412800216,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:04,p4night-b,read_parse,w-sro-quick-lz4,1,hot,0.4097,0.0213,1310.0,7322.9,536689408,412800216,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:05,p4night-b,read_raw,w-small-quick-lz4,1,hot,0.1419,0.1148,2818.6,1617846.0,400003816,371351272,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:08,p4night-b,read_parse,w-small-quick-lz4,1,hot,0.3376,0.0155,1184.8,680025.6,400003816,371351272,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:08,p4night-b,read_view,w-sro-quick,1,hot,0.0378,0.0583,14181.3,79270.7,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:08,p4night-b,read_view,w-small-quick,1,hot,0.0337,0.0394,11857.9,6806243.1,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:09,p4night-b,read_view,w-sro-quick-lz4,1,hot,0.1643,0.0860,3266.2,18257.3,536689408,412800216,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:10,p4night-b,read_view,w-small-quick-lz4,1,hot,0.1321,0.0587,3027.3,1737605.3,400003816,371351272,true,ed5c675d,,RelWithDebInfo,night band series b|-
+2026-08-31T02:24:12,p4night-b,scan_select,w-sro-quick,1,hot,0.2905,0.0244,2032.6,10327.6,590441524,536702672,true,ed5c675d,,RelWithDebInfo,night band series b|select_every=10
+2026-08-31T02:24:15,p4night-b,scan_select,w-small-quick,1,hot,0.4429,0.0377,997.8,518363.2,441964052,400923956,true,ed5c675d,,RelWithDebInfo,night band series b|select_every=10
+2026-08-31T02:24:19,p4night-b,write,w-sro-quick,0,hot,0.2124,0.1593,2527.2,14126.7,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series b|writer=ev;target=file;codec=none;cycles=1;preload_events=3000;first_cycle_MBps=3242.4;later_cycle_MBps=0.0
+2026-08-31T02:24:24,p4night-b,write,w-sro-quick,2,hot,0.5385,0.0976,996.7,5571.2,536689408,412811164,true,ed5c675d,,RelWithDebInfo,night band series b|writer=ev;target=file;codec=lz4;cycles=1;preload_events=3000;first_cycle_MBps=1387.3;later_cycle_MBps=0.0
+2026-08-31T02:24:27,p4night-b,copy,w-sro-quick,1,hot,0.5331,0.0240,1006.7,5627.4,536689408,536702672,true,ed5c675d,,RelWithDebInfo,night band series b|codec=none
+2026-08-31T02:24:31,p4night-b,write,w-small-quick,0,hot,0.2011,0.4126,1988.7,1141485.7,400003816,400923780,true,ed5c675d,,RelWithDebInfo,night band series b|writer=ev;target=file;codec=none;cycles=1;preload_events=229595;first_cycle_MBps=2861.3;later_cycle_MBps=0.0
+2026-08-31T02:24:35,p4night-b,write,w-small-quick,2,hot,0.2856,0.0930,1400.5,803845.0,400003816,371376104,true,ed5c675d,,RelWithDebInfo,night band series b|writer=ev;target=file;codec=lz4;cycles=1;preload_events=229595;first_cycle_MBps=2012.1;later_cycle_MBps=0.0
+2026-08-31T02:24:38,p4night-b,copy,w-small-quick,1,hot,0.4384,0.0853,912.4,523700.5,400003816,400923956,true,ed5c675d,,RelWithDebInfo,night band series b|codec=none
+2026-08-31T02:24:55,p4night-x,read_view,w-sro-full,1,cold,3.6383,0.0086,4273.7,23855.5,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|-
+2026-08-31T02:25:14,p4night-x,read_view,w-sro-full,1,partial,1.2062,0.0089,12890.5,71953.6,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|-
+2026-08-31T02:25:30,p4night-x,read_view,w-sro-full-lz4,1,cold,3.6318,0.1617,4281.4,23898.6,15549210152,11962785708,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|-
+2026-08-31T02:25:47,p4night-x,read_raw,w-sro-full,1,cold,3.6839,0.2049,4220.9,23560.7,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|-
+2026-08-31T02:26:30,p4night-x,read_parse,w-sro-full,1,cold,10.1666,0.0424,1529.4,8537.2,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|-
+2026-08-31T02:27:21,p4night-x,read_parse,w-sro-full,1,partial,9.8925,0.0383,1571.8,8773.7,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|-
+2026-08-31T02:28:05,p4night-x,read_parse,w-sro-full,4,hot,10.6322,0.0127,5849.9,8163.3,62196840608,15550062464,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|-
+2026-08-31T02:28:42,p4night-x,scan_select,w-sro-full,1,hot,8.3137,0.0206,2057.4,10439.9,17104933572,15550062464,true,ed5c675d,,RelWithDebInfo,night fair rerun; phase4 tip|select_every=10
+2026-08-31T02:29:26,p4night-ctl,read_view,w-sro-full,1,cold,10.3222,0.0244,1506.4,8408.5,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night control knobs-off|-
+2026-08-31T02:30:09,p4night-ctl,read_view,w-sro-full,1,hot,8.4938,0.0037,1830.7,10218.5,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night control knobs-off|-
+2026-08-31T02:30:51,p4night-ctl,read_view,w-sro-full-lz4,1,cold,9.7984,0.1384,1586.9,8858.0,15549210152,11962785708,true,ed5c675d,,RelWithDebInfo,night control knobs-off|-
+2026-08-31T02:31:34,p4night-ctl,read_raw,w-sro-full,1,cold,10.2381,0.0019,1518.8,8477.6,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night control knobs-off|-
+2026-08-31T02:32:18,p4night-ctl,read_parse,w-sro-full,1,cold,10.5472,0.0047,1474.3,8229.1,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night control knobs-off|-
+2026-08-31T02:33:07,p4night-ctl,read_parse,w-sro-full,1,hot,9.9509,0.0047,1562.6,8722.2,15549210152,15550062464,true,ed5c675d,,RelWithDebInfo,night control|-
+2026-08-31T02:33:51,p4night-ctl,read_parse,w-sro-full,4,hot,10.4855,0.0155,5931.7,8277.5,62196840608,15550062464,true,ed5c675d,,RelWithDebInfo,night control|-
+2026-08-31T02:34:27,p4night-ctl,scan_select,w-sro-full,1,hot,8.2612,0.0033,2070.5,10506.2,17104933572,15550062464,true,ed5c675d,,RelWithDebInfo,night control|select_every=10
+2026-08-31T02:35:18,p4night-nd,read_parse,w-sro-full,4,cold,11.8295,0.0180,5257.8,7337.1,62196840608,15550062464,true,ed5c675d,,RelWithDebInfo,direct off|-
+2026-08-31T02:37:04,p4night-x,read_parse,w-sro-full,4,cold,25.7763,0.0150,2412.9,3367.2,62196840608,15550062464,true,ed5c675d,,RelWithDebInfo,direct on|-

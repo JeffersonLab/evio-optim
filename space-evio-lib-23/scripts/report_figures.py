@@ -155,16 +155,19 @@ plt.close(fig)
 print("wrote optimization_gains.png, optimization_waterfall.png, baseline_overview.png, end_to_end.png")
 
 # --- PHASE4: the maximum-capacity targets, before vs after ------------
+# Quiet-night fair rerun 2026-08-31 (labels p4night-x / p4night-ctl,
+# same-hour ceilings; the scan row's "before" is the PHASE3 code from
+# its own paired screen — that fix has no disable knob).
 P4 = [
     # label, PHASE3 machinery MB/s, PHASE4 tip MB/s
-    ("Cold read, 15.5 GB SRO file (T1)",                 1515,  4233),
-    ("Cold read, same file LZ4-compressed (T2)",         1523,  4182),
-    ("Cold read, owned-copy API (unchanged callers)",    1510,  4224),
-    ("In-memory view streaming (T3)",                    1765, 11994),
-    ("Full parse, 4 parallel workers (T4)",              4890,  5453),
-    ("Scan all events, decode every 10th",                106,  2001),
+    ("Cold read, 15.5 GB SRO file (T1)",                 1506,  4274),
+    ("Cold read, same file LZ4-compressed (T2)",         1587,  4281),
+    ("Cold read, owned-copy API (unchanged callers)",    1519,  4221),
+    ("In-memory view streaming (T3)",                    1831, 12891),
+    ("Full parse, 1 worker to 4 workers (T4)",           1563,  5850),
+    ("Scan all events, decode every 10th",                106,  2057),
 ]
-CEILINGS_P4 = [("disk O_DIRECT", 4474), ("memcpy", 11158)]
+CEILINGS_P4 = [("kernel cold read", 3068), ("memcpy", 12427)]
 
 fig, ax = plt.subplots(figsize=(13, 6.5))
 ypos = range(len(P4))[::-1]
@@ -188,7 +191,7 @@ for name, val in CEILINGS_P4:
                 ha="left", va="bottom")
 ax.set_yticks(list(ypos))
 ax.set_yticklabels([p[0] for p in P4])
-ax.set_xlim(0, 13500)
+ax.set_xlim(0, 14400)
 ax.set_xlabel("throughput, MB/s — paired same-hour runs, real 15.5 GB SRO data")
 ax.set_title("PHASE4: reading at device speed with zero API breaks")
 ax.legend(loc="upper right", fontsize=12)
