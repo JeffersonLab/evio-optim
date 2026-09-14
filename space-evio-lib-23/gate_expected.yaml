@@ -1,0 +1,635 @@
+# Expected-results ledger — the gate's single source of truth.
+#
+# Compared two-way against every run_gate.sh run by scripts/gate_compare.py:
+# missing entries, new ids, verdict transitions and signature changes all
+# fail the gate; XFAIL->PASS is flagged XPASS and needs a recorded decision.
+# Verdicts: PASS | XFAIL | SKIP. XFAIL and SKIP entries carry `finding:`
+# and `signature:` (the failure's normalized-text hash, printed by the run).
+# Findings F<N>: reports/phase0_findings.md + phase1_findings.md.
+# HOLE-hipo: the C++ reader refuses HIPO file headers by design.
+# HOLE-c-compress: the C library rejects compressed v6 loudly (correct
+# for a documented hole; the SKIP signature pins the rejection text).
+#
+# PHASE3 additive-API tests go in gate_additive.yaml (PASS-only), never here.
+
+entries:
+  - id: "ctest/EvioWriteAndReadBack_builder"
+    verdict: PASS
+  - id: "ctest/EventBuilder round-trips tag/num/type and uint32 values in memory"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/append_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/append_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/append_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/basic_be.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/basic_be.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/basic_be.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/basic_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/basic_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/basic_le.evio"
+    verdict: PASS
+  - id: "harness/read-buffer/cpp-vs-java/cpp/buffer_evw_dict_le.dump"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/buffer_evw_dict_le.dump"
+    verdict: PASS
+  - id: "harness/read-buffer/cpp-vs-java/cpp/buffer_evw_le.dump"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/buffer_evw_le.dump"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/dict_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/first_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/first_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/first_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/hipo_le.evio"
+    verdict: XFAIL
+    finding: HOLE-hipo
+    signature: 5e00c6b509340a18
+  - id: "harness/read-shared/c-vs-java/cpp/hipo_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/hipo_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-reject/cpp/lz4_le.evio"
+    verdict: SKIP
+    finding: HOLE-c-compress
+    signature: d122bebe0b039e51
+  - id: "harness/manifest-digest/cpp/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-reject/cpp/lz4best_le.evio"
+    verdict: SKIP
+    finding: HOLE-c-compress
+    signature: d122bebe0b039e51
+  - id: "harness/manifest-digest/cpp/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/v4_be.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/v4_be.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/v4_be.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/v4_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/v4_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/v4_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/cpp/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/cpp/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/cpp/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/append_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/append_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/append_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/basic_be.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/basic_be.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/basic_be.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/basic_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/basic_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/basic_le.evio"
+    verdict: PASS
+  - id: "harness/read-buffer/cpp-vs-java/java/buffer_evw_dict_le.dump"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/buffer_evw_dict_le.dump"
+    verdict: PASS
+  - id: "harness/read-buffer/cpp-vs-java/java/buffer_evw_le.dump"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/buffer_evw_le.dump"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/dict_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/first_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/first_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/first_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/gzip_le.evio"
+    verdict: XFAIL
+    finding: F12
+    signature: 838378e9facd2828
+  - id: "harness/read-shared/c-reject/java/gzip_le.evio"
+    verdict: SKIP
+    finding: HOLE-c-compress
+    signature: d122bebe0b039e51
+  - id: "harness/manifest-digest/java/gzip_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/hipo_le.evio"
+    verdict: XFAIL
+    finding: HOLE-hipo
+    signature: 5e00c6b509340a18
+  - id: "harness/read-shared/c-vs-java/java/hipo_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/hipo_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-reject/java/lz4_le.evio"
+    verdict: SKIP
+    finding: HOLE-c-compress
+    signature: d122bebe0b039e51
+  - id: "harness/manifest-digest/java/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-reject/java/lz4best_le.evio"
+    verdict: SKIP
+    finding: HOLE-c-compress
+    signature: d122bebe0b039e51
+  - id: "harness/manifest-digest/java/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/split_le_1.evio.0"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/split_le_1.evio.0"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/split_le_1.evio.0"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/split_le_1.evio.1"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/split_le_1.evio.1"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/split_le_1.evio.1"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/v4_be.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/v4_be.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/v4_be.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/v4_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/v4_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/v4_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/java/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/java/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/java/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/v13_legacy.evio"
+    verdict: PASS
+  - id: "harness/read-shared/c-vs-cpp/v13_legacy.evio"
+    verdict: PASS
+  - id: "harness/manifest-digest/v13_legacy.evio"
+    verdict: PASS
+  - id: "lint/cpp/append_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/basic_be.evio"
+    verdict: PASS
+  - id: "lint/cpp/basic_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/deepnest_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/dictfirst_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/dict_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/first_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/hipo_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/hugeev_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/lz4best_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/lz4_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/manyrec_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/v4_be.evio"
+    verdict: PASS
+  - id: "lint/cpp/v4dict_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/v4_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "lint/cpp/zeroev_le.evio"
+    verdict: PASS
+  - id: "lint/java/append_le.evio"
+    verdict: PASS
+  - id: "lint/java/basic_be.evio"
+    verdict: PASS
+  - id: "lint/java/basic_le.evio"
+    verdict: PASS
+  - id: "lint/java/deepnest_le.evio"
+    verdict: PASS
+  - id: "lint/java/dictfirst_le.evio"
+    verdict: PASS
+  - id: "lint/java/dict_le.evio"
+    verdict: PASS
+  - id: "lint/java/first_le.evio"
+    verdict: PASS
+  - id: "lint/java/gzip_le.evio"
+    verdict: PASS
+  - id: "lint/java/hipo_le.evio"
+    verdict: PASS
+  - id: "lint/java/hugeev_le.evio"
+    verdict: PASS
+  - id: "lint/java/lz4best_le.evio"
+    verdict: PASS
+  - id: "lint/java/lz4_le.evio"
+    verdict: PASS
+  - id: "lint/java/manyrec_le.evio"
+    verdict: PASS
+  - id: "lint/java/v4_be.evio"
+    verdict: PASS
+  - id: "lint/java/v4dict_le.evio"
+    verdict: PASS
+  - id: "lint/java/v4_le.evio"
+    verdict: PASS
+  - id: "lint/java/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "lint/java/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "lint/java/zeroev_le.evio"
+    verdict: PASS
+  - id: "lint/java/split_le_1.evio.0"
+    verdict: PASS
+  - id: "lint/java/split_le_1.evio.1"
+    verdict: PASS
+  - id: "lint/v13_legacy.evio"
+    verdict: SKIP
+    finding: SCOPE-v13
+    signature: 755e79f1fc69127b
+  - id: "harness/write-equiv/generate"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_lz4_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_lz4_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_lz4_t2.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_lz4_t2.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_lz4_t4.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_lz4_t4.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-cpp/wm_writermt_u_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-java/wm_writermt_u_t1.evio"
+    verdict: PASS
+  - id: "harness/write-equiv/read-c/wm_writermt_u_t1.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_lz4_t1.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_lz4_t2.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_lz4_t4.evio"
+    verdict: PASS
+  - id: "lint/wm_writermt_u_t1.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/append_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/basic_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/basic_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/first_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/hipo_le.evio"
+    verdict: XFAIL
+    finding: HOLE-hipo
+    signature: b02ba394e27e7006
+  - id: "harness/roundtrip/cpp/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/v4_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/v4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/cpp/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/append_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/basic_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/basic_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/deepnest_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/dictfirst_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/first_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/gzip_le.evio"
+    verdict: XFAIL
+    finding: F12
+    signature: e44b396f435e71c6
+  - id: "harness/roundtrip/java/hipo_le.evio"
+    verdict: XFAIL
+    finding: HOLE-hipo
+    signature: b02ba394e27e7006
+  - id: "harness/roundtrip/java/hugeev_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/lz4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/lz4best_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/manyrec_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/split_le_1.evio.0"
+    verdict: PASS
+  - id: "harness/roundtrip/java/split_le_1.evio.1"
+    verdict: PASS
+  - id: "harness/roundtrip/java/v4_be.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/v4_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/v4dict_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/writer_noidx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/writer_traileridx_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/java/zeroev_le.evio"
+    verdict: PASS
+  - id: "harness/roundtrip/v13_legacy.evio"
+    verdict: PASS
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00000.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00000.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00000.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00000.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00001.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00001.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00001.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00001.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00002.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00002.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00002.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00002.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00003.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00003.v6"
+    verdict: PASS
+    tier: full
+  - id: "harness/read-full/cpp-vs-java/corpus/sro_000791.evio.00003.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "harness/manifest-digest/corpus/sro_000791.evio.00003.v6.lz4"
+    verdict: PASS
+    tier: full
+  - id: "ctest/v6 LE file round-trips every leaf type through EventWriter/EvioReader"
+    verdict: PASS
+  - id: "ctest/v6 LE double bank getter returns the written bit patterns"
+    verdict: PASS
+  - id: "ctest/v6 BE file round-trips integer/string/composite types"
+    verdict: PASS
+  - id: "ctest/v6 BE file round-trips float/double bit patterns"
+    verdict: PASS
+  - id: "ctest/v4 file round-trips every leaf type through EventWriterV4/EvioReader"
+    verdict: PASS
+  - id: "ctest/v4 double bank getter returns the written bit patterns"
+    verdict: PASS
+  - id: "ctest/buffer-target EventWriter round-trips through EvioReader(buffer)"
+    verdict: PASS
+  - id: "ctest/buffer-target double bank getter returns the written bit patterns"
+    verdict: PASS
+  - id: "ctest/LZ4 round-trips the trap set"
+    verdict: PASS
+  - id: "ctest/LZ4-best round-trips the trap set"
+    verdict: PASS
+  - id: "ctest/gzip-compressed v6 file reads back"
+    verdict: XFAIL
+    finding: F12
+    signature: b9dd483d77df84c9
+  - id: "ctest/writeEvent does not retain the caller's ByteBuffer"
+    verdict: PASS
+  - id: "ctest/writeEvent finishes with non-owning wrapped memory before returning"
+    verdict: PASS
+  - id: "ctest/dictionary content survives a v6 write-read cycle"
+    verdict: PASS
+  - id: "ctest/dictionary content survives a v4 write-read cycle"
+    verdict: PASS
+  - id: "ctest/first event is reported and carries its content"
+    verdict: PASS
+  - id: "ctest/append mode extends a v6 file without touching prior events"
+    verdict: PASS
+  - id: "ctest/file splitting completes without crashing the process"
+    verdict: PASS
+  - id: "ctest/zero-event EventWriter leaves a readable empty file"
+    verdict: PASS
+  - id: "ctest/empty file raises a documented error"
+    verdict: PASS
+  - id: "ctest/bad magic word raises a documented error"
+    verdict: PASS
+  - id: "ctest/file truncated mid-header raises a documented error"
+    verdict: PASS
+  - id: "ctest/file truncated mid-record is reported, not crashed on"
+    verdict: PASS
+  - id: "ctest/file truncated mid-event is reported, not crashed on"
+    verdict: PASS
+  - id: "ctest/absurd record length is rejected without crash"
+    verdict: PASS
+  - id: "ctest/absurd event length inside a record is rejected without crash"
+    verdict: PASS
+  - id: "ctest/v6 metadata: version, counts, flags"
+    verdict: PASS
+  - id: "ctest/v4 metadata: version and event count"
+    verdict: PASS
+  - id: "ctest/v4 getBlockCount reports the physical block count"
+    verdict: PASS
+  - id: "ctest/v1-3 metadata calls do not crash"
+    verdict: PASS
+  - id: "ctest/getNumEventsRemaining matches the event count"
+    verdict: PASS
+  - id: "ctest/three readers agree on event counts for a v6 file"
+    verdict: PASS
+  - id: "ctest/file-backed compact reader serves events"
+    verdict: PASS
+  - id: "ctest/buffer-backed compact reader agrees with the file readers"
+    verdict: PASS
+  - id: "ctest/sequential and forced-scan record discovery agree"
+    verdict: PASS
+  - id: "ctest/record count agrees across scan paths"
+    verdict: PASS
+  - id: "ctest/v6 file larger than 4 GiB reads to the end"
+    verdict: PASS
+  - id: "ctest/hierarchical banks flatten to dotted names"
+    verdict: PASS
+  - id: "ctest/type attribute parses case-insensitively"
+    verdict: PASS
+  - id: "ctest/tag ranges match any tag inside the range"
+    verdict: PASS
+  - id: "ctest/matching priority: exact beats range"
+    verdict: PASS
+  - id: "ctest/num ranges substitute %n in the entry name"
+    verdict: PASS
+  - id: "ctest/file-name specifiers substitute run, split and stream numbers"
+    verdict: PASS
+  - id: "ctest/file names without specifiers get dotted split and stream suffixes"
+    verdict: PASS
+  - id: "ctest/environment variables substitute into file names"
+    verdict: PASS
+  - id: "ctest/a splitting writer names its files by the substitution rules"
+    verdict: PASS
+  - id: "ctest/WriterMT with 1/2/4 compression threads tells one content story"
+    verdict: PASS
+  - id: "ctest/EventWriter with multithreaded compression tells one content story"
+    verdict: PASS
+  - id: "ctest/concurrent readers over separate files agree"
+    verdict: PASS

@@ -1,0 +1,269 @@
+diff --git a/src/libsrc++/EvioReaderV6.cpp b/src/libsrc++/EvioReaderV6.cpp
+index 0bcbece8d..a19bee2bd 100644
+--- a/src/libsrc++/EvioReaderV6.cpp
++++ b/src/libsrc++/EvioReaderV6.cpp
+@@ -213,11 +213,15 @@ namespace evio {
+         }
+ 
+         uint32_t len;
+-        std::shared_ptr<uint8_t> bytes = reader->getNextEvent(&len);
++        // Borrowed pointer into the current record's buffer: getEvent below
++        // copies the payload into the new event before anything can reload
++        // the record, so the old allocate-and-memcpy intermediate
++        // (Reader::getNextEvent) is pure overhead here.
++        const uint8_t * bytes = reader->getNextEventPtr(&len);
+         if (bytes == nullptr) {
+             return nullptr;
+         }
+-        return EvioReader::getEvent(bytes.get(), len, reader->getByteOrder());
++        return EvioReader::getEvent(const_cast<uint8_t *>(bytes), len, reader->getByteOrder());
+     }
+ 
+ 
+@@ -251,13 +255,13 @@ namespace evio {
+         }
+ 
+         uint32_t len;
+-        std::shared_ptr<uint8_t> evBytes = reader->getEvent(evNumber - 1, &len);
++        const uint8_t * evBytes = reader->getEventPtr(evNumber - 1, &len);
+         if (evBytes == nullptr) {
+             throw EvioException("eventNumber (" + std::to_string(evNumber) + ") is out of bounds");
+         }
+ 
+-        // assign copies once; resize-then-memcpy zero-fills first.
+-        vec.assign(evBytes.get(), evBytes.get() + len);
++        // Borrowed pointer, copied out immediately; assign copies once.
++        vec.assign(evBytes, evBytes + len);
+         return len;
+     }
+ 
+@@ -265,7 +269,7 @@ namespace evio {
+     /** {@inheritDoc} */
+     uint32_t EvioReaderV6::getEventBuffer(size_t evNumber, ByteBuffer & buf) {
+         uint32_t len;
+-        std::shared_ptr<uint8_t> evBytes = reader->getEvent(evNumber - 1, &len);
++        const uint8_t * evBytes = reader->getEventPtr(evNumber - 1, &len);
+         if (evBytes == nullptr) {
+             throw EvioException("eventNumber (" + std::to_string(evNumber) + ") is out of bounds");
+         }
+@@ -273,8 +277,8 @@ namespace evio {
+         buf.clear();
+         buf.expand(len);
+ 
+-        // copy data over
+-        std::memcpy(buf.array() + buf.arrayOffset(), evBytes.get(), len);
++        // Borrowed pointer, copied out immediately.
++        std::memcpy(buf.array() + buf.arrayOffset(), evBytes, len);
+         return len;
+     }
+ 
+diff --git a/src/libsrc++/Reader.cpp b/src/libsrc++/Reader.cpp
+index df9f4b59d..8e60a1efc 100644
+--- a/src/libsrc++/Reader.cpp
++++ b/src/libsrc++/Reader.cpp
+@@ -419,38 +419,55 @@ namespace evio {
+      * @return byte array representing the next event or null if there is none.
+      * @throws EvioException if file/buffer not in hipo format
+      */
+-    std::shared_ptr<uint8_t> Reader::getNextEvent(uint32_t * len) {
+-
+-        // If the last method called was getPrev, not getNext,
+-        // we don't want to get the same event twice in a row, so
+-        // increment index. Take into account if this is the
+-        // first time getNextEvent or getPrevEvent called.
++    /** Advance the sequential index for a getNext call: the sentinel -1
++     *  becomes 0, and a preceding getPrevEvent needs one extra step so
++     *  the same event is not delivered twice. */
++    void Reader::prepareNextSequential() {
+         if (sequentialIndex < 0) {
+             sequentialIndex = 0;
+-//std::cout << "getNextEvent first time index set to " << sequentialIndex << std::endl;
+         }
+-        // else if last call was to getPrevEvent ...
+         else if (!lastCalledSeqNext) {
+             sequentialIndex++;
+-//std::cout << "getNextEvent extra increment to " << sequentialIndex << std::endl;
+         }
++    }
+ 
+-        auto array = getEvent(sequentialIndex++, len);
+-        lastCalledSeqNext = true;
+ 
+-        if (array == nullptr) {
+-//std::cout << "getNextEvent hit limit at index " << (sequentialIndex - 1) <<
+-//             ", set to " << (sequentialIndex - 1) << std::endl << std::endl;
++    /** Bookkeeping after a getNext call: step back when nothing was
++     *  delivered so the index stays on the last real event. */
++    void Reader::finishNextSequential(bool gotEvent) {
++        lastCalledSeqNext = true;
++        if (!gotEvent) {
+             sequentialIndex--;
+         }
+-//        else {
+-//            if (debug) std::cout << "getNextEvent got event " << (sequentialIndex - 1) << std::endl << std::endl;
+-//        }
++    }
++
+ 
++    std::shared_ptr<uint8_t> Reader::getNextEvent(uint32_t * len) {
++        prepareNextSequential();
++        auto array = getEvent(sequentialIndex++, len);
++        finishNextSequential(array != nullptr);
+         return array;
+     }
+ 
+ 
++    /**
++     * Get a pointer to the next sequential event's bytes INSIDE the
++     * current record's buffer — no allocation, no copy. Same sequential
++     * semantics as {@link #getNextEvent}. The pointer is valid only until
++     * the next record is loaded (any subsequent event access can do
++     * that); callers that keep the bytes must copy first.
++     * @param len pointer to int that gets filled with the event's byte length.
++     * @return pointer to the event bytes or nullptr if none remain.
++     * @throws EvioException if file/buffer not in hipo format
++     */
++    const uint8_t * Reader::getNextEventPtr(uint32_t * len) {
++        prepareNextSequential();
++        const uint8_t * ptr = getEventPtr(sequentialIndex++, len);
++        finishNextSequential(ptr != nullptr);
++        return ptr;
++    }
++
++
+     /**
+      * Get a byte array representing the previous event from the sequential queue.
+      * If the previous call was to {@link #getNextEvent}, this will get the event
+@@ -594,6 +611,36 @@ namespace evio {
+     }
+ 
+ 
++    /**
++     * Get a pointer to the specified event's bytes INSIDE the current
++     * record's buffer — no allocation, no copy (the record is loaded if
++     * needed, exactly as {@link #getEvent} does). The pointer is valid
++     * only until another record is loaded; callers that keep the bytes
++     * must copy first.
++     * @param index index of event in file/buffer, starting at 0.
++     * @param len   filled with the event's byte length if non-null.
++     * @return pointer to the event bytes, or nullptr if index out of bounds.
++     * @throws EvioException if file/buffer not in hipo format
++     */
++    const uint8_t * Reader::getEventPtr(uint32_t index, uint32_t * len) {
++
++        if (index >= eventIndex.getMaxEvents()) {
++            if (len != nullptr) {*len = 0;}
++            return nullptr;
++        }
++
++        if (eventIndex.setEvent(index)) {
++            readRecord(eventIndex.getRecordNumber());
++        }
++
++        if (inputRecordStream.getEntries() == 0) {
++            readRecord(eventIndex.getRecordNumber());
++        }
++
++        return inputRecordStream.getEventPtr(eventIndex.getRecordEventNumber(), len);
++    }
++
++
+     /**
+      * Get a byte array representing the specified event from the file/buffer
+      * and place it in the given buf.
+diff --git a/src/libsrc++/Reader.h b/src/libsrc++/Reader.h
+index f2e413d2c..0bb479b0d 100644
+--- a/src/libsrc++/Reader.h
++++ b/src/libsrc++/Reader.h
+@@ -250,6 +250,9 @@ namespace evio {
+         * {@link #getEvent(uint32_t, uint32_t *)}, or {@link #getPrevEvent(uint32_t *)}. */
+         int32_t sequentialIndex = -1;
+ 
++        void prepareNextSequential();
++        void finishNextSequential(bool gotEvent);
++
+         /**
+          * If this buf/file contains non-evio events (permissible to read in this class),
+          * set this flag to false, which helps EvioCompactReader and EvioReader to avoid
+@@ -320,6 +323,8 @@ namespace evio {
+         uint32_t getNumEventsRemaining() const;
+ 
+         std::shared_ptr<uint8_t> getNextEvent(uint32_t * len);
++        const uint8_t * getNextEventPtr(uint32_t * len);
++        const uint8_t * getEventPtr(uint32_t index, uint32_t * len);
+         std::shared_ptr<uint8_t> getPrevEvent(uint32_t * len);
+ 
+         std::shared_ptr<EvioNode> getNextEventNode();
+diff --git a/src/libsrc++/RecordInput.cpp b/src/libsrc++/RecordInput.cpp
+index 0bf95fc73..4d08493ff 100644
+--- a/src/libsrc++/RecordInput.cpp
++++ b/src/libsrc++/RecordInput.cpp
+@@ -185,6 +185,35 @@ namespace evio {
+      * @param len    pointer to int which gets filled with the data length in bytes.
+      * @return byte array containing event.
+      */
++    /**
++     * Get a pointer to the specified event's bytes INSIDE this record's
++     * data buffer — no allocation, no copy. The pointer is valid only
++     * until the next readRecord()/setBuffer() on this object; callers
++     * that keep the bytes must copy before then.
++     * @param index index of event starting at 0.
++     * @param len   filled with the event's byte length if non-null.
++     * @return pointer to the event bytes.
++     */
++    const uint8_t * RecordInput::getEventPtr(uint32_t index, uint32_t * len) const {
++        uint32_t firstPosition = 0;
++        if (index > 0) {
++            if (index >= header->getEntries()) {
++                index = header->getEntries() - 1;
++            }
++            // The index array at the start of dataBuffer was rewritten in
++            // readRecord() to hold offsets to each next event.
++            firstPosition = dataBuffer->getInt( (index-1)*4 );
++        }
++        uint32_t lastPosition = dataBuffer->getUInt(index*4);
++        uint32_t length = lastPosition - firstPosition;
++        uint32_t offset = eventsOffset + firstPosition;
++        if (len != nullptr) {
++            *len = length;
++        }
++        return dataBuffer->array() + offset;
++    }
++
++
+     std::shared_ptr<uint8_t> RecordInput::getEvent(uint32_t index, uint32_t * len) {
+         uint32_t firstPosition = 0;
+ 
+diff --git a/src/libsrc++/RecordInput.h b/src/libsrc++/RecordInput.h
+index 9e5e5090f..5b9a4a7d0 100644
+--- a/src/libsrc++/RecordInput.h
++++ b/src/libsrc++/RecordInput.h
+@@ -176,6 +176,7 @@ namespace evio {
+ 
+ 
+         std::shared_ptr<uint8_t> getEvent(uint32_t index, uint32_t *len);
++        const uint8_t * getEventPtr(uint32_t index, uint32_t *len = nullptr) const;
+         uint32_t getEvent(uint8_t *event, uint32_t index, uint32_t evLen);
+ 
+         std::shared_ptr<ByteBuffer> & getEvent(std::shared_ptr<ByteBuffer> & uffer, uint32_t index);
+diff --git a/src/test/catch/CMakeLists.txt b/src/test/catch/CMakeLists.txt
+index 473571ec3..1e321460e 100644
+--- a/src/test/catch/CMakeLists.txt
++++ b/src/test/catch/CMakeLists.txt
+@@ -22,10 +22,15 @@ FetchContent_Declare(
+ FetchContent_MakeAvailable(Catch2)
+ 
+ file(GLOB CATCH_TEST_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp")
++# PHASE3's additive-API tests live beside the frozen suite; the additive
++# ledger (gate_additive.yaml) carries their expected-PASS entries.
++file(GLOB CATCH_ADDITIVE_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../catch_additive/*.cpp")
++list(APPEND CATCH_TEST_SOURCES ${CATCH_ADDITIVE_SOURCES})
+ 
+ add_executable(evio_catch_tests ${CATCH_TEST_SOURCES})
+ # golden_trap_set.h — the shared trap content — lives with the utilities.
+-target_include_directories(evio_catch_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/utils/cpp)
++target_include_directories(evio_catch_tests PRIVATE ${CMAKE_SOURCE_DIR}/src/utils/cpp
++        ${CMAKE_CURRENT_SOURCE_DIR})   # catch_helpers.h for the additive sources
+ target_link_libraries(evio_catch_tests PRIVATE
+         Catch2::Catch2WithMain
+         eviocc

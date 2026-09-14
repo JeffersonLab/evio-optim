@@ -1,0 +1,28 @@
+== file 00000 ==
+PASS  00000 counts: stock-source=86792 == complete_block_events=86792
+PASS  00000 counts: converted=86794 == total_out=86794 (=86792+2)
+PASS  00000 prefix equality over 86792 complete-block events
+PASS  00000 lz4 variant CONTENT == uncompressed variant
+INFO  00000 salvaged-tail digests recorded (2 events) -> /data/evio-lib/tmp/validate/salvaged_00000.digests
+PASS  00000 java cross-conversion prefix equality (86792 events)
+INFO  00000 orders: cpp[container version=6 endian=le records=7891] java[container version=6 endian=le records=1876]
+== file 00001 ==
+PASS  00001 counts: stock-source=86795 == complete_block_events=86795
+PASS  00001 counts: converted=86805 == total_out=86805 (=86795+10)
+PASS  00001 prefix equality over 86795 complete-block events
+PASS  00001 lz4 variant CONTENT == uncompressed variant
+INFO  00001 salvaged-tail digests recorded (10 events) -> /data/evio-lib/tmp/validate/salvaged_00001.digests
+== file 00002 ==
+PASS  00002 counts: stock-source=86782 == complete_block_events=86782
+PASS  00002 counts: converted=86790 == total_out=86790 (=86782+8)
+PASS  00002 prefix equality over 86782 complete-block events
+PASS  00002 lz4 variant CONTENT == uncompressed variant
+INFO  00002 salvaged-tail digests recorded (8 events) -> /data/evio-lib/tmp/validate/salvaged_00002.digests
+== file 00003 ==
+PASS  00003 counts: stock-source=86801 == complete_block_events=86801
+PASS  00003 counts: converted=86801 == total_out=86801 (=86801+0)
+PASS  00003 full equality source==converted (clean tail)
+PASS  00003 lz4 variant CONTENT == uncompressed variant
+PASS  00003 java cross-conversion prefix equality (86801 events)
+INFO  00003 orders: cpp[container version=6 endian=le records=7891] java[container version=6 endian=le records=1876]
+CORPUS VALIDATION: ALL PASS

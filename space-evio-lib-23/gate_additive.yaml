@@ -1,0 +1,23 @@
+# Append-only ledger for PHASE3/PHASE4 additive-API tests
+# (src/test/catch_additive). Entries here may only ever be PASS;
+# run_gate.sh validates that on every run.
+
+entries:
+  # PHASE4 Step 0 — borrowed (zero-copy) event access on Reader,
+  # revived from notes/patches/v3_read_borrow.patch per the phase
+  # prompt; contract in reports/phase4_architecture.md.
+  - id: "ctest/borrowed event pointers agree with owned copies, uncompressed v6 file"
+    verdict: PASS
+  - id: "ctest/borrowed event pointers agree with owned copies, LZ4 v6 file"
+    verdict: PASS
+  - id: "ctest/borrowed views within one record coexist until the reader advances"
+    verdict: PASS
+  # PHASE4 p4v2 — F31 regression (RecordInput copy ctor null header).
+  - id: "ctest/RecordInput copies never dereference a null header (F31)"
+    verdict: PASS
+  # PHASE4 p4v2 — pipeline MT smoke, races the pipeline in --tsan-mt.
+  - id: "ctest/record pipeline delivers identical bytes to concurrent readers"
+    verdict: PASS
+  # PHASE4 p4v5 — LZ4 acceleration knob (additive; default bytes unchanged).
+  - id: "ctest/LZ4 acceleration knob trades ratio for speed, content exact"
+    verdict: PASS
